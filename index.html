@@ -7,6 +7,7 @@
   <meta property="og:title" content="Ramjet Ascent v3.0 — Interactive Physics & Monte Carlo Lab" />
   <meta property="og:description" content="Hands-on 3-DOF Ramjet Ascent Guidance simulator, Monte Carlo sweep, C¹ flare microscope, and Bode stability lab (HE / EN)." />
   <title>Ramjet Ascent v3.0 — מעבדת פיזיקה ומונטה קרלו</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M6 22 L15 11 L26 9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='9' r='2.5' fill='%234ade80'/%3E%3C/svg%3E" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -94,9 +95,11 @@
       border-color: var(--primary, #2563eb) !important;
     }
     @media (max-width: 430px) {
-      .hdr { padding: 5px 5px; }
-      .tabbtn { padding: 6px 6px; font-size: 11.5px; }
-      .btn-icon { padding: 6px 5px; min-width: 27px; font-size: 11.5px; }
+      .hdr { padding: 5px 6px; }
+      .hdr-in { gap: 4px; }
+      .nav-row, .act-row { gap: 3px; }
+      .tabbtn { padding: 5px 5.5px; font-size: 11px; }
+      .btn-icon { padding: 5px 4.5px; min-width: 25px; font-size: 11px; }
     }
 
     /* ? Info Help Button */
@@ -242,7 +245,7 @@
     .op-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
     /* KPI Strip */
-    .kpi-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; white-space: nowrap; padding-bottom: 1px; }
+    .kpi-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding-bottom: 1px; }
     .kpi {
       display: inline-flex;
       align-items: baseline;
@@ -475,6 +478,7 @@
     @media (min-width: 640px) { .u-sm-w44 { width: 176px; } }
     @media (min-width: 1024px) {
       .u-lg-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .u-lg-span-12 { grid-column: 1 / -1; }
       .u-lg-5 { grid-column: span 5 / span 5; }
       .u-lg-7 { grid-column: span 7 / span 7; }
     }
@@ -1127,7 +1131,7 @@
         </div>
 
         <!-- Glossary Card (shown below on desktop, own tab on mobile) -->
-        <div class="u-lg-12" data-deck="code:glos">
+        <div class="u-lg-span-12" data-deck="code:glos">
           <div class="card space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-sm font-bold m-0" data-i18n="glos_hdr">📖 מילון מונחים — פיזיקה ובקרה בשפה פשוטה</h2>
@@ -1339,31 +1343,32 @@
       const he = lang === 'he';
       return `
         <div class="ltr" style="margin:8px 0;padding:6px;border-radius:8px;background:var(--content);border:1px solid var(--card-border);">
-          <svg viewBox="0 0 420 128" width="100%" style="display:block;max-height:145px;" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 460 152" width="100%" style="display:block;max-height:170px;" xmlns="http://www.w3.org/2000/svg">
             <!-- Target altitude line h_d -->
-            <line x1="16" y1="30" x2="404" y2="30" stroke="var(--success, #16a34a)" stroke-width="1.6" stroke-dasharray="5,4"/>
-            <text x="402" y="23" text-anchor="end" font-size="11" font-weight="700" fill="var(--success, #16a34a)">${he ? 'גובה יעד h_d (טיסה ישרה γ = 0°)' : 'Target h_d (Level Cruise γ = 0°)'}</text>
+            <line x1="16" y1="34" x2="444" y2="34" stroke="var(--success, #16a34a)" stroke-width="1.6" stroke-dasharray="5,4"/>
+            <text x="442" y="23" text-anchor="end" font-size="11" font-weight="700" fill="var(--success, #16a34a)">${he ? 'גובה יעד h_d (שיוט ישר γ=0°)' : 'Target h_d (Level Cruise γ=0°)'}</text>
             <!-- dh_lin band -->
-            <rect x="265" y="30" width="135" height="14" fill="var(--primary, #2563eb)" fill-opacity="0.14"/>
-            <text x="398" y="42" text-anchor="end" font-size="10" fill="var(--primary, #2563eb)">dh_lin ≈ 39.6m (C¹)</text>
-            <!-- Without Flare (overshoots straight into the sky) -->
-            <line x1="28" y1="112" x2="215" y2="10" stroke="var(--error, #dc2626)" stroke-width="1.6" stroke-dasharray="4,4"/>
-            <text x="150" y="18" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--error, #dc2626)">${he ? 'בלי Flare: חולף מעל h_d!' : 'No Flare: zooms past h_d!'}</text>
+            <rect x="308" y="34" width="134" height="13" fill="var(--primary, #2563eb)" fill-opacity="0.14"/>
+            <text x="440" y="59" text-anchor="end" font-size="10" font-weight="600" fill="var(--primary, #2563eb)">dh_lin ≈ 39.6m (C¹)</text>
+            <!-- Without Flare (overshoots straight above h_d) -->
+            <line x1="24" y1="128" x2="206" y2="14" stroke="var(--error, #dc2626)" stroke-width="1.6" stroke-dasharray="4,4"/>
+            <text x="112" y="21" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--error, #dc2626)">${he ? 'בלי Flare: ממשיך מעל h_d' : 'No Flare: overshoots h_d'}</text>
             <!-- Climb phase (blue) -->
-            <line x1="28" y1="112" x2="128" y2="66" stroke="var(--chart-1, #2563eb)" stroke-width="3" stroke-linecap="round"/>
-            <text x="64" y="106" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-1, #2563eb)">${he ? 'טיפוס (γ≈11°)' : 'Climb (γ≈11°)'}</text>
-            <!-- Parabolic Flare arc (red/orange) -->
-            <path d="M 128 66 Q 210 34 295 32" fill="none" stroke="var(--chart-5, #dc2626)" stroke-width="3.2" stroke-linecap="round"/>
-            <!-- Smooth Linear C1 tail into h_d (green/primary) -->
-            <path d="M 295 32 Q 335 30 395 30" fill="none" stroke="var(--success, #16a34a)" stroke-width="3" stroke-linecap="round"/>
-            <!-- Flare Start Dot -->
-            <circle cx="128" cy="66" r="4.5" fill="var(--chart-5, #dc2626)"/>
-            <text x="132" y="80" font-size="10.5" font-weight="700" fill="var(--chart-5, #dc2626)">${he ? 'תחילת Flare (~2km מתחת ליעד)' : 'Flare Start (~2km below h_d)'}</text>
+            <line x1="24" y1="128" x2="126" y2="76" stroke="var(--chart-1, #2563eb)" stroke-width="3.2" stroke-linecap="round"/>
+            <text x="58" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-1, #2563eb)">${he ? 'טיפוס (γ≈11°)' : 'Climb (γ≈11°)'}</text>
+            <!-- Parabolic Flare arc (red) -->
+            <path d="M 126 76 Q 214 38 308 36" fill="none" stroke="var(--chart-5, #dc2626)" stroke-width="3.4" stroke-linecap="round"/>
+            <!-- Smooth Linear C1 tail into h_d (green) -->
+            <path d="M 308 36 Q 355 34 436 34" fill="none" stroke="var(--success, #16a34a)" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Flare Start Dot + clean leader below -->
+            <circle cx="126" cy="76" r="4.5" fill="var(--chart-5, #dc2626)"/>
+            <line x1="126" y1="82" x2="140" y2="117" stroke="var(--chart-5, #dc2626)" stroke-width="1.2" stroke-dasharray="2,2"/>
+            <text x="195" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-5, #dc2626)">${he ? 'תחילת Flare (~2km מתחת ליעד)' : 'Flare Start (~2km below h_d)'}</text>
             <!-- Splice Dot -->
-            <circle cx="295" cy="32" r="4" fill="var(--primary, #2563eb)"/>
-            <!-- Downward curved arrow showing nose pushover -->
-            <text x="235" y="64" text-anchor="middle" font-size="10.5" fill="var(--foreground, #0f172a)">${he ? 'הורדת אף הדרגתית (a_flare)' : 'Smooth nose pushover (a_flare)'}</text>
-            <text x="235" y="78" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #475569)">${he ? '→ גרר כבידה נעלם → מאך מזנק (+0.066)!' : '→ gravity drag drops → Mach surges (+0.066)!'}</text>
+            <circle cx="308" cy="36" r="4" fill="var(--primary, #2563eb)"/>
+            <!-- Explanation cleanly positioned on the right -->
+            <text x="330" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--foreground, #0f172a)">${he ? 'הורדת אף הדרגתית (a_flare)' : 'Smooth nose pushover (a_flare)'}</text>
+            <text x="330" y="100" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #475569)">${he ? 'גרר כבידה נעלם ← מאך מאיץ (+0.066)' : 'Gravity drag drops → Mach surges (+0.066)'}</text>
           </svg>
         </div>`;
     }
