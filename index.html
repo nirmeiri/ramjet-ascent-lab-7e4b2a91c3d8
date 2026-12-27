@@ -534,6 +534,7 @@
         </nav>
       </div>
       <div class="act-row">
+        <button type="button" id="btnGlossary" class="btn btn-icon font-bold" title="Glossary / מילון מונחים">📖<span class="xl-inline" data-i18n="act_glos"> מילון</span></button>
         <button type="button" id="btnLang" class="btn btn-icon font-bold" title="Switch language / החלף שפה">EN</button>
         <button type="button" id="btnPinGhost" class="btn btn-icon pill active" title="Pin / hide ghost curve">📌<span class="xl-inline" data-i18n="act_ghost"> רפאים</span></button>
         <button type="button" id="btnNewSeed" class="btn btn-icon" title="New random seed">🎲<span class="xl-inline" data-i18n="act_seed"> זרע</span></button>
@@ -566,6 +567,22 @@
         <strong class="u-t-pri" data-i18n="mod_tip">💡 נסה בעצמך:</strong>
         <span id="modalTip">—</span>
       </div>
+    </div>
+  </div>
+
+  <!-- Interactive Glossary Modal (accessible 1-tap from any tab!) -->
+  <div id="glossaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 680px;">
+      <div class="modal-hdr">
+        <div>
+          <div class="modal-ttl" data-i18n="glos_hdr">📖 מילון מונחים — פיזיקה ובקרה בשפה פשוטה</div>
+          <div class="text-xs u-t-muted" data-i18n="glos_sub">סנן לפי נושא כדי להבין מהר כל מונח וגרף באפליקציה</div>
+        </div>
+        <button type="button" id="glosCloseBtn" class="modal-close">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mt-2 mb-2" id="glosModalCats"></div>
+      <div id="glosModalDiagram" class="mb-2"></div>
+      <div id="glosModalList" class="space-y-2"></div>
     </div>
   </div>
 
@@ -686,7 +703,7 @@
         <aside class="sim-dock">
           <div class="m-tabs m-flex" data-mtabs="sim">
             <button type="button" class="btn m-tab pill active" data-deck-btn="sim:op" data-i18n="dk_op">נק׳ עבודה וגרר</button>
-            <button type="button" class="btn m-tab pill" data-deck-btn="sim:ctrl" data-i18n="dk_ctrl">בקר ובאגים</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="sim:ctrl" data-i18n="dk_ctrl">בקר v3.0</button>
             <button type="button" class="btn m-tab pill" data-deck-btn="sim:presets" data-i18n="dk_pre">תרחישים</button>
           </div>
 
@@ -705,25 +722,15 @@
             <button type="button" id="btnSyncNominal" class="btn btn-sm w-full mt-3 hidden" data-i18n="btn_sync_nom">עגן את s_climb לנקודת הפתיחה הנוכחית</button>
           </div>
 
-          <!-- Deck 2: Guidance Knobs, Noise & Spec Bugs -->
+          <!-- Deck 2: Guidance Knobs & Environment -->
           <div class="card" data-deck="sim:ctrl">
             <div class="grp-hdr">
-              <span class="grp-ttl" data-i18n="grp_ctrl">כוונון בקר v3.0, רעש ובאגים</span>
+              <span class="grp-ttl" data-i18n="grp_ctrl">כוונון בקר v3.0 וסביבה</span>
             </div>
             <div class="grp-items" id="simCtrlHost"></div>
-            <div class="mt-3 pt-2 border-t u-b-cborder space-y-1.5">
-              <div class="chk-row">
-                <label class="chk-lbl"><input id="chkBuggyCap" type="checkbox" /><span data-i18n="chk_dhlin">באג dh ≤ dh_lin (קפיצה!)</span></label>
-                <button type="button" class="info-btn" data-help="bug_dhlin">?</button>
-              </div>
-              <div class="chk-row">
-                <label class="chk-lbl"><input id="chkV21Flare" type="checkbox" /><span data-i18n="chk_v21">פלר פרבולי v2.1 (סינגולרי)</span></label>
-                <button type="button" class="info-btn" data-help="bug_v21">?</button>
-              </div>
-              <div class="chk-row">
-                <label class="chk-lbl"><input id="chkReseedBug" type="checkbox" /><span data-i18n="chk_reseed">באג איפוס s_climb ל-M₀</span></label>
-                <button type="button" class="info-btn" data-help="bug_reseed">?</button>
-              </div>
+            <div id="simLegacyBanner" class="hidden mt-3 p-2 rounded-lg u-bg-content border u-b-border text-xs flex items-center justify-between gap-2">
+              <span id="simLegacyText" class="u-t-err font-semibold">—</span>
+              <button type="button" id="btnClearLegacy" class="btn btn-sm" data-i18n="btn_clean_v3">חזור ל-v3.0</button>
             </div>
           </div>
 
@@ -857,11 +864,6 @@
           <div class="card" data-deck="mc:tune">
             <div class="grp-hdr"><span class="grp-ttl" data-i18n="grp_mc_tune">כוונון הבקר (הזז וצפה ב-% ההצלחה!)</span></div>
             <div class="grp-items" id="mcTuneHost"></div>
-            <div class="mt-3 pt-2 border-t u-b-cborder space-y-1.5">
-              <div class="chk-row"><label class="chk-lbl"><input id="mcChkBuggyCap" type="checkbox" /><span data-i18n="chk_dhlin">באג dh ≤ dh_lin (קפיצה!)</span></label><button type="button" class="info-btn" data-help="bug_dhlin">?</button></div>
-              <div class="chk-row"><label class="chk-lbl"><input id="mcChkV21Flare" type="checkbox" /><span data-i18n="chk_v21">פלר פרבולי v2.1 (סינגולרי)</span></label><button type="button" class="info-btn" data-help="bug_v21">?</button></div>
-              <div class="chk-row"><label class="chk-lbl"><input id="mcChkReseed" type="checkbox" /><span data-i18n="chk_reseed">באג איפוס s_climb ל-M₀</span></label><button type="button" class="info-btn" data-help="bug_reseed">?</button></div>
-            </div>
           </div>
 
           <div class="m-only-card" data-deck="mc:exp">
@@ -1070,7 +1072,7 @@
       </div>
 
       <div class="grid grid-cols-1 u-lg-12 gap-3">
-        <!-- Left column: Challenges + Glossary -->
+        <!-- Left column: Challenges + Centralized Spec Audit / Legacy Comparison Lab -->
         <div class="u-lg-5 space-y-2.5 deck-active" data-deck="code:ch">
           <div class="card space-y-2.5">
             <div>
@@ -1079,6 +1081,33 @@
             </div>
             <div id="challengesList" class="space-y-2"></div>
           </div>
+
+          <!-- ONE Centralized Place for Legacy v2.1 & Review Bug Comparisons -->
+          <details class="guide-box">
+            <summary class="guide-sum">
+              <span data-i18n="audit_sum">🔬 השוואת גרסאות ובאגים (v3.0 מול v2.1) — מרוכז כאן</span>
+              <span class="guide-chev">▼</span>
+            </summary>
+            <div class="guide-body space-y-2 pt-2">
+              <p class="m-0" data-i18n="audit_desc">כאן מרוכזים כל השינויים והבאגים שתוקנו בביקורת המפרט. הפעל כדי להשוות מול v3.0 בסימולטור ובמונטה קרלו:</p>
+              <div class="chk-row">
+                <label class="chk-lbl"><input id="chkBuggyCap" type="checkbox" /><span data-i18n="chk_dhlin">באג dh ≤ dh_lin (קפיצה בדחף חלש)</span></label>
+                <button type="button" class="info-btn" data-help="bug_dhlin">?</button>
+              </div>
+              <div class="chk-row">
+                <label class="chk-lbl"><input id="chkV21Flare" type="checkbox" /><span data-i18n="chk_v21">פלר פרבולי ישן v2.1 (סינגולריות √dh)</span></label>
+                <button type="button" class="info-btn" data-help="bug_v21">?</button>
+              </div>
+              <div class="chk-row">
+                <label class="chk-lbl"><input id="chkReseedBug" type="checkbox" /><span data-i18n="chk_reseed">באג איפוס s_climb ל-M₀ מפוזר</span></label>
+                <button type="button" class="info-btn" data-help="bug_reseed">?</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" id="btnDemoDhLin" class="btn btn-sm" data-i18n="btn_demo_dhlin">הדגם קפיצת dh_lin ב-3-DOF →</button>
+                <button type="button" id="btnResetCleanV3" class="btn btn-sm btn-pri" data-i18n="btn_clean_v3">חזור ל-v3.0 נקי</button>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- Right column: Live MATLAB Code -->
@@ -1100,7 +1129,11 @@
         <!-- Glossary Card (shown below on desktop, own tab on mobile) -->
         <div class="u-lg-12" data-deck="code:glos">
           <div class="card space-y-2.5">
-            <h2 class="text-sm font-bold m-0" data-i18n="glos_hdr">📖 מילון פיזיקה ובקרה — כל המושגים בשפה פשוטה</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold m-0" data-i18n="glos_hdr">📖 מילון מונחים — פיזיקה ובקרה בשפה פשוטה</h2>
+              <div id="glosTabCats" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="glosTabDiagram"></div>
             <div id="glossaryGrid" class="grid grid-cols-1 gap-2" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));"></div>
           </div>
         </div>
@@ -1154,11 +1187,12 @@
         tab_flare_m: 'Flare', tab_flare_d: '3 · C¹ Flare',
         tab_ctrl_m: 'Bode', tab_ctrl_d: '4 · בודה ו-A4',
         tab_code_m: 'קוד', tab_code_d: '5 · MATLAB ומדריך',
-        act_ghost: ' רפאים', act_seed: ' זרע', act_reset: ' איפוס',
+        act_glos: ' מילון', act_ghost: ' רפאים', act_seed: ' זרע', act_reset: ' איפוס',
+        glos_sub: 'סנן לפי נושא כדי להבין מהר כל מונח וגרף באפליקציה',
         mod_what: 'מה זה בפיזיקה?', mod_effect: 'מה קורה כשמזיזים?', mod_tip: '💡 נסה בעצמך:',
         g_sim_sum: '💡 מה אני רואה כאן? (הסבר פשוט על פיזיקת מגח-סילון — לחץ לפתיחה)',
         g_mc_sum: '💡 מה זה מונטה קרלו ואיך קוראים את 4 הגרפים? (לחץ להסבר)',
-        g_flare_sum: '💡 מה זה Flare (יישור גובה) ולמה v2.1 רעד ליד היעד? (לחץ להסבר)',
+        g_flare_sum: '💡 מה זה Flare (קשת יישור גובה)? הסבר מאויר ופשוט — לחץ לפתיחה',
         g_ctrl_sum: '💡 מה זה שולי פאזה (Phase Margin) ומה קורה מתחת ל-11 km? (לחץ להסבר)',
         ch_phase_ttl: 'מישור פאזה (h, M) — גרור פתיחה או יעד!',
         ch_veh_ttl: 'מגח-סילון חי — כוחות ו-γ',
@@ -1179,23 +1213,26 @@
         mv_spag: 'ספגטי', mv_bull: 'מטרת יעד', mv_env: 'מפת ΔT/M₀', mv_hist: 'Overshoot',
         mv_fcurve: 'עקומת Flare', mv_frace: 'מירוץ ODE', mv_fsurge: 'זינוק ΔM',
         mv_bph: 'פאזה (PM)', mv_bmag: 'עוצמה (dB)', mv_tropo: 'טרופוספירה A4',
-        dk_op: 'נק׳ עבודה וגרר', dk_ctrl: 'בקר ובאגים', dk_pre: 'תרחישים',
+        dk_op: 'נק׳ עבודה וגרר', dk_ctrl: 'בקר v3.0', dk_pre: 'תרחישים',
         dk_mc_disp: 'פיזורות (σ)', dk_mc_tune: 'כוונון v3.0', dk_mc_exp: 'ניסויים',
         dk_fprobe: 'סמן וגיאומטריה', dk_fcalc: 'מחשבון זינוק',
         dk_cbode: 'חוג הבקרה', dk_ctropo: 'טרופוספירה',
         dk_ch: 'אתגרים (3)', dk_mat: 'קוד MATLAB חי', dk_glos: 'מילון מושגים',
-        grp_op: 'נקודות עבודה, דחף וגרר', grp_ctrl: 'כוונון בקר v3.0, רעש ובאגים',
+        grp_op: 'נקודות עבודה, זווית (עד 50°) וגרר', grp_ctrl: 'כוונון בקר v3.0 וסביבה',
         grp_mc_disp: 'מדגם ופיזורות (סביב נק׳ העבודה)', grp_mc_tune: 'כוונון הבקר (הזז וצפה ב-% ההצלחה!)',
         grp_fprobe: 'בדיקת סינגולריות וריסון ζ', grp_fcalc: 'זינוק מאך ביישור גובה',
         grp_cbode: 'פרמטרי חוג וצניחת צפיפות', grp_ctropo: 'מפל טמפרטורה ושיפוע נסיקה',
         btn_sync_nom: 'עגן את s_climb לנקודת הפתיחה הנוכחית',
-        chk_dhlin: 'באג dh ≤ dh_lin (קפיצה!)', chk_v21: 'פלר פרבולי v2.1 (סינגולרי)', chk_reseed: 'באג איפוס s_climb ל-M₀',
+        audit_sum: '🔬 השוואת גרסאות ובאגים (v3.0 מול v2.1) — מרוכז כאן',
+        audit_desc: 'כאן מרוכזים כל השינויים והבאגים שתוקנו בביקורת המפרט. הפעל כדי להשוות מול v3.0 בסימולטור ובמונטה קרלו:',
+        btn_demo_dhlin: 'הדגם קפיצת dh_lin ב-3-DOF →', btn_clean_v3: 'חזור ל-v3.0 נקי',
+        chk_dhlin: 'באג dh ≤ dh_lin (קפיצה בדחף חלש)', chk_v21: 'פלר פרבולי ישן v2.1 (סינגולריות √dh)', chk_reseed: 'באג איפוס s_climb ל-M₀ מפוזר',
         mc_rerun_d: '🎲 הגרל אנסמבל חדש', mc_rerun_m: '🎲 הרץ', mc_n_lbl: 'מספר ריצות (N)', mc_open_sim: 'חקור ב-3-DOF →',
         btn_replay: '▶ הפעל מחדש', surge_explain: 'הורדת האף מ-γ_entry ל-0° מעלימה את גרר הכבידה ומאיצה את הטיל גם ב-Ṁ=0.',
         lbl_tflare: 'זמן פלר', lbl_dv: 'תוספת ΔV', lbl_dm: 'זינוק ΔM', lbl_dmtol: 'קו ירוק = dM_tol (0.03)',
         ch_hdr: 'אתגרי אימות הנדסי (Verification Checklist)', ch_sub: 'טען כל אתגר, כוון את הפרמטרים וקבל אימות חי:',
         mat_hdr: 'קוד הייחוס ramjet_hm_guidance (v3.0) — ערכים חיים', lbl_time: 'זמן:',
-        glos_hdr: '📖 מילון פיזיקה ובקרה — כל המושגים בשפה פשוטה',
+        glos_hdr: '📖 מילון מונחים — פיזיקה ובקרה בשפה פשוטה',
         play: '▶ נגן', pause: '⏸ השהה', load_btn: 'טען ←', run_btn: 'הרץ ←',
         verdict_pass: '✓ ננעל ביעד', verdict_os: '✕ Overspeed!', verdict_inc: '⚠ לא הושלם',
         ax_alt: 'גובה h [m]', ax_mach: 'מאך M', drag_hint: '← גרור!',
@@ -1203,15 +1240,18 @@
           <p><strong>הבעיה הבסיסית:</strong> למנוע מגח-סילון (Ramjet) בשלב הנסיקה <strong>אין מצערת!</strong> בטיסה ישרה בגובה השיוט, הדחף (T) חזק יותר מהגרר (D) ולכן הטיל תמיד מאיץ קדימה.</p>
           <p><strong>אז איך בכל זאת שולטים במהירות?</strong> רק דרך <strong>זווית הטיפוס γ</strong>! כשמרימים את האף, כוח הכבידה מושך אחורה (<span class="ltr mono">-g₀·sinγ</span>) וממיר מהירות לגובה. כשמורידים את האף, הטיל מאיץ.</p>
           <p><strong>המלכודת (Overspeed Lockout):</strong> אם הטיל מגיע לגובה היעד מהר מדי (מעל <span class="ltr mono">M_d + 0.03</span>), אין לו מצערת להאט — הוא "ננעל" מעל היעד לנצח. לכן v3.0 מטפס לאורך קו מטרה <span class="ltr mono">M_ref(h)</span> שמכוון מעט נמוך מ-M_d (במרווח <span class="ltr mono">ΔM_flare</span>), כדי שתוספת המהירות בזמן היישור תנחית אותו בדיוק בתוך התיבה הירוקה!</p>
-          <p><strong>מה עושים כאן?</strong> לחץ על כל סימן <strong>?</strong> להסבר קצר, התאם את <strong>הגרר (D)</strong> ואת <strong>נקודת הפתיחה והסיום</strong>, או גרור ישירות את הנקודות הכחולה והירוקה על הגרף!</p>`,
+          <p><strong>מה עושים כאן?</strong> לחץ על <strong>📖 מילון</strong> בראש המסך או על כל סימן <strong>?</strong>, התאם את <strong>הגרר (D)</strong>, את <strong>זווית הפתיחה (עד 50°)</strong> ואת נקודות העבודה, או גרור את הנקודות הכחולה והירוקה על הגרף!</p>`,
         guide_mc: `
           <p><strong>למה צריך מונטה קרלו?</strong> במציאות, אף מנוע טיל לא זהה במדויק לנייר: הדחף משתנה בכמה אחוזים, הגרר משתנה, והמסירה מהמאיץ (Handoff) מגיעה בגובה ובמהירות קצת שונים בכל פעם.</p>
           <p><strong>מה הסימולציה עושה?</strong> היא משגרת בבת-אחת <strong>60 עד 200 טילים שונים</strong> עם פיזורות אקראיות סביב נקודת העבודה שבחרת, ומודדת כמה אחוזים מהם נחתו בתוך תיבת היעד הירוקה.</p>
           <p><strong>איך להרגיש את הפיזיקה?</strong> טען את <em>"מבחן קיצון"</em>, ראה כ-20 ריצות אדומות (Overspeed), ואז גרור את <span class="ltr mono">a_flare</span> מ-0.8 ל-1.15 וצפה בריצות האדומות הופכות לירוקות בזמן אמת! אפשר להקיש על כל נקודה בגרף כדי לפתוח דווקא את אותה ריצה בסימולטור 3-DOF.</p>`,
         guide_flare: `
-          <p><strong>מה זה Flare?</strong> לקראת ההגעה לגובה היעד <span class="ltr mono">h_d</span>, הטיל חייב להוריד בהדרגה את זווית הטיפוס ל-0° כדי לא לטוס הלאה לשמיים.</p>
-          <p><strong>הבעיה ב-v2.1:</strong> הנוסחה הפרבולית הישנה משתמשת בשורש <span class="ltr mono">√dh</span>. קרוב ליעד (<span class="ltr mono">dh → 0</span>) השיפוע של שורש שואף לאינסוף — זה גורם לטייס האוטומטי לריסון קורס (<span class="ltr mono">ζ → 0.16</span>) ולגלישת יתר של 30.5 מ׳!</p>
-          <p><strong>הפתרון ב-v3.0:</strong> מחליפים את קצה הפרבולה בקו ישר חלק (<span class="ltr mono">C¹</span>) מתחת ל-<span class="ltr mono">dh_lin ≈ 39.6 m</span>, כך שהריסון נשאר יציב ונעים (<span class="ltr mono">ζ ≈ 0.61</span>) והגלישה נחתכת בחצי (15.4 מ׳).</p>`,
+          <p><strong>לפני הכל — מה זה Flare?</strong> לא מדובר ב"נור" הגנה של מטוס קרב! בתעופה והנחיה, <strong>Flare (קשת יישור)</strong> הוא תמרון היישור ההדרגתי שבו הטיל מוריד את האף מזווית טיפוס (<span class="ltr mono">γ ≈ 11°</span>) לטיסה אופקית (<span class="ltr mono">γ = 0°</span>) בדיוק בגובה השיוט <span class="ltr mono">h_d</span> — בדיוק כמו שמטוס מרים אף ומתיישר לפני נגיעה במסלול, רק <strong>הפוך, בראש הטיפוס!</strong></p>
+          __FLARE_SVG_HE__
+          <p><strong>3 דברים קריטיים שקורים בזמן Flare:</strong><br/>
+          1. <strong>חייבים להתחיל מוקדם:</strong> במאך 2.9 (~856 מ׳/ש׳), סיבוב של 11° בתאוצה <span class="ltr mono">0.8g₀</span> לוקח <strong>20.8 שניות</strong> ומתחיל כ-<strong>2 ק״מ</strong> מתחת ליעד!<br/>
+          2. <strong>למה המאך מזנק?</strong> כשמורידים את האף, כוח הכבידה מפסיק לבלום (<span class="ltr mono">g₀·sinγ → 0</span>) והמנוע מאיץ את הטיל בעוד <span class="ltr mono">ΔM ≈ +0.066</span> — לכן מתכננים את הטיפוס נמוך ב-<span class="ltr mono">ΔM_flare = 0.05</span>.<br/>
+          3. <strong>למה v3.0 (C¹) עדיף על v2.1:</strong> הנוסחה הפרבולית הישנה (<span class="ltr mono">√dh</span>) מתעקמת בחדות אינסופית ב-<span class="ltr mono">dh → 0</span>, מרסקת את הריסון (<span class="ltr mono">ζ → 0.16</span>) ויוצרת גלישה של <strong>30.5 מ׳</strong>. ב-v3.0 עוברים חלק ב-<span class="ltr mono">dh_lin ≈ 39.6 m</span> לקו ישר (<span class="ltr mono">K_h = 0.03°/m</span>), שומרים על ריסון יציב (<span class="ltr mono">ζ ≈ 0.61</span>) וחותכים את הגלישה בחצי (<strong>15.4 מ׳</strong>).</p>`,
         guide_ctrl: `
           <p><strong>מה זה שולי פאזה (Phase Margin)?</strong> מדד לבטיחות ויציבות של חוג בקרה. ככל ששולי הפאזה גבוהים יותר (רצוי מעל 45°–50°), כך הטיל סופג הפרעות ופיגורי מנוע/חיישן בלי להתחיל להתנדנד (אוסצילציות).</p>
           <p><strong>צניחת צפיפות בגובה 13–15 km:</strong> ככל שעולים בגובה האוויר דליל יותר והדחף יורד — זה מוסיף פיגור פאזה לחוג. ב-v3.0 האיבר <span class="ltr mono">s_climb·V</span> מגדיל את רגישות הבקר פי 2.41× ושומר על שולי פאזה גבוהים בהרבה מ-v2.1.</p>
@@ -1223,11 +1263,12 @@
         tab_flare_m: 'Flare', tab_flare_d: '3 · C¹ Flare',
         tab_ctrl_m: 'Bode', tab_ctrl_d: '4 · Bode & A4',
         tab_code_m: 'Code', tab_code_d: '5 · MATLAB & Guide',
-        act_ghost: ' Ghost', act_seed: ' Seed', act_reset: ' Reset',
+        act_glos: ' Glossary', act_ghost: ' Ghost', act_seed: ' Seed', act_reset: ' Reset',
+        glos_sub: 'Filter by topic to quickly understand every physics & control term',
         mod_what: 'What is this physically?', mod_effect: 'What happens when you change it?', mod_tip: '💡 Try this:',
         g_sim_sum: '💡 What am I looking at? (Plain-language guide to ramjet physics — tap to expand)',
         g_mc_sum: '💡 What is Monte Carlo & how to read the 4 plots? (Tap to expand)',
-        g_flare_sum: '💡 What is the Flare & why did v2.1 oscillate near target? (Tap to expand)',
+        g_flare_sum: '💡 What is a Flare (level-off curve)? Illustrated plain guide — tap to expand',
         g_ctrl_sum: '💡 What is Phase Margin & what happens below 11 km? (Tap to expand)',
         ch_phase_ttl: '(h, M) Phase Plane — drag start or target!',
         ch_veh_ttl: 'Live Ramjet — Forces & γ',
@@ -1248,17 +1289,20 @@
         mv_spag: 'Spaghetti', mv_bull: 'Bullseye', mv_env: 'ΔT/M₀ Map', mv_hist: 'Overshoot',
         mv_fcurve: 'Flare Curve', mv_frace: 'ODE Race', mv_fsurge: 'ΔM Surge',
         mv_bph: 'Phase (PM)', mv_bmag: 'Mag (dB)', mv_tropo: 'Tropo A4',
-        dk_op: 'Op Point & Drag', dk_ctrl: 'Controller & Bugs', dk_pre: 'Presets',
+        dk_op: 'Op Point & Drag', dk_ctrl: 'v3.0 Controller', dk_pre: 'Presets',
         dk_mc_disp: 'Dispersions (σ)', dk_mc_tune: 'Tune v3.0', dk_mc_exp: 'Experiments',
         dk_fprobe: 'Probe & Geometry', dk_fcalc: 'Surge Calc',
         dk_cbode: 'Control Loop', dk_ctropo: 'Troposphere',
         dk_ch: 'Challenges (3)', dk_mat: 'Live MATLAB', dk_glos: 'Glossary',
-        grp_op: 'Operating Points, Thrust & Drag', grp_ctrl: 'v3.0 Controller, Noise & Spec Bugs',
+        grp_op: 'Operating Points, Angle (≤50°) & Drag', grp_ctrl: 'v3.0 Controller & Environment',
         grp_mc_disp: 'Sample Size & Dispersions', grp_mc_tune: 'Tune Controller (watch Pass % live!)',
         grp_fprobe: 'Singularity & Damping ζ Probe', grp_fcalc: 'Flare Mach Surge Calculator',
         grp_cbode: 'Loop & Density-Rolloff Params', grp_ctropo: 'Lapse Rate & Climb Slope',
         btn_sync_nom: 'Anchor s_climb to current start point',
-        chk_dhlin: 'Bug: dh ≤ dh_lin (step jump!)', chk_v21: 'v2.1 Parabolic Flare (singular)', chk_reseed: 'Bug: re-seed s_climb on M₀',
+        audit_sum: '🔬 Spec Audit Lab (v3.0 vs v2.1 & Edge-Case Bugs)',
+        audit_desc: 'All legacy v2.1 behaviors and review bug comparisons live here. Toggle to compare against clean v3.0 in 3-DOF & Monte Carlo:',
+        btn_demo_dhlin: 'Demo dh_lin jump in 3-DOF →', btn_clean_v3: 'Back to clean v3.0',
+        chk_dhlin: 'Bug: dh ≤ dh_lin (low-thrust step)', chk_v21: 'Legacy v2.1 Parabolic Flare (√dh)', chk_reseed: 'Bug: re-seed s_climb on dispersed M₀',
         mc_rerun_d: '🎲 Draw New Ensemble', mc_rerun_m: '🎲 Run', mc_n_lbl: 'Number of Runs (N)', mc_open_sim: 'Inspect in 3-DOF →',
         btn_replay: '▶ Replay', surge_explain: 'Pitching nose down from γ_entry to 0° removes gravity drag, accelerating the missile even if it entered at Ṁ = 0.',
         lbl_tflare: 'Flare Time', lbl_dv: 'Speed Gain ΔV', lbl_dm: 'Mach Surge ΔM', lbl_dmtol: 'Green line = dM_tol (0.03)',
@@ -1272,21 +1316,57 @@
           <p><strong>The core challenge:</strong> An unthrottled ramjet has <strong>NO throttle pedal!</strong> In level cruise flight, engine thrust (T) exceeds air drag (D), so the missile naturally accelerates.</p>
           <p><strong>How do we control speed then?</strong> Purely through the <strong>climb angle γ</strong>! Pitching the nose up lets gravity pull backward (<span class="ltr mono">-g₀·sinγ</span>), trading speed for altitude. Pitching down lets it speed up.</p>
           <p><strong>The Overspeed Trap:</strong> If you reach target altitude too fast (above <span class="ltr mono">M_d + 0.03</span>), you cannot brake—you're permanently locked out of the target box. v3.0 solves this by climbing along a target line <span class="ltr mono">M_ref(h)</span> aimed slightly below <span class="ltr mono">M_d</span> (by <span class="ltr mono">ΔM_flare</span>) so the inevitable speed surge during level-off lands right inside the green box!</p>
-          <p><strong>Hands-on:</strong> Tap any <strong>?</strong> button for a quick explanation, adjust <strong>Drag (D)</strong> and the <strong>Start/End operating points</strong>, or drag the blue/green dots directly on the plot!</p>`,
+          <p><strong>Hands-on:</strong> Tap <strong>📖 Glossary</strong> in the top bar or any <strong>?</strong> button, tune <strong>Drag (D)</strong>, <strong>Initial Angle (up to 50°)</strong>, and operating points, or drag the blue/green dots directly on the plot!</p>`,
         guide_mc: `
           <p><strong>Why Monte Carlo?</strong> In real flight, no two missiles are identical: engine thrust, air drag, and booster handoff altitude/speed vary randomly on every launch.</p>
           <p><strong>What happens here:</strong> We launch <strong>25 to 200 dispersed missiles at once</strong> around your chosen operating point and measure what percentage land cleanly inside the green target box.</p>
           <p><strong>Feel the physics:</strong> Load <em>"Extreme Stress"</em> to see ~20 red Overspeed failures, then drag <span class="ltr mono">a_flare</span> from 0.8 to 1.15 and watch red lines turn green live! Tap any dot to inspect that exact missile in the 3-DOF simulator.</p>`,
         guide_flare: `
-          <p><strong>What is the Flare?</strong> As the missile approaches target altitude <span class="ltr mono">h_d</span>, it must smoothly pitch over from climbing to level flight (<span class="ltr mono">γ = 0°</span>) without zooming past the target.</p>
-          <p><strong>The v2.1 flaw:</strong> A pure parabola uses <span class="ltr mono">√dh</span>. Near <span class="ltr mono">dh → 0</span>, its slope blows up to infinity, collapsing damping to <span class="ltr mono">ζ = 0.16</span> and causing 30.5 m of overshoot!</p>
-          <p><strong>The v3.0 fix:</strong> Splicing a smooth straight line (<span class="ltr mono">C¹</span>) below <span class="ltr mono">dh_lin ≈ 39.6 m</span> keeps damping steady at <span class="ltr mono">ζ ≈ 0.61</span> and cuts overshoot in half (15.4 m).</p>`,
+          <p><strong>First — what is a Flare?</strong> Not a decoy flare! In flight guidance, a <strong>Flare</strong> is the smooth curved push-over arc that levels the missile from climbing (<span class="ltr mono">γ ≈ 11°</span>) into horizontal cruise (<span class="ltr mono">γ = 0°</span>) right at target altitude <span class="ltr mono">h_d</span> — just like a landing airplane flaring right before touchdown, only <strong>upside-down at the top of a climb!</strong></p>
+          __FLARE_SVG_EN__
+          <p><strong>3 key things happening during a Flare:</strong><br/>
+          1. <strong>Must start early:</strong> At Mach 2.9 (~856 m/s), curving from 11° to 0° at <span class="ltr mono">0.8g₀</span> takes <strong>20.8 seconds</strong> and starts ~<strong>2 km</strong> below target altitude!<br/>
+          2. <strong>Why Mach surges:</strong> As the nose pitches down to 0°, gravity stops pulling backward (<span class="ltr mono">g₀·sinγ → 0</span>), adding <span class="ltr mono">ΔM ≈ +0.066</span>—which is why we aim <span class="ltr mono">ΔM_flare = 0.05</span> lower during climb.<br/>
+          3. <strong>Why v3.0 (C¹) beats v2.1:</strong> A pure parabola (<span class="ltr mono">√dh</span>) curves infinitely sharply at <span class="ltr mono">dh → 0</span>, collapsing damping (<span class="ltr mono">ζ → 0.16</span>) and overshooting by <strong>30.5 m</strong>. v3.0 splices smoothly into a straight line (<span class="ltr mono">K_h = 0.03°/m</span>) below <span class="ltr mono">dh_lin ≈ 39.6 m</span>, holding steady damping (<span class="ltr mono">ζ ≈ 0.61</span>) and cutting overshoot in half (<strong>15.4 m</strong>).</p>`,
         guide_ctrl: `
           <p><strong>What is Phase Margin?</strong> A stability safety buffer for feedback loops. Higher Phase Margin (ideally ≥ 45°–50°) means the missile absorbs delays and air-density changes smoothly instead of oscillating.</p>
           <p><strong>Density rolloff at 13–15 km:</strong> Higher altitude means thinner air and lower thrust, adding phase lag. v3.0's <span class="ltr mono">s_climb·V</span> term boosts loop sensitivity by 2.41×, preserving much higher Phase Margin than v2.1.</p>
           <p><strong>Troposphere (&lt;11 km):</strong> Air cools with altitude, lowering the speed of sound. In v2.1 near <span class="ltr mono">M=2.74</span>, this causes a dangerous sign reversal! v3.0 stays strictly positive and stable everywhere.</p>`
       }
     };
+
+    function buildFlareSvg(lang) {
+      const he = lang === 'he';
+      return `
+        <div class="ltr" style="margin:8px 0;padding:6px;border-radius:8px;background:var(--content);border:1px solid var(--card-border);">
+          <svg viewBox="0 0 420 128" width="100%" style="display:block;max-height:145px;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Target altitude line h_d -->
+            <line x1="16" y1="30" x2="404" y2="30" stroke="var(--success, #16a34a)" stroke-width="1.6" stroke-dasharray="5,4"/>
+            <text x="402" y="23" text-anchor="end" font-size="11" font-weight="700" fill="var(--success, #16a34a)">${he ? 'גובה יעד h_d (טיסה ישרה γ = 0°)' : 'Target h_d (Level Cruise γ = 0°)'}</text>
+            <!-- dh_lin band -->
+            <rect x="265" y="30" width="135" height="14" fill="var(--primary, #2563eb)" fill-opacity="0.14"/>
+            <text x="398" y="42" text-anchor="end" font-size="10" fill="var(--primary, #2563eb)">dh_lin ≈ 39.6m (C¹)</text>
+            <!-- Without Flare (overshoots straight into the sky) -->
+            <line x1="28" y1="112" x2="215" y2="10" stroke="var(--error, #dc2626)" stroke-width="1.6" stroke-dasharray="4,4"/>
+            <text x="150" y="18" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--error, #dc2626)">${he ? 'בלי Flare: חולף מעל h_d!' : 'No Flare: zooms past h_d!'}</text>
+            <!-- Climb phase (blue) -->
+            <line x1="28" y1="112" x2="128" y2="66" stroke="var(--chart-1, #2563eb)" stroke-width="3" stroke-linecap="round"/>
+            <text x="64" y="106" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--chart-1, #2563eb)">${he ? 'טיפוס (γ≈11°)' : 'Climb (γ≈11°)'}</text>
+            <!-- Parabolic Flare arc (red/orange) -->
+            <path d="M 128 66 Q 210 34 295 32" fill="none" stroke="var(--chart-5, #dc2626)" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Smooth Linear C1 tail into h_d (green/primary) -->
+            <path d="M 295 32 Q 335 30 395 30" fill="none" stroke="var(--success, #16a34a)" stroke-width="3" stroke-linecap="round"/>
+            <!-- Flare Start Dot -->
+            <circle cx="128" cy="66" r="4.5" fill="var(--chart-5, #dc2626)"/>
+            <text x="132" y="80" font-size="10.5" font-weight="700" fill="var(--chart-5, #dc2626)">${he ? 'תחילת Flare (~2km מתחת ליעד)' : 'Flare Start (~2km below h_d)'}</text>
+            <!-- Splice Dot -->
+            <circle cx="295" cy="32" r="4" fill="var(--primary, #2563eb)"/>
+            <!-- Downward curved arrow showing nose pushover -->
+            <text x="235" y="64" text-anchor="middle" font-size="10.5" fill="var(--foreground, #0f172a)">${he ? 'הורדת אף הדרגתית (a_flare)' : 'Smooth nose pushover (a_flare)'}</text>
+            <text x="235" y="78" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #475569)">${he ? '→ גרר כבידה נעלם → מאך מזנק (+0.066)!' : '→ gravity drag drops → Mach surges (+0.066)!'}</text>
+          </svg>
+        </div>`;
+    }
 
     const HELP = {
       phase_chart: {
@@ -1301,8 +1381,8 @@
       },
       gam_chart: {
         sym: 'γ, γ_cmd, γ_trim',
-        he: { title: 'זוויות המסלול והאינטגרטור', what: 'מראה את זווית הטיפוס בפועל (כחול), הפקודה מהבקר (ירוק מקווקו) ואת γ_trim (כתום) — זווית שיווי-המשקל שהאינטגרטור "לומד" לדחף ולגרר הנוכחיים.', effect: 'הרקע האדום מסמן מתי הפלר (Flare) משתלט על הפקודה. בזמן Flare או Pushover האינטגרטור נעצר כדי למנוע Windup.', tip: 'שנה את הגרר (D) וצפה איך הקו הכתום (γ_trim) מסתגל לבד לזווית טיפוס נמוכה או גבוהה יותר!' },
-        en: { title: 'Flight Path Angles & Trim Integrator', what: 'Shows actual climb angle γ (blue), guidance command γ_cmd (dashed green), and γ_trim (orange)—the equilibrium angle learned by the integrator for current thrust & drag.', effect: 'Red shading marks when the Flare takes over. During Flare or Pushover, γ_trim freezes (gated anti-windup).', tip: 'Slide Drag (D) up or down and watch orange γ_trim automatically settle to a shallower or steeper climb angle!' }
+        he: { title: 'זוויות המסלול והאינטגרטור', what: 'מראה את זווית הטיפוס בפועל (כחול), הפקודה מהבקר (ירוק מקווקו) ואת γ_trim (כתום) — זווית שיווי-המשקל שהאינטגרטור "לומד" לדחף ולגרר הנוכחיים.', effect: 'רקע צהוב = Pushover (הורדת אף מהירה מזווית פתיחה תלולה, עד 50°), רקע אדום = Flare (קשת יישור לגובה היעד). בשניהם האינטגרטור נעצר למניעת Windup.', tip: 'נסה להגדיל γ₀ ל-50° וראה את הקטע הצהוב בהתחלה: האף יורד ב-1.5g₀ ו-γ_trim נשאר קפוא ונקי!' },
+        en: { title: 'Flight Path Angles & Trim Integrator', what: 'Shows actual climb angle γ (blue), guidance command γ_cmd (dashed green), and γ_trim (orange)—the equilibrium angle learned by the integrator for current thrust & drag.', effect: 'Amber shading = Pushover (pitching down from steep launch angles up to 50°), red shading = Flare (level-off arc). Both freeze γ_trim (anti-windup).', tip: 'Raise γ₀ to 50° and watch the amber Pushover band: the nose pitches down at 1.5g₀ while γ_trim stays cleanly frozen!' }
       },
       mach_chart: {
         sym: 'M(t) vs M_ref',
@@ -1326,8 +1406,8 @@
       },
       sl_Md: {
         sym: 'M_d [-]',
-        he: { title: 'מאך יעד לשיוט (Target Mach)', what: 'מהירות השיוט הרצויה בסיום הנסיקה (הטיל צריך לנחות בטווח ±0.03 מערך זה).', effect: 'ככל ש-M_d גבוה יותר, גרר האוויר גדל מהר יותר מהדחף. אם הגרר עובר את הדחף, הטיל לא יוכל להגיע ל-M_d בלי להקטין גרר או להגדיל דחף.', tip: 'נסה לשנות M_d ל-3.2 ואז להוריד את הגרר (D) ל-0.85× כדי להתאים את נקודת העבודה!' },
-        en: { title: 'Target Cruise Mach M_d', what: 'Desired cruise Mach at the end of ascent (must land within ±0.03 Mach).', effect: 'At higher Mach, aerodynamic drag grows faster than thrust. If D ≥ T at target, lower Drag or raise Thrust to make that operating point feasible.', tip: 'Set M_d = 3.2, see T - D shrink, then lower Drag to 0.85× to fit the new cruise point!' }
+        he: { title: 'מאך יעד לשיוט (Target Mach)', what: 'מהירות השיוט הרצויה בסיום הנסיקה (הטיל צריך לנחות בטווח ±0.03 מערך זה).', effect: 'ככל ש-M_d גבוה יותר, גרר האוויר גדל מהר יותר מהדחף. אם הגרר עובר את הדחף, הטיל לא יוכל להגיע ל-M_d בלי להקטין גרר או להגדיל דחף.', tip: 'נסה לשנות M_d ל-3.2 ואז להוריד את הגרר (D) ל-0.90× כדי להתאים את נקודת העבודה!' },
+        en: { title: 'Target Cruise Mach M_d', what: 'Desired cruise Mach at the end of ascent (must land within ±0.03 Mach).', effect: 'At higher Mach, aerodynamic drag grows faster than thrust. If D ≥ T at target, lower Drag or raise Thrust to make that operating point feasible.', tip: 'Set M_d = 3.2, see T - D shrink, then lower Drag to 0.90× to fit the new cruise point!' }
       },
       sl_thrust: {
         sym: 'T / T_nom',
@@ -1341,13 +1421,13 @@
       },
       sl_dM_flare: {
         sym: 'ΔM_flare',
-        he: { title: 'מרווח בטיחות לפלר (Safety Bias)', what: 'כמה נמוך יותר מ-M_d הבקר מכוון בזמן הטיפוס (M_d* = M_d - ΔM_flare), כדי לספוג את זינוק המהירות הבלתי-נמנע בזמן היישור.', effect: 'ערך 0 מסוכן (גורם ל-Overspeed); ערך 0.05–0.08 נותן ביטחון, במחיר של האצה ישרה קצרה והפיכה אחרי ההגעה לגובה.', tip: 'שים לב: אם הטיל "נתקע" מוקדם על עקומת ה-Flare בדחף חם, הגדלת ΔM_flare לבד לא עוזרת — חייבים להעלות גם a_flare!' },
-        en: { title: 'Flare Mach Safety Bias ΔM_flare', what: 'How far below M_d the climb schedule aims (M_d* = M_d - ΔM_flare) to absorb the unavoidable Mach surge during level-off.', effect: 'Zero bias risks permanent Overspeed; 0.05–0.08 protects against overspeed in exchange for a brief, recoverable level dash.', tip: 'Notice: when a hot missile hits the flare boundary early, raising ΔM_flare alone loses authority—raise a_flare first!' }
+        he: { title: 'מרווח בטיחות לפלר (Safety Bias)', what: 'כמה נמוך יותר מ-M_d הבקר מכוון בזמן הטיפוס (M_d* = M_d - ΔM_flare), כדי לספוג את זינוק המהירות הבלתי-נמנע בזמן קשת היישור (Flare).', effect: 'ערך 0 מסוכן (גורם ל-Overspeed); ערך 0.05–0.08 נותן ביטחון, במחיר של האצה ישרה קצרה והפיכה אחרי ההגעה לגובה.', tip: 'שים לב: אם הטיל "נתקע" מוקדם על עקומת ה-Flare בדחף חם, הגדלת ΔM_flare לבד לא עוזרת — חייבים להעלות גם a_flare!' },
+        en: { title: 'Flare Mach Safety Bias ΔM_flare', what: 'How far below M_d the climb schedule aims (M_d* = M_d - ΔM_flare) to absorb the unavoidable Mach surge during the level-off Flare.', effect: 'Zero bias risks permanent Overspeed; 0.05–0.08 protects against overspeed in exchange for a brief, recoverable level dash.', tip: 'Notice: when a hot missile hits the flare boundary early, raising ΔM_flare alone loses authority—raise a_flare first!' }
       },
       sl_a_flare: {
         sym: 'a_flare [g₀]',
-        he: { title: 'תאוצת היישור הנורמלית (Flare G)', what: 'כמה "ג׳י" (g) מותר לטיל למשוך כלפי מטה כדי ליישר את האף בגובה היעד. ברירת המחדל היא 0.8g₀ (מתחת למגבלת 1.5g₀ של הטייס האוטומטי).', effect: 'a_flare גבוה יותר (1.0–1.2g₀) דוחה את תחילת היישור לרגע מאוחר יותר, מאפשר טיפוס תלול יותר לשריפת עודף מהירות, ומקצר את זמן זינוק המאך!', tip: 'במבחן הקיצון של מונטה קרלו, העלה a_flare מ-0.80 ל-1.15 וצפה באחוז ההצלחה מזנק ל-98%+!' },
-        en: { title: 'Flare Normal Acceleration a_flare', what: 'How many g\'s of pushover acceleration the missile uses to level off at target altitude. Default is 0.8g₀ (safely under the 1.5g₀ autopilot cap).', effect: 'Higher a_flare (1.0–1.2g₀) delays the flare, lets the missile climb steeper to bleed excess speed, and shortens the Mach surge!', tip: 'In Monte Carlo Extreme Stress, raise a_flare from 0.80 to 1.15 and watch Pass % jump above 98%!' }
+        he: { title: 'תאוצת היישור הנורמלית (Flare G)', what: 'כמה "ג׳י" (g) מותר לטיל למשוך כלפי מטה בזמן ה-Flare (קשת היישור) כדי להתיישר ל-0° בגובה היעד. ברירת המחדל היא 0.8g₀ (מתחת למגבלת 1.5g₀).', effect: 'a_flare גבוה יותר (1.0–1.2g₀) דוחה את תחילת היישור לרגע מאוחר יותר, מאפשר טיפוס תלול יותר לשריפת עודף מהירות, ומקצר את זמן זינוק המאך!', tip: 'במבחן הקיצון של מונטה קרלו, העלה a_flare מ-0.80 ל-1.15 וצפה באחוז ההצלחה מזנק ל-98%+!' },
+        en: { title: 'Flare Normal Acceleration a_flare', what: 'How many g\'s of pushover acceleration the missile uses during the Flare arc to level off at target altitude. Default is 0.8g₀ (safely under the 1.5g₀ cap).', effect: 'Higher a_flare (1.0–1.2g₀) delays the flare, lets the missile climb steeper to bleed excess speed, and shortens the Mach surge!', tip: 'In Monte Carlo Extreme Stress, raise a_flare from 0.80 to 1.15 and watch Pass % jump above 98%!' }
       },
       sl_omega_c: {
         sym: 'ω_c [rad/s]',
@@ -1360,9 +1440,9 @@
         en: { title: 'Inner Autopilot Lag τ_γ', what: 'Models how long the airframe & fins take to track the commanded flight-path angle γ_cmd (default 1.5 s).', effect: 'Larger τ_γ increases altitude overshoot (scaling as a_flare·τ_γ²) and lowers Phase Margin, while filtering sensor chatter better.', tip: 'Check Tab 3 (Flare) to see why coasting overshoot is a_flare·τ_γ² = 17.7 m—twice the review\'s 8.8 m estimate!' }
       },
       sl_gam0: {
-        sym: 'γ₀ [deg]',
-        he: { title: 'זווית מסלול התחלתית', what: 'זווית הטיפוס של הטיל ברגע ההפרדה מהמאיץ.', effect: 'אם γ₀ רחוקה מ-γ_cmd ביותר מ-2°, מצב Pushover נועל את האינטגרטור (Anti-Windup) עד שהטיל מתכנס.', tip: 'נסה γ₀=26° וצפה בזווית ה-Trim קופאת עד שהאף יורד!' },
-        en: { title: 'Initial Flight-Path Angle γ₀', what: 'Missile climb angle at the moment of booster separation.', effect: 'When |γ - γ_cmd| > 2°, pushover gating freezes the integrator (anti-windup) until tracking catches up.', tip: 'Try γ₀ = 26° and watch γ_trim stay safely gated during the initial pushover!' }
+        sym: 'γ₀ [2°–50°]',
+        he: { title: 'זווית פתיחה התחלתית (עד 50°!)', what: 'זווית הטיפוס של הטיל ברגע ההפרדה מהמאיץ (למשל שיגור קרקעי תלול ב-40°–50°).', effect: 'בזווית גבוהה (למשל 50°), הטיל נכנס מיד לשלב Pushover: האף יורד ב-1.5g₀ כדי להתכנס לקו הנסיקה, בזמן שגרר הכבידה החזק (-g₀sin50° ≈ -7.5 m/s²) מאט את המאך ומונע חימום יתר, ושער in_pushover מקפיא את האינטגרטור (Anti-Windup)!', tip: 'גרור את γ₀ ל-50°, פתח את גרף "זוויות γ" וראה את האזור הצהוב (Pushover) מוריד את האף בצורה חלקה!' },
+        en: { title: 'Initial Flight-Path Angle γ₀ (up to 50°!)', what: 'Missile climb angle at booster separation (e.g., a steep 40°–50° surface-launched boost).', effect: 'At steep angles (e.g., 50°), the missile enters Pushover: pitching down at 1.5g₀ while strong gravity drag (-g₀sin50° ≈ -7.5 m/s²) slows Mach and in_pushover freezes γ_trim (anti-windup)!', tip: 'Slide γ₀ to 50°, check the γ(t) chart, and watch the amber Pushover phase smoothly pitch down!' }
       },
       sl_sigma_M: {
         sym: 'σ_M [-]',
@@ -1416,8 +1496,8 @@
       },
       flare_curve: {
         sym: 'γ_flare(dh)',
-        he: { title: 'עקומת ה-Flare ותפר ה-C¹', what: 'מראה את זווית הטיפוס המותרת כפונקציה של המרחק האנכי שנשאר ליעד (dh = h_d - h).', effect: 'ב-v2.1 (כתום) העקומה צונחת אנכית ליד dh=0 (שיפוע אינסופי!). ב-v3.0 (כחול) מתחת ל-dh_lin היא הופכת לקו ישר חלק בשיפוע K_h=0.03°/m.', tip: 'גרור את הקו האנכי אל dh=1m וראה את מדד הריסון ζ של v2.1 צונח ל-0.29!' },
-        en: { title: 'Flare Geometry & C¹ Splice', what: 'Commanded flare angle vs remaining altitude dh = h_d - h.', effect: 'v2.1 (orange) dives vertically at dh=0 (infinite slope!). v3.0 (blue) transitions smoothly at dh_lin to a constant slope K_h=0.03°/m.', tip: 'Drag the vertical probe down to dh=1 m and watch v2.1\'s damping ζ collapse to 0.29!' }
+        he: { title: 'מה זה Flare (קשת יישור גובה)?', what: 'Flare הוא לא "נור" אלא קשת היישור שמורידה את האף מטיפוס (γ>0°) לטיסה ישרה (0°) בדיוק בגובה h_d — כמו מטוס שמתיישר לפני נחיתה, רק הפוך בראש הטיפוס! הגרף מראה את הזווית המותרת כפונקציה של המרחק שנותר (dh = h_d - h).', effect: 'ב-v2.1 (כתום) העקומה צונחת אנכית ליד dh=0 (שיפוע אינסופי!). ב-v3.0 (כחול) מתחת ל-dh_lin היא הופכת לקו ישר חלק בשיפוע K_h=0.03°/m.', tip: 'גרור את הקו האנכי אל dh=1m וראה את מדד הריסון ζ של v2.1 צונח ל-0.29 בעוד v3.0 נשאר ב-0.61!' },
+        en: { title: 'What is a Flare (Level-Off Curve)?', what: 'Not a decoy flare! A Flare is the curved pushover arc that levels the missile from climbing (γ>0°) to horizontal cruise (0°) right at h_d—like an airplane landing flare, only upside-down at the top of a climb!', effect: 'v2.1 (orange) dives vertically at dh=0 (infinite slope!). v3.0 (blue) transitions smoothly at dh_lin to a constant slope K_h=0.03°/m.', tip: 'Drag the vertical probe down to dh=1 m and watch v2.1\'s damping ζ collapse to 0.29 while v3.0 holds steady at 0.61!' }
       },
       flare_race: {
         sym: 'ODE Arrival Race',
@@ -1436,15 +1516,28 @@
       }
     };
 
+    const GLOSSARY_CATS = [
+      { id: 'all', he: 'הכל (14)', en: 'All (14)' },
+      { id: 'flare', he: 'Flare ויישור', en: 'Flare & Level-Off' },
+      { id: 'flight', he: 'טיסה וכוחות', en: 'Flight & Forces' },
+      { id: 'ctrl', he: 'בקרה ומונטה קרלו', en: 'Control & MC' }
+    ];
+
     const GLOSSARY_ITEMS = [
-      { sym: 'M (Mach)', he: ['מספר מאך', 'יחס מהירות הטיל למהירות הקול המקומית (V / a). בגובה 16 km מאך 2.9 הוא כ-856 מ׳/ש׳ (~3,080 קמ״ש).'], en: ['Mach Number', 'Ratio of missile speed to local speed of sound (V / a). At 16 km, Mach 2.9 is ~856 m/s (~3,080 km/h).'] },
-      { sym: 'γ (Gamma)', he: ['זווית מסלול (Flight-Path Angle)', 'הזווית שבה הטיל מטפס מעל האופק. בלי מצערת, זוהי ה"דוושה" היחידה שדרכה מאטים (טיפוס) או מאיצים (הנמכה).'], en: ['Flight-Path Angle', 'Angle of the velocity vector above horizon. With no throttle, γ is our only speed pedal: pitch up to bleed speed, pitch down to accelerate.'] },
-      { sym: 'T − D > 0', he: ['עודף דחף ללא מצערת', 'דחף המנוע (T) חזק מהגרר (D) בטיסה ישרה. לכן אם עוברים את מהירות היעד ב-h_d, אי אפשר לבלום — זו "נעילת ה-Overspeed".'], en: ['Unthrottled Excess Thrust', 'Thrust (T) exceeds air drag (D) in level flight. Crossing target Mach at h_d causes permanent Overspeed Lockout.'] },
-      { sym: 'M_ref(h)', he: ['עקומת הייחוס (Climb Schedule)', 'הקו הכתום שמקשר בין נקודת הפתיחה ליעד M_d*. הבקר דואג שהמאך האמיתי ייצמד לקו הזה בכל גובה.'], en: ['Target-Anchored Schedule', 'The orange line connecting handoff to M_d*. The PI controller regulates Mach error e_M = M - M_ref(h) to zero.'] },
-      { sym: 'ΔM_flare', he: ['מרווח בטיחות לפלר', 'מוריד את יעד הטיפוס ב-0.05 מאך מתחת ל-M_d כדי לספוג את ההאצה בזמן היישור (Flare).'], en: ['Flare Safety Bias', 'Aims the climb 0.05 Mach below M_d so the speed surge during pitchover lands safely inside the target box.'] },
-      { sym: 'dh_lin & C¹', he: ['תפר חלק בפלר (C¹ Splice)', 'הגובה (~39.6 מ׳ מתחת ליעד) שבו הפלר עובר בצורה חלקה מפרבולה לקו ישר, למניעת קריסת הריסון ζ של v2.1.'], en: ['C¹ Linear-Parabolic Splice', 'The altitude (~39.6 m below h_d) where the flare transitions smoothly in both value and slope from parabola to line, keeping ζ ≈ 0.61.'] },
-      { sym: 'G_sens', he: ['רגישות החוג', 'g₀/a + s_climb·V. האיבר השני מגדיל רגישות פי 2.41×, משפר שולי פאזה ומבטל את סינגולריות הטרופופאוזה (A4).'], en: ['Loop Sensitivity', 'g₀/a + s_climb·V. The second term boosts sensitivity 2.41×, doubling density-rolloff margin and removing the A4 singularity.'] },
-      { sym: 'end_flag', he: ['תנאי סיום (Terminal Box)', 'נדלק רק כשמתקיימים יחד: |dh| ≤ 150 m, |M_d - M| ≤ 0.03, ו-|γ| ≤ 1°. זהו רגע המסירה לשיוט!'], en: ['Terminal Exit Flag', 'Fires only when all three hold simultaneously: |dh| ≤ 150 m, |M_d - M| ≤ 0.03, and |γ| ≤ 1°—handing off to cruise!'] }
+      { cat: 'flare', sym: 'Flare (קשת יישור)', he: ['Flare — תמרון יישור הגובה', 'לא "נור" הגנה! בתעופה והנחיה, Flare הוא הקשת המעוגלת שבה הטיל מוריד אף בהדרגה מזווית טיפוס (γ > 0°) לטיסה אופקית (γ = 0°) בדיוק בגובה היעד h_d — כמו מטוס שמיישר לפני נחיתה, רק הפוך בראש הטיפוס. מתחיל כ-2 ק״מ מתחת ל-h_d!'], en: ['Flare — Level-Off Pull-Out Arc', 'Not a decoy flare! In guidance, a Flare is the smooth curved arc that pitches the missile from climbing (γ > 0°) to horizontal cruise (γ = 0°) right at h_d—just like an airplane landing flare, upside-down at the top of a climb. Starts ~2 km below h_d!'] },
+      { cat: 'flare', sym: 'dh_lin & C¹', he: ['תפר חלק C¹ (Linear-Parabolic)', 'בגובה dh_lin ≈ 39.6 מ׳ מתחת ליעד, עקומת ה-Flare עוברת בצורה חלקה (ערך + שיפוע תואמים) מפרבולה לקו ישר K_h = 0.03°/m. מונע את הסינגולריות √dh של v2.1 ושומר על ריסון יציב ζ ≈ 0.61.'], en: ['C¹ Linear-Parabolic Splice', 'At dh_lin ≈ 39.6 m below h_d, the flare transitions smoothly in both value and slope from parabola to straight line (K_h = 0.03°/m), removing v2.1\'s √dh singularity and holding damping at ζ ≈ 0.61.'] },
+      { cat: 'flare', sym: 'a_flare [g₀]', he: ['תאוצת היישור הנורמלית', 'כמה "ג׳י" (g) הטיל מושך למטה בזמן ה-Flare (ברירת מחדל 0.8g₀). העלאת a_flare ל-1.1–1.2g₀ דוחה את היישור, מקצרת את זינוק המהירות ומונעת Overspeed בדחף חם.'], en: ['Flare Normal Acceleration', 'Downward pushover g\'s used during the flare (default 0.8g₀). Raising it toward 1.1–1.2g₀ delays flare entry, shortens the Mach surge, and prevents Overspeed on hot motors.'] },
+      { cat: 'flare', sym: 'ΔM_flare', he: ['מרווח בטיחות לפלר (Safety Bias)', 'מכוון את הטיפוס ב-0.05 מאך מתחת ל-M_d כדי לספוג את ההאצה הבלתי-נמנעת כשהאף יורד ב-Flare (גרר הכבידה נעלם!). במחיר האצה ישרה קצרה והפיכה (Recoverable Dash).'], en: ['Flare Safety Bias', 'Aims climb 0.05 Mach below M_d to absorb the unavoidable Mach surge when gravity drag vanishes during Flare, trading a brief recoverable level dash for overspeed safety.'] },
+      { cat: 'flare', sym: 'ζ & Overshoot', he: ['ריסון וגלישת גובה (a·τ²)', 'ריסון ζ מודד כמה "רך" ההתייצבות (0.61 אידיאלי; מתחת ל-0.3 רועד). גלישת הגובה ב-Coasting היא a_flare·τ_γ² ≈ 17.7 מ׳ (פי 2 מההערכה השגויה בביקורת הישנה).'], en: ['Damping ζ & Coasting Overshoot', 'Damping ζ measures settling smoothness (0.61 is ideal; <0.3 rings). Coasting overshoot for a first-order autopilot is a_flare·τ_γ² ≈ 17.7 m (2× the old review\'s half-factor mistake).'] },
+      { cat: 'flight', sym: 'T − D > 0', he: ['מגח-סילון ללא מצערת', 'בטיסה ישרה בגובה השיוט, דחף המנוע (T) גדול מהגרר (D) ואין מצערת להוריד דלק. לכן הדרך היחידה לשלוט במהירות היא דרך זווית הטיפוס γ!'], en: ['Unthrottled Ramjet (T > D)', 'At cruise altitude in level flight, engine thrust (T) exceeds air drag (D) with no throttle pedal—so flight-path angle γ is the only speed control!'] },
+      { cat: 'flight', sym: 'γ & γ₀ (עד 50°)', he: ['זווית מסלול ו-Pushover', 'הזווית שבה הטיל טס מעל האופק. בזווית פתיחה תלולה (γ₀ עד 50°), הטיל נכנס ל-Pushover (מוריד אף ב-1.5g₀) בזמן שהכבידה (-g₀sinγ) בולמת חזק ומונעת חימום יתר.'], en: ['Flight-Path Angle & Pushover', 'Velocity angle above horizon. From a steep booster handoff (γ₀ up to 50°), the missile executes a 1.5g₀ Pushover while gravity drag (-g₀sinγ) brakes speed and anti-windup freezes γ_trim.'] },
+      { cat: 'flight', sym: 'M (Mach)', he: ['מספר מאך', 'יחס מהירות הטיל למהירות הקול המקומית (V / a). בגובה 16 km מאך 2.9 הוא כ-856 מ׳/ש׳ (~3,080 קמ״ש). מתחת ל-M≈1.8 הכונס עלול לכבות (Unstart).'], en: ['Mach Number', 'Speed divided by local speed of sound (V / a). At 16 km, Mach 2.9 is ~856 m/s (~3,080 km/h). Dropping below M≈1.8 risks inlet unstart.'] },
+      { cat: 'flight', sym: 'D & -g₀sinγ', he: ['גרר אווירודינמי מול גרר כבידה', 'D הוא התנגדות האוויר (שאפשר לכוון כאן בסליידר להתאמת נקודת עבודה). -g₀sinγ הוא רכיב הכבידה שמושך אחורה כשמטפסים — ככל שמרימים אף, מאטים יותר!'], en: ['Air Drag (D) vs Gravity Drag', 'D is air resistance (tunable via the Drag slider to fit any operating point). -g₀sinγ is gravity pulling backward during climb—pitching steeper brakes faster!'] },
+      { cat: 'flight', sym: 'Overspeed Lockout', he: ['נעילת Overspeed בלתי הפיכה', 'מצב כשל קטלני: הטיל מגיע ל-h_d מהר מ-M_d + 0.03. בגלל ש-T > D ואין מצערת, הוא ממשיך להאיץ ו-end_flag לעולם לא נדלק!'], en: ['Unrecoverable Overspeed Lockout', 'Fatal failure mode: arriving at h_d above M_d + 0.03. Because T > D with no throttle, the missile keeps accelerating and end_flag can never fire!'] },
+      { cat: 'ctrl', sym: 'M_ref(h) & s_climb', he: ['עקומת הייחוס (Climb Schedule)', 'הקו הכתום שמקבע מה צריך להיות המאך בכל גובה בדרך ל-M_d*. השיפוע s_climb נקבע פעם אחת מהמשימה הנומינלית בלבד (לא מאפסים לפי פיזורה!).'], en: ['Target-Anchored Schedule', 'The dashed orange line defining ideal Mach vs altitude heading to M_d*. Slope s_climb is seeded once from nominal handoff (never re-seeded on dispersed M₀!).'] },
+      { cat: 'ctrl', sym: 'γ_trim & Gating', he: ['אינטגרטור ו-Anti-Windup', 'γ_trim הוא המצב היחיד שנשמר בזיכרון — הוא לומד את זווית שיווי-המשקל לדחף ולגרר הנוכחיים, ונעצר אוטומטית ב-Pushover, Flare או רוויה (Gating).'], en: ['Trim Integrator & Gating', 'γ_trim is the sole memory state—it learns the equilibrium climb angle for current T & D, and freezes automatically during Pushover, Flare, or saturation (anti-windup).'] },
+      { cat: 'ctrl', sym: 'G_sens, PM & A4', he: ['רגישות, שולי פאזה וטרופופאוזה', 'G_sens = g₀/a + s_climb·V גדול פי 2.41× מ-v2.1: משפר שולי פאזה (Phase Margin) מול צניחת צפיפות בגובה 14 km ומבטל את היפוך הסימן ב-M=2.74 מתחת ל-11 km (A4).'], en: ['Sensitivity, Phase Margin & A4', 'G_sens = g₀/a + s_climb·V is 2.41× larger than v2.1: boosts Phase Margin against density rolloff at 14 km and eliminates the M=2.74 sign reversal below 11 km (A4).'] },
+      { cat: 'ctrl', sym: 'end_flag & MC', he: ['תיבת היעד ומונטה קרלו', 'end_flag נדלק כשמתקיימים יחד |dh|≤150m, |ΔM|≤0.03, |γ|≤1°. מונטה קרלו מריץ 25–200 טילים עם פיזורות אקראיות כדי לוודא ש-% ההצלחה קרוב ל-100%.'], en: ['Terminal Box & Monte Carlo', 'end_flag fires when |dh|≤150m, |ΔM|≤0.03, and |γ|≤1° hold together. Monte Carlo launches 25–200 dispersed missiles to verify near-100% robustness.'] }
     ];
 
     // =========================================================================
@@ -1959,7 +2052,8 @@
       lastPMv30: 51.5,
       lastPMv21: 42.0,
 
-      selectedCodeBlock: 2
+      selectedCodeBlock: 2,
+      glosCat: 'all'
     };
 
     function T(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.he[key] || key; }
@@ -1976,7 +2070,9 @@
       });
       document.getElementById('guideSimBody').innerHTML = T('guide_sim');
       document.getElementById('guideMcBody').innerHTML = T('guide_mc');
-      document.getElementById('guideFlareBody').innerHTML = T('guide_flare');
+      document.getElementById('guideFlareBody').innerHTML = T('guide_flare')
+        .replace('__FLARE_SVG_HE__', buildFlareSvg('he'))
+        .replace('__FLARE_SVG_EN__', buildFlareSvg('en'));
       document.getElementById('guideCtrlBody').innerHTML = T('guide_ctrl');
 
       ALL_RANGE_LABELS.forEach(item => { item.el.innerHTML = lang === 'he' ? item.he : item.en; });
@@ -1984,6 +2080,7 @@
       renderGlossary();
       renderChallengesList();
       syncPlayButtons();
+      updateLegacyBanner();
       updateSimKPIs();
       updateMcKPIs();
       renderActiveTab();
@@ -2059,22 +2156,22 @@
     });
 
     // =========================================================================
-    // TAB 1: PRESETS & CONTROLS (WITH DRAG + OPERATING POINT SLIDERS!)
+    // TAB 1: PRESETS & CONTROLS (CLEAN v3.0 PHYSICS + GAM0 UP TO 50 DEG!)
     // =========================================================================
     const SIM_PRESETS = [
       { key: 'nominal', he: ['נומינלי (v3.0)', 'מרווח ΔM_flare=0.05 מגן מ-Overspeed עם האצה קצרה והפיכה לתיבת היעד.'], en: ['Nominal (v3.0)', 'ΔM_flare=0.05 protects against overspeed with a brief recoverable level dash.'], patch: { ...defaultCfg } },
+      { key: 'steep50', he: ['שיגור תלול 50° (Pushover)', 'הפרדה תלולה ב-γ₀=50°: הטיל מבצע Pushover חלק ב-1.5g₀ בזמן שהכבידה בולמת ו-γ_trim קפוא!'], en: ['Steep 50° Launch (Pushover)', 'Steep γ₀=50° booster handoff: smooth 1.5g₀ pushover while gravity brakes Mach and γ_trim stays gated!'], patch: { ...defaultCfg, gam0_deg: 50.0, M0: 2.25, M0_nom: 2.10 } },
       { key: 'highCruise', he: ['נק׳ עבודה מהירה (M3.2, גרר 0.90×)', 'יעד מהיר וגבוה (18 km, M3.2) עם גוף בעל גרר מופחת (0.90×) לשמירת (T−D)/m אידיאלי.'], en: ['High Cruise (M3.2, Drag 0.90×)', 'Higher/faster cruise (18 km, M3.2) enabled by sleeker 0.90× airframe drag.'], patch: { ...defaultCfg, h0: 3000, h0_nom: 3000, M0: 2.20, M0_nom: 2.20, hd: 18000, Md: 3.20, dragScale: 0.90 } },
       { key: 'noBias', he: ['מלכודת Overspeed (ΔM=0)', 'דחף +4% ללא ΔM_flare: עובר את 2.93 וננעל לנצח בלי יכולת בלימה!'], en: ['Overspeed Trap (ΔM=0)', '+4% thrust with zero ΔM_flare: overshoots 2.93 and locks out permanently!'], patch: { ...defaultCfg, thrustScale: 1.04, dM_flare: 0.00 } },
       { key: 'hotHighM', he: ['דחף חם + M₀ גבוה', '1.06× ו-M₀=2.30 (פיזורה): נתקע מוקדם על gamma_flare. העלה a_flare ל-1.15g₀ להצלה!'], en: ['Hot Thrust + High M₀', '1.06× thrust & dispersed M₀=2.30: caps early on flare. Raise a_flare to 1.15g₀ to save!'], patch: { ...defaultCfg, M0: 2.30, M0_nom: 2.10, thrustScale: 1.06, a_flare_g: 0.80 } },
-      { key: 'lowThrustBug', he: ['דחף חלש + באג dh≤dh_lin', '0.89× דחף עם באג הלכידה: קפיצה למעלה בגרף γ_cmd! כבה הבאג להשוואה.'], en: ['Low Thrust + dh≤dh_lin Bug', '0.89× thrust with review capture bug: upward jump in γ_cmd! Uncheck bug to compare.'], patch: { ...defaultCfg, M0: 2.00, M0_nom: 2.10, thrustScale: 0.89, buggyCapture: true } },
       { key: 'noiseTest', he: ['רעש חיישן σ_M=0.005', 'K_p≈72°/M מרקיד את γ_cmd, אבל τ_γ=1.5s מסנן את γ בפועל בצורה חלקה.'], en: ['Sensor Noise σ_M=0.005', 'K_p≈72°/M chatters γ_cmd, while τ_γ=1.5s smoothly filters actual γ.'], patch: { ...defaultCfg, sigma_M: 0.005 } }
     ];
 
     const MC_PRESETS = [
-      { key: 'nominalSweep', he: ['פיזורת מפרט (±6% T, ±3% D)', 'בדיקה סטנדרטית סביב נקודת העבודה שלך תחת פיזורות דחף, גרר ומסירה.'], en: ['Spec Sweep (±6% T, ±3% D)', 'Standard dispersion sweep around your current operating point & drag.'], patch: { N: 60, dT_pct: 6.0, dD_pct: 3.0, dM0: 0.14, dh0: 700, dgam0: 5.0, sigma_M: 0.002, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: false, v21Flare: false, reseedBug: false } },
-      { key: 'extremeStress', he: ['מבחן קיצון (±9% T, ±5% D)', 'פיזורות חריפות — ריצות אדומות של Overspeed. העלה a_flare ל-1.15g₀ וראה את % ההצלחה מזנק!'], en: ['Extreme Stress (±9% T, ±5% D)', 'Harsh dispersions with red Overspeed lockouts. Raise a_flare to 1.15g₀ and watch Pass % soar!'], patch: { N: 120, dT_pct: 9.0, dD_pct: 5.0, dM0: 0.20, dh0: 900, dgam0: 7.0, sigma_M: 0.003, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: false, v21Flare: false, reseedBug: false } },
-      { key: 'buggyCaptureSweep', he: ['ציד באג dh ≤ dh_lin', '120 ריצות עם באג הלכידה מהביקורת: שים לב לריצות בדחף חלש שקופצות למעלה!'], en: ['Hunt dh ≤ dh_lin Bug', '120 runs with the review\'s buggy capture: watch Max Jump spike on low-thrust runs!'], patch: { N: 120, dT_pct: 10.0, dD_pct: 4.0, dM0: 0.15, dh0: 600, dgam0: 5.0, sigma_M: 0.001, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: true, v21Flare: false, reseedBug: false } },
-      { key: 'v21Compare', he: ['פלר פרבולי v2.1 (Overshoot)', 'השוואת היסטוגרמת ה-Overshoot כשמחליפים את C¹ Flare בפרבולי v2.1.'], en: ['v2.1 Parabolic Flare (Overshoot)', 'Compare the Overshoot histogram when replacing C¹ Flare with legacy v2.1 parabola.'], patch: { N: 60, dT_pct: 6.0, dD_pct: 3.0, dM0: 0.14, dh0: 700, dgam0: 5.0, sigma_M: 0.002, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: false, v21Flare: true, reseedBug: false } }
+      { key: 'nominalSweep', he: ['פיזורת מפרט (±6% T, ±3% D)', 'בדיקה סטנדרטית סביב נקודת העבודה שלך תחת פיזורות דחף, גרר ומסירה.'], en: ['Spec Sweep (±6% T, ±3% D)', 'Standard dispersion sweep around your current operating point & drag.'], patch: { N: 60, dT_pct: 6.0, dD_pct: 3.0, dM0: 0.14, dh0: 700, dgam0: 5.0, sigma_M: 0.002, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50 } },
+      { key: 'extremeStress', he: ['מבחן קיצון (±9% T, ±5% D)', 'פיזורות חריפות — ריצות אדומות של Overspeed. העלה a_flare ל-1.15g₀ וראה את % ההצלחה מזנק!'], en: ['Extreme Stress (±9% T, ±5% D)', 'Harsh dispersions with red Overspeed lockouts. Raise a_flare to 1.15g₀ and watch Pass % soar!'], patch: { N: 120, dT_pct: 9.0, dD_pct: 5.0, dM0: 0.20, dh0: 900, dgam0: 7.0, sigma_M: 0.003, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50 } },
+      { key: 'steepSweep', he: ['שיגור תלול (45° ± 8°)', 'אנסמבל של 100 שיגורים תלולים עם פיזורת זווית רחבה ו-Pushover מבוקר.'], en: ['Steep Launch (45° ± 8°)', '100 steep booster handoffs testing Pushover anti-windup across wide angle dispersions.'], patch: { N: 120, dT_pct: 6.0, dD_pct: 3.0, dM0: 0.14, dh0: 700, dgam0: 8.0, sigma_M: 0.002, a_flare_g: 0.95, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50 } },
+      { key: 'noisyFleet', he: ['חיישנים רועשים (σ_M=0.006)', 'בדיקת עמידות הבקר ל-120 טיסות עם רעש מדידת מאך גבוה.'], en: ['Noisy Sensors (σ_M=0.006)', '120 flights stress-testing proportional noise feedthrough under high Mach sensor noise.'], patch: { N: 120, dT_pct: 6.0, dD_pct: 3.0, dM0: 0.14, dh0: 700, dgam0: 5.0, sigma_M: 0.006, a_flare_g: 0.85, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50 } }
     ];
 
     function rebuildPresetsUI() {
@@ -2126,12 +2223,35 @@
       if (curM) document.getElementById('mcPresetNoteDesktop').textContent = curM[lang][1];
     }
 
+    function updateLegacyBanner() {
+      const flags = [];
+      if (state.cfg.buggyCapture) flags.push('dh≤dh_lin');
+      if (state.cfg.v21Flare) flags.push('v2.1 Flare');
+      if (state.cfg.reseedBug) flags.push('re-seed s_climb');
+      const el = document.getElementById('simLegacyBanner');
+      if (!el) return;
+      el.classList.toggle('hidden', flags.length === 0);
+      if (flags.length) {
+        document.getElementById('simLegacyText').textContent = (state.lang === 'he' ? 'מצב השוואה פעיל: ' : 'Audit mode active: ') + flags.join(', ');
+      }
+    }
+
+    function clearLegacyFlags() {
+      state.cfg.buggyCapture = false; state.cfg.v21Flare = false; state.cfg.reseedBug = false;
+      state.mc.buggyCapture = false; state.mc.v21Flare = false; state.mc.reseedBug = false;
+      syncSimUIFromCfg();
+      updateLegacyBanner();
+      recomputeSim(false);
+      runMonteCarlo();
+      showToast(state.lang === 'he' ? 'חזרנו ל-v3.0 נקי' : 'Restored clean v3.0');
+    }
+
     const simCtrl = {};
     function buildSimUI() {
       const op = document.getElementById('simOpHost');
       const ctrl = document.getElementById('simCtrlHost');
 
-      // Operating point + Thrust + Drag!
+      // Operating point (h0, M0, gam0 up to 50 deg -> hd, Md) + Thrust + Drag!
       simCtrl.dragScale = createRangeControl(op, {
         labelHe: 'גרר אווירודינמי <span class="ltr mono">D</span>', labelEn: 'Aerodynamic Drag <span class="ltr mono">D</span>',
         help: 'sl_drag', min: 0.70, max: 1.30, step: 0.01, value: state.cfg.dragScale,
@@ -2159,6 +2279,11 @@
           recomputeSim(false); runMonteCarlo();
         }
       });
+      simCtrl.gam0_deg = createRangeControl(op, {
+        labelHe: 'זווית פתיחה <span class="ltr mono">γ₀</span>', labelEn: 'Initial Angle <span class="ltr mono">γ₀</span>',
+        help: 'sl_gam0', min: 2, max: 50, step: 1, value: state.cfg.gam0_deg,
+        fmt: v => `${v.toFixed(0)}°`, onChange: v => { state.cfg.gam0_deg = v; recomputeSim(false); runMonteCarlo(); }
+      });
       simCtrl.hd = createRangeControl(op, {
         labelHe: 'גובה יעד <span class="ltr mono">h_d</span>', labelEn: 'Target Altitude <span class="ltr mono">h_d</span>',
         help: 'sl_hd', min: 10000, max: 22000, step: 200, value: state.cfg.hd,
@@ -2173,12 +2298,11 @@
         fmt: v => `M ${v.toFixed(2)}`, onChange: v => { state.cfg.Md = v; recomputeSim(false); runMonteCarlo(); }
       });
 
-      // Controller Knobs & Environment
+      // Controller Knobs & Environment (clean v3.0!)
       simCtrl.dM_flare = createRangeControl(ctrl, { labelHe: 'מרווח פלר <span class="ltr mono">ΔM_flare</span>', labelEn: 'Flare Bias <span class="ltr mono">ΔM_flare</span>', help: 'sl_dM_flare', min: 0, max: 0.12, step: 0.005, value: state.cfg.dM_flare, fmt: v => v.toFixed(3), onChange: v => { state.cfg.dM_flare = v; recomputeSim(false); } });
       simCtrl.a_flare_g = createRangeControl(ctrl, { labelHe: 'תאוצת פלר <span class="ltr mono">a_flare</span>', labelEn: 'Flare Accel <span class="ltr mono">a_flare</span>', help: 'sl_a_flare', min: 0.5, max: 1.4, step: 0.05, value: state.cfg.a_flare_g, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.cfg.a_flare_g = v; recomputeSim(false); } });
       simCtrl.omega_c = createRangeControl(ctrl, { labelHe: 'רוחב פס <span class="ltr mono">ω_c</span>', labelEn: 'Bandwidth <span class="ltr mono">ω_c</span>', help: 'sl_omega_c', min: 0.04, max: 0.22, step: 0.01, value: state.cfg.omega_c, fmt: v => `${v.toFixed(2)} r/s`, onChange: v => { state.cfg.omega_c = v; recomputeSim(false); } });
       simCtrl.tau_gam = createRangeControl(ctrl, { labelHe: 'פיגור טייס <span class="ltr mono">τ_γ</span>', labelEn: 'Autopilot Lag <span class="ltr mono">τ_γ</span>', help: 'sl_tau_gam', min: 0.4, max: 2.5, step: 0.1, value: state.cfg.tau_gam, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.cfg.tau_gam = v; recomputeSim(false); } });
-      simCtrl.gam0_deg = createRangeControl(ctrl, { labelHe: 'זווית פתיחה <span class="ltr mono">γ₀</span>', labelEn: 'Initial Angle <span class="ltr mono">γ₀</span>', help: 'sl_gam0', min: 2, max: 28, step: 1, value: state.cfg.gam0_deg, fmt: v => `${v.toFixed(0)}°`, onChange: v => { state.cfg.gam0_deg = v; recomputeSim(false); } });
       simCtrl.sigma_M = createRangeControl(ctrl, { labelHe: 'רעש חיישן <span class="ltr mono">σ_M</span>', labelEn: 'Sensor Noise <span class="ltr mono">σ_M</span>', help: 'sl_sigma_M', min: 0, max: 0.01, step: 0.001, value: state.cfg.sigma_M, fmt: v => v.toFixed(3), onChange: v => { state.cfg.sigma_M = v; recomputeSim(false); } });
       simCtrl.lapse = createRangeControl(ctrl, { labelHe: 'מפל טמפ׳ (Lapse)', labelEn: 'Temp Lapse', help: 'sl_lapse', min: 0.0055, max: 0.0080, step: 0.0005, value: state.cfg.lapse, fmt: v => `-${(v * 1000).toFixed(1)}`, onChange: v => { state.cfg.lapse = v; recomputeSim(false); } });
 
@@ -2190,12 +2314,28 @@
         showToast(state.lang === 'he' ? 's_climb עוגן לנקודת הפתיחה הנוכחית' : 's_climb anchored to current start');
       });
 
+      // Centralized Audit / Legacy Comparison toggles (live in Tab 5, affect BOTH 3-DOF & MC)
       [['chkBuggyCap', 'buggyCapture'], ['chkV21Flare', 'v21Flare'], ['chkReseedBug', 'reseedBug']].forEach(([id, key]) => {
         document.getElementById(id).addEventListener('change', e => {
           state.cfg[key] = e.target.checked;
+          state.mc[key] = e.target.checked;
+          updateLegacyBanner();
           recomputeSim(false);
+          runMonteCarlo();
         });
       });
+
+      document.getElementById('btnDemoDhLin').addEventListener('click', () => {
+        Object.assign(state.cfg, defaultCfg, { M0: 2.00, M0_nom: 2.10, thrustScale: 0.89, buggyCapture: true });
+        state.mc.buggyCapture = true;
+        syncSimUIFromCfg();
+        updateLegacyBanner();
+        recomputeSim(true);
+        setActiveTab('sim');
+        showToast(state.lang === 'he' ? 'הופעלה הדגמת באג dh ≤ dh_lin בדחף חלש' : 'Loaded low-thrust dh ≤ dh_lin demo');
+      });
+      document.getElementById('btnResetCleanV3').addEventListener('click', clearLegacyFlags);
+      document.getElementById('btnClearLegacy').addEventListener('click', clearLegacyFlags);
     }
 
     function syncSimUIFromCfg() {
@@ -2205,6 +2345,7 @@
       document.getElementById('chkBuggyCap').checked = state.cfg.buggyCapture;
       document.getElementById('chkV21Flare').checked = state.cfg.v21Flare;
       document.getElementById('chkReseedBug').checked = state.cfg.reseedBug;
+      updateLegacyBanner();
     }
 
     function applySimPreset(key, silent = false) {
@@ -2212,6 +2353,7 @@
       if (!p) return;
       state.activePreset = key;
       Object.assign(state.cfg, p.patch);
+      state.mc.buggyCapture = false; state.mc.v21Flare = false; state.mc.reseedBug = false;
       rebuildPresetsUI();
       syncSimUIFromCfg();
       recomputeSim(true);
@@ -2597,20 +2739,24 @@
       ctx.clearRect(0, 0, w, h);
       if (hist.length < 2) return;
       const pad = { l: 38, r: 10, t: 12, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const tMax = Math.max(10, hist[hist.length - 1].t), yMin = -3, yMax = 32;
+      const tMax = Math.max(10, hist[hist.length - 1].t), yMin = -3;
+      const yMax = Math.max(32, Math.ceil((Math.max(state.cfg.gam0_deg, 30) + 4) / 10) * 10);
       const xOf = t => pad.l + (t / tMax) * pw, yOf = deg => pad.t + (1 - (deg - yMin) / (yMax - yMin)) * ph;
 
       for (let i = 1; i < hist.length; i++) {
         if (hist[i].in_flare) {
           ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)';
           ctx.fillRect(xOf(hist[i - 1].t), pad.t, Math.max(1, xOf(hist[i].t) - xOf(hist[i - 1].t)), ph);
+        } else if (hist[i].in_pushover) {
+          ctx.fillStyle = P.isLight ? 'rgba(245,158,11,0.11)' : 'rgba(245,158,11,0.15)';
+          ctx.fillRect(xOf(hist[i - 1].t), pad.t, Math.max(1, xOf(hist[i].t) - xOf(hist[i - 1].t)), ph);
         }
       }
       ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
-      [0, 10, 20, 30].forEach(d => {
+      for (let d = 0; d <= yMax; d += 10) {
         const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
         ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}°`, pad.l - 4, y + 4);
-      });
+      }
       const drawS = (fn, col, lw = 2, dash = []) => {
         ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
         hist.forEach((p, i) => { const x = xOf(p.t), y = yOf(clamp(fn(p) * RAD2DEG, yMin, yMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
@@ -2661,7 +2807,7 @@
       mcCtrl.dD_pct = createRangeControl(disp, { labelHe: 'פיזור גרר <span class="ltr mono">±ΔD</span>', labelEn: 'Drag Disp <span class="ltr mono">±ΔD</span>', help: 'sl_drag', min: 0, max: 10, step: 0.5, value: state.mc.dD_pct, fmt: v => `±${v.toFixed(1)}%`, onChange: v => { state.mc.dD_pct = v; runMonteCarlo(); } });
       mcCtrl.dM0 = createRangeControl(disp, { labelHe: 'פיזור מאך <span class="ltr mono">±ΔM₀</span>', labelEn: 'Start Mach <span class="ltr mono">±ΔM₀</span>', help: 'sl_M0', min: 0, max: 0.25, step: 0.01, value: state.mc.dM0, fmt: v => `±${v.toFixed(2)}`, onChange: v => { state.mc.dM0 = v; runMonteCarlo(); } });
       mcCtrl.dh0 = createRangeControl(disp, { labelHe: 'פיזור גובה <span class="ltr mono">±Δh₀</span>', labelEn: 'Start Alt <span class="ltr mono">±Δh₀</span>', help: 'sl_h0', min: 0, max: 1500, step: 100, value: state.mc.dh0, fmt: v => `±${v.toFixed(0)}m`, onChange: v => { state.mc.dh0 = v; runMonteCarlo(); } });
-      mcCtrl.dgam0 = createRangeControl(disp, { labelHe: 'פיזור זווית <span class="ltr mono">±Δγ₀</span>', labelEn: 'Start Angle <span class="ltr mono">±Δγ₀</span>', help: 'sl_gam0', min: 0, max: 10, step: 1, value: state.mc.dgam0, fmt: v => `±${v.toFixed(0)}°`, onChange: v => { state.mc.dgam0 = v; runMonteCarlo(); } });
+      mcCtrl.dgam0 = createRangeControl(disp, { labelHe: 'פיזור זווית <span class="ltr mono">±Δγ₀</span>', labelEn: 'Start Angle <span class="ltr mono">±Δγ₀</span>', help: 'sl_gam0', min: 0, max: 12, step: 1, value: state.mc.dgam0, fmt: v => `±${v.toFixed(0)}°`, onChange: v => { state.mc.dgam0 = v; runMonteCarlo(); } });
       mcCtrl.sigma_M = createRangeControl(disp, { labelHe: 'רעש חיישן <span class="ltr mono">σ_M</span>', labelEn: 'Sensor Noise <span class="ltr mono">σ_M</span>', help: 'sl_sigma_M', min: 0, max: 0.008, step: 0.001, value: state.mc.sigma_M, fmt: v => v.toFixed(3), onChange: v => { state.mc.sigma_M = v; runMonteCarlo(); } });
 
       mcCtrl.a_flare_g = createRangeControl(tune, { labelHe: 'תאוצת פלר <span class="ltr mono">a_flare</span>', labelEn: 'Flare Accel <span class="ltr mono">a_flare</span>', help: 'sl_a_flare', min: 0.5, max: 1.4, step: 0.05, value: state.mc.a_flare_g, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.mc.a_flare_g = v; runMonteCarlo(); } });
@@ -2675,10 +2821,6 @@
           document.querySelectorAll('#mcNButtons .seg-btn').forEach(x => x.classList.toggle('active', x === btn));
           runMonteCarlo();
         });
-      });
-
-      [['mcChkBuggyCap', 'buggyCapture'], ['mcChkV21Flare', 'v21Flare'], ['mcChkReseed', 'reseedBug']].forEach(([id, key]) => {
-        document.getElementById(id).addEventListener('change', e => { state.mc[key] = e.target.checked; runMonteCarlo(); });
       });
 
       const doRerun = () => {
@@ -2703,14 +2845,21 @@
     function applyMcPreset(key, silent = false) {
       const p = MC_PRESETS.find(x => x.key === key);
       if (!p) return;
+      const prevExp = state.mc.activeExp;
       state.mc.activeExp = key;
       Object.assign(state.mc, p.patch);
+      if (key === 'steepSweep') {
+        state.cfg.gam0_deg = 45.0;
+        syncSimUIFromCfg();
+        recomputeSim(false);
+      } else if (prevExp === 'steepSweep' && state.cfg.gam0_deg === 45.0) {
+        state.cfg.gam0_deg = defaultCfg.gam0_deg;
+        syncSimUIFromCfg();
+        recomputeSim(false);
+      }
       rebuildPresetsUI();
       document.querySelectorAll('#mcNButtons .seg-btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.n, 10) === state.mc.N));
       Object.entries(mcCtrl).forEach(([k, ctrl]) => { if (state.mc[k] !== undefined) ctrl.setValue(state.mc[k]); });
-      document.getElementById('mcChkBuggyCap').checked = state.mc.buggyCapture;
-      document.getElementById('mcChkV21Flare').checked = state.mc.v21Flare;
-      document.getElementById('mcChkReseed').checked = state.mc.reseedBug;
       runMonteCarlo();
       if (!silent) showToast(p[state.lang][0]);
     }
@@ -2725,6 +2874,7 @@
       const baseH0 = state.cfg.h0_nom, baseM0 = state.cfg.M0_nom;
       const baseHd = state.cfg.hd, baseMd = state.cfg.Md;
       const baseT = state.cfg.thrustScale, baseD = state.cfg.dragScale;
+      const baseGam0 = state.cfg.gam0_deg;
 
       for (let i = 0; i < mc.N; i++) {
         const uT = rand() * 2 - 1, uD = rand() * 2 - 1, uM = rand() * 2 - 1, uH = rand() * 2 - 1, uG = rand() * 2 - 1;
@@ -2732,14 +2882,14 @@
           h0: clamp(baseH0 + uH * mc.dh0, 500, baseHd - 2500),
           M0: clamp(baseM0 + uM * mc.dM0, 1.80, 2.85),
           h0_nom: baseH0, M0_nom: baseM0,
-          gam0_deg: clamp(15.0 + uG * mc.dgam0, 3.0, 27.0),
+          gam0_deg: clamp(baseGam0 + uG * mc.dgam0, 2.0, 55.0),
           hd: baseHd, Md: baseMd,
           thrustScale: clamp(baseT * (1 + uT * (mc.dT_pct / 100)), 0.72, 1.35),
           dragScale: clamp(baseD * (1 + uD * (mc.dD_pct / 100)), 0.65, 1.40),
           dM_flare: mc.dM_flare, a_flare_g: mc.a_flare_g,
           omega_c: mc.omega_c, tau_gam: mc.tau_gam,
           sigma_M: mc.sigma_M, lapse: state.cfg.lapse,
-          buggyCapture: mc.buggyCapture, v21Flare: mc.v21Flare, reseedBug: mc.reseedBug
+          buggyCapture: state.cfg.buggyCapture, v21Flare: state.cfg.v21Flare, reseedBug: state.cfg.reseedBug
         };
         const res = runSimulation(cfg, state.noiseLut, { light: true });
         if (res.passed) { passCnt++; endTimes.push(res.endT); }
@@ -3061,10 +3211,10 @@
         <span class="kpi"><span class="kpi-l">Over v2.1</span><span class="kpi-v ltr mono" style="color:var(--warning)">${state.raceData.v21.maxOver.toFixed(1)}m</span></span>
       `;
       document.getElementById('flareStepInsight').innerHTML = gc < gAtLin
-        ? (he ? `<strong style="color:var(--error)">באג לכידת dh ≤ dh_lin:</strong> מכיוון ש-<span class="ltr mono">γ_climb = ${gc.toFixed(2)}° &lt; ${gAtLin.toFixed(2)}°</span>, לכידה ב-<span class="ltr mono">dh_lin</span> מקפיצה את הפקודה ב-<span class="ltr mono font-bold">+${(gAtLin - gc).toFixed(2)}°</span>. ב-v3.0 לוכדים רק ב-<span class="ltr mono">dh ≤ 0</span> והקפיצה נעלמת!`
-          : `<strong style="color:var(--error)">dh ≤ dh_lin Capture Bug:</strong> Because <span class="ltr mono">γ_climb = ${gc.toFixed(2)}° &lt; ${gAtLin.toFixed(2)}°</span>, capturing at <span class="ltr mono">dh_lin</span> snaps the command UP by <span class="ltr mono font-bold">+${(gAtLin - gc).toFixed(2)}°</span>. v3.0 switches only at <span class="ltr mono">dh ≤ 0</span> for zero jump!`)
-        : (he ? `<strong style="color:var(--success)">מעבר רציף:</strong> הורד את <span class="ltr mono">γ_climb</span> מתחת ל-<span class="ltr mono">${gAtLin.toFixed(2)}°</span> לחשיפת באג הקפיצה, או גרור את <span class="ltr mono">dh → 0.5 m</span> לצפייה בקריסת הריסון <span class="ltr mono">ζ</span> ב-v2.1!`
-          : `<strong style="color:var(--success)">Step-free transition:</strong> Lower <span class="ltr mono">γ_climb</span> below <span class="ltr mono">${gAtLin.toFixed(2)}°</span> to expose the jump bug, or drag <span class="ltr mono">dh → 0.5 m</span> to see v2.1 damping collapse!`);
+        ? (he ? `<strong style="color:var(--primary)">טיפוס שטוח (γ_climb &lt; ${gAtLin.toFixed(2)}°):</strong> ב-v3.0 הבקר שומר על מעבר חלק ללא קפיצה מעלה (<span class="ltr mono">min(γ_climb, γ_flare)</span> עד <span class="ltr mono">dh = 0</span>). להשוואת באג הקפיצה (<span class="ltr mono">+${(gAtLin - gc).toFixed(2)}°</span>) ראה לשונית 5.`
+          : `<strong style="color:var(--primary)">Shallow climb (γ_climb &lt; ${gAtLin.toFixed(2)}°):</strong> v3.0 keeps the transition step-free (<span class="ltr mono">min(γ_climb, γ_flare)</span> until <span class="ltr mono">dh = 0</span>). See Tab 5's Audit Lab to compare the legacy <span class="ltr mono">+${(gAtLin - gc).toFixed(2)}°</span> jump.`)
+        : (he ? `<strong style="color:var(--success)">תפר חלק C¹ (יישור יציב):</strong> ב-<span class="ltr mono">dh_lin = ${dh_lin.toFixed(1)} m</span> הקשת עוברת מפרבולה לקו ישר, שומרת על ריסון <span class="ltr mono">ζ = ${zeta30.toFixed(2)}</span> וחותכת את גלישת הגובה בחצי! גרור את הסמן ל-<span class="ltr mono">dh → 0.5 m</span>.`
+          : `<strong style="color:var(--success)">Smooth C¹ level-off:</strong> At <span class="ltr mono">dh_lin = ${dh_lin.toFixed(1)} m</span>, the curve splices from parabola to straight line, holding damping steady at <span class="ltr mono">ζ = ${zeta30.toFixed(2)}</span> and cutting overshoot in half! Drag the probe toward <span class="ltr mono">dh → 0.5 m</span>.`);
     }
 
     const fc = document.getElementById('flareCurveCanvas');
@@ -3228,7 +3378,7 @@
       { he: '1. תזמון (h, M) מעוגן ליעד', en: '1. Target-Anchored (h, M) Schedule', lines: ['M_d_star = params.M_d - params.dM_flare;', 'M_ref = M_d_star - params.s_climb * max(dh, 0);', 'e_M = in.M - M_ref;'], live: pt => `M_ref=${pt.M_ref.toFixed(3)}, e_M=${pt.e_M >= 0 ? '+' : ''}${pt.e_M.toFixed(3)}`, exHe: 'קו מאך מטרה מעוגן ל-(h_d, M_d - ΔM_flare). מבטל גזירת מאך ומחבר ישירות בין מהירות לגובה שנותר.', exEn: 'Target Mach line anchored at (h_d, M_d - ΔM_flare). Eliminates Mach differentiation and couples speed directly to remaining altitude.' },
       { he: '2. בקר PI מתוזמן-הגבר', en: '2. Gain-Scheduled PI Climb Law', lines: ['G_sens = (g0 / a_snd) + params.s_climb * V;', 'K_p = params.omega_c / (G_sens * max(cos(in.gamma), 0.2));', 'gamma_climb = clamp(gamma_trim + K_p * e_M, 0°, 30°);'], live: pt => `K_p=${(pt.K_p * RAD2DEG).toFixed(1)}°/M, γ_cl=${(pt.gam_climb * RAD2DEG).toFixed(1)}°`, exHe: 'האיבר s_climb·V מגדיל רגישות פי 2.41× (משפר שולי פאזה) ומבטל את סינגולריות הטרופופאוזה (A4).', exEn: 'The s_climb·V term boosts sensitivity 2.41× (preserving Phase Margin) and eliminates the tropospheric A4 singularity.' },
       { he: '3. פלר חלק C¹', en: '3. C¹-Smooth Linear-Parabolic Flare', lines: ['dh_lin = a_flare / (V^2 * K_h^2);', 'if dh > dh_lin: gamma_flare = 2*asin(sqrt(a_flare*(dh - 0.5*dh_lin)/(2*V^2)));', 'else: gamma_flare = max(K_h * dh, -2°);'], live: pt => `dh=${pt.dh.toFixed(0)}m, dh_lin=${pt.dh_lin.toFixed(1)}m, γ_fl=${(pt.gam_flare * RAD2DEG).toFixed(1)}°`, exHe: 'תפר חלק (C¹) ב-dh_lin ≈ 39.6m שמבטיח ריסון קבוע ζ≈0.61 במקום קריסת הריסון של v2.1.', exEn: 'Smooth C¹ splice at dh_lin ≈ 39.6 m keeps damping steady at ζ ≈ 0.61 instead of v2.1\'s √dh singularity.' },
-      { he: '4. לכידה ללא קפיצה (תיקון באג)', en: '4. Step-Free Capture Arbitration', lines: ['in_flare = (gamma_flare <= gamma_climb) || (dh <= 0);', 'gamma_cmd = (dh <= 0) ? gamma_flare : min(gamma_climb, gamma_flare);'], live: pt => `in_flare=${pt.in_flare}, γ_cmd=${(pt.gam_cmd * RAD2DEG).toFixed(2)}°`, exHe: 'לכידה בלתי-מותנית רק ב-dh ≤ 0 (ולא ב-dh ≤ dh_lin) מונעת קפיצה פתאומית כלפי מעלה בדחף חלש.', exEn: 'Unconditional capture only at dh ≤ 0 (not dh ≤ dh_lin) removes the upward command step on shallow low-thrust climbs.' },
+      { he: '4. לכידה רציפה ללא קפיצה', en: '4. Step-Free Capture Arbitration', lines: ['in_flare = (gamma_flare <= gamma_climb) || (dh <= 0);', 'gamma_cmd = (dh <= 0) ? gamma_flare : min(gamma_climb, gamma_flare);'], live: pt => `in_flare=${pt.in_flare}, γ_cmd=${(pt.gam_cmd * RAD2DEG).toFixed(2)}°`, exHe: 'לכידה בלתי-מותנית רק ב-dh ≤ 0 (ולא ב-dh ≤ dh_lin) מבטיחה מעבר רציף ללא קפיצה גם בדחף חלש.', exEn: 'Unconditional capture only at dh ≤ 0 (not dh ≤ dh_lin) keeps the transition continuous on shallow low-thrust climbs.' },
       { he: '5. אינטגרטור מבוקר-שערים', en: '5. Gated Integral Trim (Anti-Windup)', lines: ['if (~in_pushover) && (~in_flare) && (~is_sat):', '    gamma_trim = clamp(gamma_trim + omega_i * K_p * e_M * dt, 0°, 30°);'], live: pt => `trim=${(pt.gam_trim * RAD2DEG).toFixed(2)}°`, exHe: 'המצב היחיד שנשמר בזיכרון; נעצר אוטומטית ב-Pushover, Flare או רוויה למניעת Windup.', exEn: 'The sole persistent state; automatically frozen during pushover, flare, or saturation to prevent integrator windup.' },
       { he: '6. תנאי סיום (Terminal Box)', en: '6. Terminal Acceptance Box', lines: ['end_flag = (|dh| <= 150) && (|M_d - M| <= 0.03) && (|gamma| <= 1°);'], live: pt => pt.end_flag ? 'TRUE ✓' : 'false', exHe: 'מאמת הגעה בטוחה לגובה, מאך וטיסה ישרה לפני מסירה לשיוט.', exEn: 'Fires only when altitude, Mach, and level flight angle are all simultaneously inside spec tolerances.' }
     ];
@@ -3317,22 +3467,80 @@
     }
 
     function renderGlossary() {
-      const host = document.getElementById('glossaryGrid'), lang = state.lang;
-      host.innerHTML = '';
-      GLOSSARY_ITEMS.forEach(g => {
-        const [ttl, body] = g[lang];
-        const card = document.createElement('div');
-        card.className = 'p-2.5 rounded-lg u-bg-content border u-b-cborder space-y-1';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold u-t-fg">${ttl}</span>
-            <span class="ltr mono text-xs px-1.5 py-0.5 rounded u-bg-card border u-b-border u-t-pri">${g.sym}</span>
-          </div>
-          <p class="text-xs u-t-muted m-0">${body}</p>
-        `;
-        host.appendChild(card);
-      });
+      const lang = state.lang;
+      const cat = state.glosCat || 'all';
+      const items = cat === 'all' ? GLOSSARY_ITEMS : GLOSSARY_ITEMS.filter(g => g.cat === cat);
+      const showDiagram = (cat === 'all' || cat === 'flare');
+      const diagHtml = showDiagram ? buildFlareSvg(lang) : '';
+
+      const catLabels = {
+        flare: lang === 'he' ? 'Flare' : 'Flare',
+        flight: lang === 'he' ? 'טיסה' : 'Flight',
+        ctrl: lang === 'he' ? 'בקרה' : 'Control'
+      };
+
+      const renderCats = hostId => {
+        const el = document.getElementById(hostId);
+        if (!el) return;
+        el.innerHTML = '';
+        GLOSSARY_CATS.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn btn-sm pill ${cat === c.id ? 'active' : ''}`;
+          btn.textContent = c[lang] || c.he;
+          btn.addEventListener('click', () => { state.glosCat = c.id; renderGlossary(); });
+          el.appendChild(btn);
+        });
+      };
+
+      const renderCards = hostId => {
+        const el = document.getElementById(hostId);
+        if (!el) return;
+        el.innerHTML = '';
+        items.forEach(g => {
+          const [ttl, body] = g[lang] || g.he;
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-lg u-bg-content border u-b-cborder space-y-1';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold u-t-fg">${ttl}</span>
+              <div class="flex items-center gap-1">
+                <span class="text-xs px-1.5 py-0.5 rounded u-bg-card u-t-muted">${catLabels[g.cat] || ''}</span>
+                <span class="ltr mono text-xs px-1.5 py-0.5 rounded u-bg-card border u-b-border u-t-pri">${g.sym}</span>
+              </div>
+            </div>
+            <p class="text-xs u-t-muted m-0">${body}</p>
+          `;
+          el.appendChild(card);
+        });
+      };
+
+      renderCats('glosTabCats');
+      renderCats('glosModalCats');
+      const tabDiag = document.getElementById('glosTabDiagram');
+      if (tabDiag) tabDiag.innerHTML = diagHtml;
+      const modDiag = document.getElementById('glosModalDiagram');
+      if (modDiag) modDiag.innerHTML = diagHtml;
+      renderCards('glossaryGrid');
+      renderCards('glosModalList');
     }
+
+    document.getElementById('btnGlossary').addEventListener('click', () => {
+      renderGlossary();
+      document.getElementById('glossaryModal').classList.remove('hidden');
+    });
+    document.getElementById('glosCloseBtn').addEventListener('click', () => {
+      document.getElementById('glossaryModal').classList.add('hidden');
+    });
+    document.getElementById('glossaryModal').addEventListener('click', e => {
+      if (e.target.id === 'glossaryModal') document.getElementById('glossaryModal').classList.add('hidden');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.getElementById('infoModal').classList.add('hidden');
+        document.getElementById('glossaryModal').classList.add('hidden');
+      }
+    });
 
     // =========================================================================
     // MASTER RENDERER & BOOT
