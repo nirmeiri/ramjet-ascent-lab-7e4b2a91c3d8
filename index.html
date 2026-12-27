@@ -265,6 +265,30 @@
     .chart-ttl-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .chart-ttl { font-size: 12px; font-weight: 700; color: var(--foreground, #0f172a); }
     .chart-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground, #475569); }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--card-border, #e2e8f0);
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted-foreground, #475569);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .leg-sw { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+    .leg-line { width: 14px; height: 3px; border-radius: 2px; }
+    .leg-dash { width: 14px; height: 0; border-top: 2.5px dashed currentColor; }
+    .leg-hline { width: 14px; height: 0; border-top: 2px solid currentColor; }
+    .leg-vline { width: 0; height: 11px; border-inline-start: 2.5px solid currentColor; }
+    .leg-vdash { width: 0; height: 11px; border-inline-start: 2px dashed currentColor; }
+    .leg-zone { width: 12px; height: 10px; border-radius: 2px; }
+    .leg-box { width: 12px; height: 10px; border-radius: 2px; border: 1.8px solid currentColor; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .leg-ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--foreground, #0f172a); }
+    .leg-bar { width: 8px; height: 11px; border-radius: 2px 2px 0 0; }
     .cw { width: 100%; height: 245px; position: relative; border-radius: 7px; background: var(--content, #f1f5f9); border: 1px solid var(--card-border, #e2e8f0); overflow: hidden; }
     .cw canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
@@ -626,13 +650,9 @@
                 <div class="chart-ttl" data-i18n="ch_phase_ttl">מישור פאזה (h, M) — גרור פתיחה או יעד!</div>
                 <button type="button" class="info-btn" data-help="phase_chart">?</button>
               </div>
-              <div class="chart-lg">
-                <span><span class="inline-block w-2.5 h-0.5 u-bg-c1 align-middle"></span> <span data-i18n="lg_climb">נסיקה</span></span>
-                <span><span class="inline-block w-2.5 h-0.5 u-bg-c5 align-middle"></span> Flare</span>
-                <span><span class="inline-block w-2.5 h-0.5 border-t-2 border-dashed u-b-c3 align-middle"></span> <span class="ltr mono">M_ref</span></span>
-              </div>
             </div>
             <div class="cw"><canvas id="phaseCanvas"></canvas></div>
+            <div class="chart-legend" data-legend="phase"></div>
             <div class="d-player d-flex">
               <button type="button" id="dPlayBtn" class="btn btn-sm btn-pri">▶</button>
               <button type="button" id="dResetPlayBtn" class="btn btn-sm">↺</button>
@@ -654,6 +674,7 @@
                 <span id="vehModeBadge" class="ltr mono text-xs font-bold u-t-pri">—</span>
               </div>
               <div class="cw"><canvas id="vehicleCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="veh"></div>
             </div>
             <div class="card card-tight vslot" data-vslot="sim:gam" style="--ch: 215px; --ch-m: 265px;">
               <div class="chart-hdr">
@@ -664,6 +685,7 @@
                 <span class="ltr mono text-xs u-t-muted">deg</span>
               </div>
               <div class="cw"><canvas id="gammaChart"></canvas></div>
+              <div class="chart-legend" data-legend="gam"></div>
             </div>
             <div class="card card-tight vslot" data-vslot="sim:mach" style="--ch: 215px; --ch-m: 265px;">
               <div class="chart-hdr">
@@ -674,6 +696,7 @@
                 <span class="ltr mono text-xs u-t-muted">±0.03</span>
               </div>
               <div class="cw"><canvas id="machChart"></canvas></div>
+              <div class="chart-legend" data-legend="mach"></div>
             </div>
           </div>
 
@@ -776,13 +799,9 @@
                 <div class="chart-ttl" data-i18n="ch_mc_spag">ספגטי מונטה קרלו (h, M)</div>
                 <button type="button" class="info-btn" data-help="mc_spaghetti">?</button>
               </div>
-              <div class="chart-lg">
-                <span><span class="inline-block w-2.5 h-2.5 rounded-full u-bg-ok align-middle"></span> <span data-i18n="lg_pass">עבר</span></span>
-                <span><span class="inline-block w-2.5 h-2.5 rounded-full u-bg-err align-middle"></span> Overspeed</span>
-                <span><span class="inline-block w-2.5 h-2.5 rounded-full u-bg-warn align-middle"></span> <span data-i18n="lg_inc">לא הגיע</span></span>
-              </div>
             </div>
             <div class="cw"><canvas id="mcSpaghettiCanvas"></canvas></div>
+            <div class="chart-legend" data-legend="mc_spag"></div>
           </div>
 
           <div class="diag-grid-3">
@@ -795,6 +814,7 @@
                 <span class="ltr mono text-xs u-t-muted">±150m / ±0.03</span>
               </div>
               <div class="cw"><canvas id="mcBullseyeCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="mc_bull"></div>
             </div>
 
             <div class="card card-tight vslot" data-vslot="mc:env" style="--ch: 215px; --ch-m: 265px;">
@@ -806,6 +826,7 @@
                 <span class="text-xs u-t-muted" data-i18n="tap_dot">הקש לבחירה</span>
               </div>
               <div class="cw"><canvas id="mcEnvCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="mc_env"></div>
             </div>
 
             <div class="card card-tight vslot" data-vslot="mc:hist" style="--ch: 215px; --ch-m: 265px;">
@@ -817,6 +838,7 @@
                 <span class="ltr mono text-xs u-t-muted">max(h - h_d)</span>
               </div>
               <div class="cw"><canvas id="mcHistCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="mc_hist"></div>
             </div>
           </div>
 
@@ -899,12 +921,9 @@
                 <div class="chart-ttl" data-i18n="ch_flare_curve">עקומת γ_flare(dh) — גרור את הסמן האנכי!</div>
                 <button type="button" class="info-btn" data-help="flare_curve">?</button>
               </div>
-              <div class="chart-lg">
-                <span><span class="inline-block w-2.5 h-0.5 u-bg-pri align-middle"></span> v3.0 C¹</span>
-                <span><span class="inline-block w-2.5 h-0.5 border-t-2 border-dashed u-b-c3 align-middle"></span> v2.1</span>
-              </div>
             </div>
             <div class="cw"><canvas id="flareCurveCanvas"></canvas></div>
+            <div class="chart-legend" data-legend="flare_curve"></div>
           </div>
 
           <div class="diag-grid-2">
@@ -917,6 +936,7 @@
                 <button type="button" id="replayFlareRaceBtn" class="btn btn-sm btn-pri" data-i18n="btn_replay">▶ הפעל מחדש</button>
               </div>
               <div class="cw"><canvas id="flareRaceCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="flare_race"></div>
             </div>
 
             <div class="card card-tight vslot" data-vslot="flare:surge" style="--ch: 225px; --ch-m: 265px;">
@@ -1005,12 +1025,9 @@
                 <div class="chart-ttl" data-i18n="ch_bode_ph">בודה פאזה ∠L(jω) — שולי פאזה ב-13–15 km</div>
                 <button type="button" class="info-btn" data-help="bode_chart">?</button>
               </div>
-              <div class="chart-lg">
-                <span><span class="inline-block w-2.5 h-0.5 u-bg-pri align-middle"></span> v3.0</span>
-                <span><span class="inline-block w-2.5 h-0.5 border-t-2 border-dashed u-b-c3 align-middle"></span> v2.1</span>
-              </div>
             </div>
             <div class="cw"><canvas id="bodePhaseCanvas"></canvas></div>
+            <div class="chart-legend" data-legend="bode_phase"></div>
           </div>
 
           <div class="diag-grid-2">
@@ -1023,6 +1040,7 @@
                 <span id="bodeWhTag" class="ltr mono text-xs u-t-muted">—</span>
               </div>
               <div class="cw"><canvas id="bodeMagCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="bode_mag"></div>
             </div>
 
             <div class="card card-tight vslot" data-vslot="ctrl:tropo" style="--ch: 220px; --ch-m: 255px;">
@@ -1034,6 +1052,7 @@
                 <span class="text-xs u-t-err font-semibold">v2.1: M≈2.74</span>
               </div>
               <div class="cw"><canvas id="tropoCanvas"></canvas></div>
+              <div class="chart-legend" data-legend="tropo"></div>
             </div>
           </div>
 
@@ -1544,6 +1563,128 @@
       { cat: 'ctrl', sym: 'G_sens, PM & A4', he: ['רגישות, שולי פאזה וטרופופאוזה', 'G_sens = g₀/a + s_climb·V גדול פי 2.41× מ-v2.1: משפר שולי פאזה (Phase Margin) מול צניחת צפיפות בגובה 14 km ומבטל את היפוך הסימן ב-M=2.74 מתחת ל-11 km (A4).'], en: ['Sensitivity, Phase Margin & A4', 'G_sens = g₀/a + s_climb·V is 2.41× larger than v2.1: boosts Phase Margin against density rolloff at 14 km and eliminates the M=2.74 sign reversal below 11 km (A4).'] },
       { cat: 'ctrl', sym: 'end_flag & MC', he: ['תיבת היעד ומונטה קרלו', 'end_flag נדלק כשמתקיימים יחד |dh|≤150m, |ΔM|≤0.03, |γ|≤1°. מונטה קרלו מריץ 25–200 טילים עם פיזורות אקראיות כדי לוודא ש-% ההצלחה קרוב ל-100%.'], en: ['Terminal Box & Monte Carlo', 'end_flag fires when |dh|≤150m, |ΔM|≤0.03, and |γ|≤1° hold together. Monte Carlo launches 25–200 dispersed missiles to verify near-100% robustness.'] }
     ];
+
+    // =========================================================================
+    // COMPLETE BILINGUAL LEGENDS FOR ALL 13 CHARTS (LINES, ZONES, REF LINES)
+    // =========================================================================
+    const CHART_LEGENDS = {
+      phase: [
+        { t: 'line', c: 'var(--chart-1,#2563eb)', he: 'נסיקה (PI)', en: 'Climb (PI)' },
+        { t: 'line', c: 'var(--chart-5,#dc2626)', he: 'Flare (קשת יישור)', en: 'Flare (level-off)' },
+        { t: 'dash', c: 'var(--chart-3,#d97706)', he: 'קו מטרה M_ref(h)', en: 'Schedule M_ref(h)' },
+        { t: 'dash', c: 'var(--muted-foreground,#64748b)', he: 'מסלול רפאים (📌)', en: 'Ghost path (📌)' },
+        { t: 'box', c: 'var(--success,#16a34a)', bg: 'rgba(16,185,129,0.28)', he: 'תיבת היעד (±150m, ±0.03M)', en: 'Target box (±150m, ±0.03M)' },
+        { t: 'zone', c: 'var(--error,#dc2626)', bg: 'rgba(239,68,68,0.16)', he: 'אדום למעלה: Overspeed · למטה: Unstart', en: 'Top red: Overspeed · Bottom: Unstart' },
+        { t: 'zone', c: 'var(--primary,#2563eb)', bg: 'rgba(59,130,246,0.12)', he: 'כחול בהיר + קו אנכי: טרופוספירה (<11 km)', en: 'Blue tint + v-line: Troposphere (<11 km)' },
+        { t: 'dot', c: 'var(--primary,#2563eb)', he: 'פתיחה (גרור)', en: 'Start (drag)' },
+        { t: 'dot', c: 'var(--success,#16a34a)', he: 'יעד (גרור)', en: 'Target (drag)' }
+      ],
+      veh: [
+        { t: 'line', c: 'var(--success,#16a34a)', he: 'חץ T (דחף מנוע)', en: 'Arrow T (thrust)' },
+        { t: 'line', c: 'var(--warning,#d97706)', he: 'חץ D (גרר אוויר)', en: 'Arrow D (air drag)' },
+        { t: 'line', c: 'var(--error,#dc2626)', he: 'חץ -g₀sinγ (כבידה)', en: 'Arrow -g₀sinγ (gravity)' },
+        { t: 'dash', c: 'var(--chart-2,#16a34a)', he: 'פקודת בקר γ_cmd', en: 'Commanded γ_cmd' },
+        { t: 'dash', c: 'var(--muted-foreground,#64748b)', he: 'קו אופקי: אופק (γ=0°)', en: 'H-line: horizon (γ=0°)' },
+        { t: 'line', c: 'var(--chart-6,#06b6d4)', he: 'קונוס מאך (גל הלם)', en: 'Mach shock cone' }
+      ],
+      gam: [
+        { t: 'line', c: 'var(--chart-1,#2563eb)', he: 'זווית בפועל γ', en: 'Actual angle γ' },
+        { t: 'dash', c: 'var(--chart-2,#16a34a)', he: 'פקודת בקר γ_cmd', en: 'Command γ_cmd' },
+        { t: 'line', c: 'var(--chart-3,#d97706)', he: 'אינטגרטור γ_trim', en: 'Integrator γ_trim' },
+        { t: 'zone', c: 'var(--warning,#d97706)', bg: 'rgba(245,158,11,0.18)', he: 'רקע כתום: Pushover (הורדת אף)', en: 'Amber zone: Pushover' },
+        { t: 'zone', c: 'var(--error,#dc2626)', bg: 'rgba(239,68,68,0.16)', he: 'רקע אדום: Flare (יישור גובה)', en: 'Red zone: Flare (level-off)' },
+        { t: 'vline', c: 'var(--foreground,#0f172a)', he: 'קו אנכי: זמן נוכחי t', en: 'V-line: current time t' }
+      ],
+      mach: [
+        { t: 'line', c: 'var(--chart-1,#2563eb)', he: 'מאך בפועל M(t)', en: 'Actual Mach M(t)' },
+        { t: 'dash', c: 'var(--chart-3,#d97706)', he: 'מאך יעד M_ref', en: 'Target Mach M_ref' },
+        { t: 'zone', c: 'var(--success,#16a34a)', bg: 'rgba(16,185,129,0.24)', he: 'פס אופקי ירוק: תחום הצלחה (M_d ± 0.03)', en: 'Green h-band: pass window (M_d ± 0.03)' },
+        { t: 'vline', c: 'var(--foreground,#0f172a)', he: 'קו אנכי: זמן נוכחי t', en: 'V-line: current time t' }
+      ],
+      mc_spag: [
+        { t: 'line', c: 'var(--success,#16a34a)', he: 'עבר (ננעל ביעד)', en: 'Pass (locked)' },
+        { t: 'line', c: 'var(--error,#dc2626)', he: 'Overspeed (מהיר מדי)', en: 'Overspeed' },
+        { t: 'line', c: 'var(--warning,#d97706)', he: 'לא הגיע ליעד', en: 'Incomplete' },
+        { t: 'dash', c: 'var(--chart-3,#d97706)', he: 'קו מטרה נומינלי M_ref', en: 'Nominal schedule M_ref' },
+        { t: 'box', c: 'var(--success,#16a34a)', bg: 'rgba(16,185,129,0.28)', he: 'תיבת היעד', en: 'Target box' },
+        { t: 'dot', c: 'var(--foreground,#0f172a)', he: 'נקודת פתיחה של הריצה הנבחרת', en: 'Selected run start' }
+      ],
+      mc_bull: [
+        { t: 'dot', c: 'var(--success,#16a34a)', he: 'עבר', en: 'Pass' },
+        { t: 'dot', c: 'var(--error,#dc2626)', he: 'Overspeed', en: 'Overspeed' },
+        { t: 'dot', c: 'var(--warning,#d97706)', he: 'לא הגיע', en: 'Incomplete' },
+        { t: 'box', c: 'var(--success,#16a34a)', bg: 'rgba(16,185,129,0.24)', he: 'תיבת הצלחה (±150m, ±0.03M)', en: 'Target box (±150m, ±0.03M)' },
+        { t: 'zone', c: 'var(--error,#dc2626)', bg: 'rgba(239,68,68,0.16)', he: 'אזור אדום: Overspeed (> M_d+0.03)', en: 'Red zone: Overspeed (> M_d+0.03)' },
+        { t: 'ring', c: 'var(--success,#16a34a)', he: 'ריצה נבחרת', en: 'Selected run' }
+      ],
+      mc_env: [
+        { t: 'dot', c: 'var(--success,#16a34a)', he: 'עבר', en: 'Pass' },
+        { t: 'dot', c: 'var(--error,#dc2626)', he: 'Overspeed', en: 'Overspeed' },
+        { t: 'dot', c: 'var(--warning,#d97706)', he: 'לא הגיע', en: 'Incomplete' },
+        { t: 'ring', c: 'var(--primary,#2563eb)', he: 'ריצה נבחרת (הקש על נקודה)', en: 'Selected run (tap dot)' },
+        { t: 'hline', c: 'var(--muted-foreground,#64748b)', he: 'רשת: ציר X סטיית דחף ΔT% · ציר Y מאך M₀', en: 'Grid: X = thrust ΔT% · Y = start M₀' }
+      ],
+      mc_hist: [
+        { t: 'bar', c: 'var(--primary,#2563eb)', he: 'כמות ריצות בכל טווח גלישת גובה [m]', en: 'Runs per altitude overshoot bin [m]' },
+        { t: 'vdash', c: 'var(--warning,#d97706)', he: 'קו אנכי: חיזוי תיאורטי a_flare·τ_γ²', en: 'V-line: theoretical coasting a_flare·τ_γ²' }
+      ],
+      flare_curve: [
+        { t: 'line', c: 'var(--primary,#2563eb)', he: 'v3.0 C¹ (תפר חלק)', en: 'v3.0 C¹ (smooth)' },
+        { t: 'dash', c: 'var(--warning,#d97706)', he: 'v2.1 (פרבולה √dh)', en: 'v2.1 (√dh parabola)' },
+        { t: 'zone', c: 'var(--primary,#2563eb)', bg: 'rgba(59,130,246,0.14)', he: 'אזור כחול: קטע ליניארי (0 עד dh_lin)', en: 'Blue zone: linear tail (0..dh_lin)' },
+        { t: 'vdash', c: 'var(--primary,#2563eb)', he: 'קו אנכי: גבול התפר dh_lin', en: 'V-line: splice boundary dh_lin' },
+        { t: 'dash', c: 'var(--chart-2,#16a34a)', he: 'קו אופקי: זווית נסיקה γ_climb', en: 'H-line: incoming γ_climb' },
+        { t: 'vline', c: 'var(--foreground,#0f172a)', he: 'קו אנכי כהה: סמן מדידה (גרור!)', en: 'Dark v-line: measurement probe (drag!)' },
+        { t: 'hline', c: 'var(--muted-foreground,#64748b)', he: 'קווי אפס: dh=0, γ=0°', en: 'Zero axes: dh=0, γ=0°' },
+        { t: 'vline', c: 'var(--error,#dc2626)', he: 'קו אדום: גובה קפיצה אם γ_climb נמוך', en: 'Red bar: legacy step if γ_climb low' }
+      ],
+      flare_race: [
+        { t: 'line', c: 'var(--primary,#2563eb)', he: 'v3.0 C¹ (גלישה ~15m)', en: 'v3.0 C¹ (~15m peak)' },
+        { t: 'dash', c: 'var(--warning,#d97706)', he: 'v2.1 √dh (גלישה ~30m)', en: 'v2.1 √dh (~30m peak)' },
+        { t: 'hline', c: 'var(--success,#16a34a)', he: 'קו אופקי ירוק: גובה היעד h_d (0m)', en: 'Green h-line: target h_d (0m)' },
+        { t: 'dash', c: 'var(--muted-foreground,#64748b)', he: 'קו אופקי אפור: גבול תיאורטי a·τ²', en: 'Gray h-line: coasting bound a·τ²' }
+      ],
+      bode_phase: [
+        { t: 'line', c: 'var(--primary,#2563eb)', he: 'פאזת v3.0', en: 'v3.0 phase' },
+        { t: 'dash', c: 'var(--warning,#d97706)', he: 'פאזת v2.1', en: 'v2.1 phase' },
+        { t: 'hline', c: 'var(--error,#dc2626)', he: 'קו אופקי אדום: גבול אי-יציבות (-180°)', en: 'Red h-line: instability limit (-180°)' },
+        { t: 'zone', c: 'var(--error,#dc2626)', bg: 'rgba(239,68,68,0.16)', he: 'אזור אדום: מתחת ל--180° (לא יציב)', en: 'Red zone: below -180° (unstable)' },
+        { t: 'vline', c: 'var(--primary,#2563eb)', he: 'קווים אנכיים: שולי פאזה PM (ב-0 dB)', en: 'V-bars: Phase Margin PM (at 0 dB)' }
+      ],
+      bode_mag: [
+        { t: 'line', c: 'var(--primary,#2563eb)', he: 'עוצמת v3.0 [dB]', en: 'v3.0 magnitude [dB]' },
+        { t: 'dash', c: 'var(--warning,#d97706)', he: 'עוצמת v2.1 [dB]', en: 'v2.1 magnitude [dB]' },
+        { t: 'hline', c: 'var(--muted-foreground,#64748b)', he: 'קו אופקי: חציית 0 dB (קובע את ω_c)', en: 'H-line: 0 dB crossover (sets ω_c)' }
+      ],
+      tropo: [
+        { t: 'line', c: 'var(--primary,#2563eb)', he: 'הגבר v3.0 (תמיד חיובי)', en: 'v3.0 gain (always positive)' },
+        { t: 'dash', c: 'var(--warning,#d97706)', he: 'הגבר v2.1 (מתהפך ב-M≈2.74)', en: 'v2.1 gain (flips at M≈2.74)' },
+        { t: 'hline', c: 'var(--error,#dc2626)', he: 'קו אופקי 0 + אזור אדום: היפוך סימן!', en: 'H-line 0 + red zone: sign reversal!' },
+        { t: 'vdash', c: 'var(--error,#dc2626)', he: 'קו אנכי אדום: נקודת סינגולריות M_sing', en: 'Red v-line: singularity M_sing' }
+      ]
+    };
+
+    function renderChartLegends() {
+      const lang = state.lang;
+      document.querySelectorAll('[data-legend]').forEach(el => {
+        const items = CHART_LEGENDS[el.dataset.legend];
+        if (!items) return;
+        el.innerHTML = items.map(it => {
+          let sw = '';
+          if (it.t === 'line') sw = `<span class="leg-sw leg-line" style="background:${it.c};"></span>`;
+          else if (it.t === 'dash') sw = `<span class="leg-sw leg-dash" style="color:${it.c};"></span>`;
+          else if (it.t === 'hline') sw = `<span class="leg-sw leg-hline" style="color:${it.c};"></span>`;
+          else if (it.t === 'vline') sw = `<span class="leg-sw leg-vline" style="color:${it.c};"></span>`;
+          else if (it.t === 'vdash') sw = `<span class="leg-sw leg-vdash" style="color:${it.c};"></span>`;
+          else if (it.t === 'zone') sw = `<span class="leg-sw leg-zone" style="background:${it.bg};border:1px solid ${it.c};"></span>`;
+          else if (it.t === 'box') sw = `<span class="leg-sw leg-box" style="color:${it.c};background:${it.bg};"></span>`;
+          else if (it.t === 'dot') sw = `<span class="leg-sw leg-dot" style="background:${it.c};"></span>`;
+          else if (it.t === 'ring') sw = `<span class="leg-sw leg-ring" style="background:${it.c};"></span>`;
+          else if (it.t === 'bar') sw = `<span class="leg-sw leg-bar" style="background:${it.c};"></span>`;
+          return `<span class="leg-item">${sw}<span>${it[lang] || it.he}</span></span>`;
+        }).join('');
+      });
+    }
 
     // =========================================================================
     // CONSTANTS & UTILITIES
@@ -2082,6 +2223,7 @@
 
       ALL_RANGE_LABELS.forEach(item => { item.el.innerHTML = lang === 'he' ? item.he : item.en; });
       rebuildPresetsUI();
+      renderChartLegends();
       renderGlossary();
       renderChallengesList();
       syncPlayButtons();
