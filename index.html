@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>מעבדת הנחיית מגח-סילון v3.0 + מונטה קרלו</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:title" content="Ramjet Ascent v3.0 — מעבדת פיזיקה ומונטה קרלו" />
+  <meta property="og:description" content="סימולטור 3-DOF אינטראקטיבי, מונטה קרלו, מיקרוסקופ C¹ Flare ובודה להנחיית נסיקת מגח-סילון v3.0" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select, input { font: inherit; color: inherit; }
+    button { background: transparent; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .hidden { display: none !important; }
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .no-sb { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-sb::-webkit-scrollbar { display: none; }
+
+    /* Responsive visibility helpers (Kalman Lab mobile-first pattern) */
+    .d-inline, .d-flex, .d-block, .xl-inline { display: none !important; }
+    .m-inline { display: inline; }
+    .m-flex { display: flex; }
+    .m-block { display: block; }
+    @media (min-width: 780px) {
+      .m-inline, .m-flex, .m-block { display: none !important; }
+      .d-inline { display: inline !important; }
+      .d-flex { display: flex !important; }
+      .d-block { display: block !important; }
+    }
+    @media (min-width: 1020px) {
+      .xl-inline { display: inline !important; }
+    }
+
+    /* Sticky Compact Single-Row Header */
+    .hdr {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+    .hdr-in {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; }
+    .brand { font-weight: 800; font-size: 14px; white-space: nowrap; color: var(--foreground); }
+    .nav-row { display: flex; align-items: center; gap: 4px; }
+    .act-row { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+      line-height: 1.15;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover { background: var(--accent); }
+    .btn-icon { padding: 6px 7px; min-width: 32px; }
+    .btn-sm { padding: 5px 8px; font-size: 12px; }
+    .btn-pill { border-radius: 999px; padding: 4px 10px; background: var(--content); }
+    .btn-pri, .tabbtn.active, .pill.active {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    @media (max-width: 420px) {
+      .hdr { padding: 5px 6px; }
+      .tabbtn { padding: 6px 7px; font-size: 12px; }
+      .btn-icon { padding: 6px 5px; min-width: 29px; }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      top: 52px;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -6px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--foreground);
+      color: var(--background);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Workbench Layout */
+    .wrap { max-width: 1480px; width: 100%; margin: 0 auto; padding: 8px; }
+    .wb { display: flex; flex-direction: column; gap: 8px; }
+    .sim-stage { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .sim-dock { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .card-tight { padding: 8px; }
+
+    /* KPI Strip */
+    .kpi-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 1px;
+    }
+    .kpi {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 7px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .kpi-l { color: var(--muted-foreground); }
+    .kpi-v { font-weight: 700; }
+
+    /* Charts & Mobile Slot Switcher */
+    .chart-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .chart-ttl { font-size: 12px; font-weight: 700; color: var(--foreground); }
+    .chart-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+    .cw { width: 100%; height: 245px; position: relative; border-radius: 7px; background: var(--content); border: 1px solid var(--card-border); overflow: hidden; }
+    .cw canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .diag-grid-3, .diag-grid-2 { display: block; }
+    .vslot { display: none; }
+    .vslot.vslot-active { display: block; }
+    .vslot.vslot-active .cw { height: var(--ch-m, 255px); }
+
+    /* Mobile Footer right under active chart */
+    .m-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .m-views { display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; }
+    .m-play-grp { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .m-scrub-box {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    /* Desktop Player & Scenario Bar */
+    .d-player {
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--card-border);
+    }
+    .sbar { padding: 8px 10px; margin-bottom: 8px; }
+    .sbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .sbar-presets { display: flex; align-items: center; gap: 5px; overflow-x: auto; max-width: 100%; }
+    .sbar-note { font-size: 12px; color: var(--muted-foreground); margin-top: 5px; }
+
+    /* Mobile 3-Tab Thumb Deck */
+    .m-tabs { display: flex; gap: 6px; }
+    .m-tabs > .m-tab { flex: 1 1 0%; padding: 8px 6px; font-size: 12px; font-weight: 700; }
+    @media (max-width: 779px) {
+      [data-deck]:not(.deck-active) { display: none !important; }
+    }
+
+    /* Control Groups & Touch-First Sliders (Kalman Lab .kfs) */
+    .grp-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .grp-ttl { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+    .grp-items { display: flex; flex-direction: column; gap: 10px; }
+
+    .rng-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .rng-lbl { font-weight: 600; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rng-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .rng-val { font-size: 12px; font-weight: 700; color: var(--primary); min-width: 56px; text-align: left; }
+    .nd {
+      padding: 5px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      line-height: 1;
+      min-width: 28px;
+    }
+    .nd:active, .nd:hover { background: var(--accent); }
+
+    .kfs {
+      direction: ltr;
+      position: relative;
+      width: 100%;
+      height: 38px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+    .kfs-inner { position: relative; width: 100%; height: 8px; pointer-events: none; }
+    .kfs-track { width: 100%; height: 100%; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .kfs-fill { height: 100%; background: var(--primary); border-radius: 999px; width: 0%; }
+    .kfs-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--background);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.34), 0 0 0 1px var(--primary);
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .kfs.dragging { cursor: grabbing; touch-action: none; }
+    .kfs.dragging .kfs-thumb {
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.26), 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    /* Checkboxes & Mobile Preset Cards */
+    .chk-lbl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+    }
+    .chk-lbl input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--primary); }
+
+    .mpr-list { display: flex; flex-direction: column; gap: 7px; }
+    .mpr {
+      display: block;
+      width: 100%;
+      text-align: right;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .mpr:active, .mpr:hover { background: var(--accent); border-color: var(--primary); }
+    .mpr.active-preset { border-color: var(--primary); background: rgba(59, 130, 246, 0.11); }
+    .mpr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 3px; }
+    .mpr-ttl { font-weight: 700; color: var(--foreground); }
+    .mpr-go { font-weight: 700; color: var(--primary); flex-shrink: 0; }
+    .mpr-desc { font-size: 12px; color: var(--muted-foreground); line-height: 1.35; }
+
+    /* Segmented buttons (e.g. Monte Carlo N) */
+    .seg-row { display: flex; gap: 5px; }
+    .seg-btn {
+      flex: 1 1 0%;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    /* Code blocks */
+    .code-line { transition: background-color 120ms ease; cursor: pointer; }
+    .code-line:hover { background: rgba(59, 130, 246, 0.10); }
+    .code-line.active-code { background: rgba(59, 130, 246, 0.18); border-inline-start: 3px solid var(--primary); }
+
+    /* Insight Banner */
+    .insight-box {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      line-height: 1.45;
+    }
+
+    /* Compact Landscape Phone (600-779px wide, short height) */
+    @media (min-width: 600px) and (max-width: 779px) and (max-height: 500px) {
+      .wb { flex-direction: row; align-items: flex-start; }
+      .sim-dock { flex: 0 0 285px; max-width: 285px; order: 1; }
+      .sim-stage { flex: 1 1 auto; border-bottom: 0; padding-bottom: 0; order: 2; }
+      .vslot.vslot-active .cw { height: 205px; }
+    }
+
+    /* Desktop Workbench (>= 780px) */
+    @media (min-width: 780px) {
+      .hdr { padding: 7px 14px; }
+      .wrap { padding: 10px 14px 22px; }
+      .wb { flex-direction: row; align-items: flex-start; gap: 12px; }
+      .sim-dock {
+        flex: 0 0 326px;
+        max-width: 326px;
+        order: 1;
+        position: sticky;
+        top: 54px;
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+        padding-inline-end: 2px;
+      }
+      .sim-stage { flex: 1 1 auto; order: 2; border-bottom: 0; padding-bottom: 0; gap: 8px; }
+      .vslot { display: block !important; }
+      .vslot .cw { height: var(--ch, 190px); }
+      .vslot.vslot-active .cw { height: var(--ch-main, 300px); }
+      .diag-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .diag-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      [data-deck] { display: block !important; }
+      [data-deck].m-only-card { display: none !important; }
+      .grp-items { gap: 8px; }
+      .nd { padding: 3px 7px; font-size: 12px; min-width: 24px; }
+      .kfs { height: 26px; padding: 0 9px; }
+      .kfs-inner { height: 6px; }
+      .kfs-thumb { width: 18px; height: 18px; border-width: 2.5px; }
+    }
+
+    /* Standalone font stack & fallbacks (works 100% offline & in WhatsApp WebView) */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+    }
+    .hdr { background: var(--background, #f8fafc); border-bottom-color: var(--border, #e2e8f0); }
+    .card { background: var(--card, #ffffff); border-color: var(--border, #e2e8f0); }
+    .btn { background: var(--card, #ffffff); border-color: var(--border, #e2e8f0); color: var(--foreground, #0f172a); }
+    .btn-pill { background: var(--content, #f1f5f9); }
+    .kpi { background: var(--card, #ffffff); border-color: var(--border, #e2e8f0); }
+    .cw { background: var(--content, #f8fafc); border-color: var(--card-border, #e2e8f0); }
+    .m-scrub-box { background: var(--card, #ffffff); border-color: var(--border, #e2e8f0); }
+    .insight-box { background: var(--content, #f8fafc); border-color: var(--card-border, #e2e8f0); }
+    .chk-lbl { background: var(--content, #f8fafc); border-color: var(--card-border, #e2e8f0); }
+    .seg-btn { background: var(--content, #f8fafc); border-color: var(--border, #e2e8f0); }
+    .nd { background: var(--content, #f8fafc); border-color: var(--border, #e2e8f0); }
+    .mpr { background: var(--card, #ffffff); border-color: var(--border, #e2e8f0); }
+    .kfs-track { background: var(--border, #cbd5e1); }
+    .kfs-fill, .kfs-thumb { background: var(--primary, #2563eb); }
+    .kfs-thumb { border-color: var(--background, #f8fafc); }
+    .nojs-card { border: 1px solid #f59e0b; background: #fffbeb; color: #78350f; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; }
+
+    /* Zero-CDN utility classes */
+    .flex { display: flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .inline-block { display: inline-block; }
+    .align-middle { vertical-align: middle; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .top-0 { top: 0; }
+    .bottom-0 { bottom: 0; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .whitespace-pre-wrap { white-space: pre-wrap; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .p-2 { padding: 8px; }
+    .p-2\.5 { padding: 10px; }
+    .p-3 { padding: 12px; }
+    .px-2 { padding-inline: 8px; }
+    .px-2\.5 { padding-inline: 10px; }
+    .py-0\.5 { padding-block: 2px; }
+    .py-1 { padding-block: 4px; }
+    .pt-2 { padding-top: 8px; }
+    .m-0 { margin: 0; }
+    .mt-3 { margin-top: 12px; }
+    .mb-1\.5 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .w-full { width: 100%; }
+    .w-0\.5 { width: 2px; }
+    .w-2\.5 { width: 10px; }
+    .w-12 { width: 48px; }
+    .w-14 { width: 56px; }
+    .w-32 { width: 128px; }
+    .h-full { height: 100%; }
+    .h-0\.5 { height: 2px; }
+    .h-2\.5 { height: 10px; }
+    .h-3 { height: 12px; }
+    .text-xs { font-size: 12px; line-height: 1.35; }
+    .text-sm { font-size: 14px; line-height: 1.4; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .rounded { border-radius: 5px; }
+    .rounded-md { border-radius: 7px; }
+    .rounded-lg { border-radius: 9px; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-t-2 { border-top-width: 2px; border-top-style: solid; }
+    .border-dashed { border-style: dashed; }
+    .transition-all { transition: all 150ms ease; }
+    .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .divide-y > * + * { border-top-width: 1px; border-top-style: solid; border-top-color: var(--card-border, #e2e8f0); }
+    .u-div-cborder > * + * { border-top-color: var(--card-border, #e2e8f0); }
+    .u-bg-card { background: var(--card, #ffffff); }
+    .u-bg-content { background: var(--content, #f8fafc); }
+    .u-bg-c1 { background: var(--chart-1, #2563eb); }
+    .u-bg-c5 { background: var(--chart-5, #ef4444); }
+    .u-bg-pri { background: var(--primary, #2563eb); }
+    .u-bg-ok { background: var(--success, #10b981); }
+    .u-bg-warn { background: var(--warning, #f59e0b); }
+    .u-bg-err { background: var(--error, #ef4444); }
+    .u-b-border { border-color: var(--border, #e2e8f0); }
+    .u-b-cborder { border-color: var(--card-border, #e2e8f0); }
+    .u-b-pri { border-color: var(--primary, #2563eb); }
+    .u-b-warn { border-color: var(--warning, #f59e0b); }
+    .u-b-c3 { border-color: var(--chart-3, #f59e0b); }
+    .u-t-fg { color: var(--foreground, #0f172a); }
+    .u-t-muted { color: var(--muted-foreground, #64748b); }
+    .u-t-pri { color: var(--primary, #2563eb); }
+    .u-t-ok { color: var(--success, #16a34a); }
+    .u-t-err { color: var(--error, #dc2626); }
+    @media (min-width: 640px) {
+      .u-sm-w44 { width: 176px; }
+    }
+    @media (min-width: 1024px) {
+      .u-lg-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .u-lg-5 { grid-column: span 5 / span 5; }
+      .u-lg-7 { grid-column: span 7 / span 7; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== STICKY COMPACT HEADER ===================== -->
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="hdr-left no-sb">
+        <span class="brand xl-inline">Ramjet v3.0</span>
+        <nav class="nav-row" role="tablist">
+          <button type="button" class="btn tabbtn active" data-tab="sim"><span class="m-inline">3-DOF</span><span class="d-inline">1 · סימולטור 3-DOF</span></button>
+          <button type="button" class="btn tabbtn" data-tab="mc"><span class="m-inline">MC</span><span class="d-inline">2 · מונטה קרלו</span></button>
+          <button type="button" class="btn tabbtn" data-tab="flare"><span class="m-inline">Flare</span><span class="d-inline">3 · C¹ Flare</span></button>
+          <button type="button" class="btn tabbtn" data-tab="ctrl"><span class="m-inline">Bode</span><span class="d-inline">4 · בודה ו-A4</span></button>
+          <button type="button" class="btn tabbtn" data-tab="code"><span class="m-inline">קוד</span><span class="d-inline">5 · MATLAB ואתגרים</span></button>
+        </nav>
+      </div>
+      <div class="act-row">
+        <button type="button" id="btnPinGhost" class="btn btn-icon pill active" title="הצמד/הסתר מסלול רפאים להשוואה">📌<span class="xl-inline"> רפאים</span></button>
+        <button type="button" id="btnNewSeed" class="btn btn-icon" title="הגרל זרע חדש (רעש ומונטה קרלו)">🎲<span class="xl-inline"> זרע חדש</span></button>
+        <button type="button" id="btnGlobalReset" class="btn btn-icon" title="איפוס ברירות מחדל v3.0">↺<span class="xl-inline"> איפוס</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <div class="wrap">
+    <noscript><div class="nojs-card">JavaScript מושבת בדפדפן זה. פתח את הקישור ב-Chrome או ב-Safari להפעלת הסימולציה האינטראקטיבית.</div></noscript>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: 3-DOF SIMULATOR & DRAGGABLE (h, M) PHASE PLANE               -->
+    <!-- =================================================================== -->
+    <section id="tab-sim" class="panel">
+      <!-- Desktop Scenario Bar -->
+      <div class="card sbar d-block">
+        <div class="sbar-row">
+          <div class="sbar-presets no-sb" id="simDesktopPresets"></div>
+          <span id="simVerdictDesktop" class="text-xs font-bold px-2.5 py-1 rounded-md u-bg-content border u-b-border"></span>
+        </div>
+        <div id="simPresetNoteDesktop" class="sbar-note"></div>
+      </div>
+
+      <div class="wb">
+        <main class="sim-stage">
+          <!-- KPI Bar -->
+          <div id="simKpiBar" class="kpi-bar no-sb"></div>
+
+          <!-- Primary Slot: Draggable (h, M) Phase Plane -->
+          <div class="card card-tight vslot vslot-active" data-vslot="sim:phase" style="--ch-main: 315px; --ch-m: 265px;">
+            <div class="chart-hdr">
+              <div class="chart-ttl">מישור פאזה <span class="ltr mono">(h, M)</span> — גרור <span class="ltr mono u-t-pri">(h₀, M₀)</span> או <span class="ltr mono u-t-ok">(h_d, M_d)</span>!</div>
+              <div class="chart-lg">
+                <span><span class="inline-block w-2.5 h-0.5 u-bg-c1 align-middle"></span> נסיקה</span>
+                <span><span class="inline-block w-2.5 h-0.5 u-bg-c5 align-middle"></span> Flare</span>
+                <span><span class="inline-block w-2.5 h-0.5 border-t-2 border-dashed u-b-c3 align-middle"></span> <span class="ltr mono">M_ref</span></span>
+              </div>
+            </div>
+            <div class="cw"><canvas id="phaseCanvas"></canvas></div>
+            <!-- Desktop Player -->
+            <div class="d-player d-flex">
+              <button type="button" id="dPlayBtn" class="btn btn-sm btn-pri">▶ נגן</button>
+              <button type="button" id="dResetPlayBtn" class="btn btn-sm">↺</button>
+              <button type="button" id="dSpeedBtn" class="btn btn-sm ltr mono">4×</button>
+              <div id="dScrubHost" class="flex-1 min-w-0"></div>
+              <span id="dTimeReadout" class="ltr mono text-xs font-bold w-14 text-left">0.0 s</span>
+              <span id="dModeBadge" class="ltr mono text-xs font-bold px-2 py-0.5 rounded u-bg-content border u-b-border">—</span>
+            </div>
+          </div>
+
+          <!-- Diagnostic Row (Desktop: 3 columns, Mobile: selectable via pills!) -->
+          <div class="diag-grid-3">
+            <div class="card card-tight vslot" data-vslot="sim:veh" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">מגח-סילון חי — כוחות ו-<span class="ltr mono">γ</span></div>
+                <span id="vehModeBadge" class="ltr mono text-xs font-bold u-t-pri">—</span>
+              </div>
+              <div class="cw"><canvas id="vehicleCanvas"></canvas></div>
+            </div>
+            <div class="card card-tight vslot" data-vslot="sim:gam" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">זוויות <span class="ltr mono">γ / γ_cmd / trim</span></div>
+                <div class="chart-lg"><span class="ltr mono">deg</span></div>
+              </div>
+              <div class="cw"><canvas id="gammaChart"></canvas></div>
+            </div>
+            <div class="card card-tight vslot" data-vslot="sim:mach" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">מאך <span class="ltr mono">M(t)</span> מול <span class="ltr mono">M_ref</span></div>
+                <div class="chart-lg"><span class="ltr mono">±0.03</span></div>
+              </div>
+              <div class="cw"><canvas id="machChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Mobile Footer right beneath the chart -->
+          <div class="m-footer m-flex">
+            <div class="m-views no-sb" data-mviews="sim">
+              <button type="button" class="btn btn-sm pill active" data-mv="phase">פאזה (h,M)</button>
+              <button type="button" class="btn btn-sm pill" data-mv="veh">טיל וכוחות</button>
+              <button type="button" class="btn btn-sm pill" data-mv="gam">זוויות γ</button>
+              <button type="button" class="btn btn-sm pill" data-mv="mach">מאך M(t)</button>
+            </div>
+            <div class="m-play-grp">
+              <button type="button" id="mPlayBtn" class="btn btn-sm btn-pri">▶</button>
+              <button type="button" id="mScrubToggle" class="btn btn-sm pill" title="הצג ציר זמן">⏱</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Mobile Time Scrubber -->
+          <div id="mScrubBox" class="m-scrub-box hidden m-block">
+            <div class="flex items-center gap-2">
+              <button type="button" id="mResetPlayBtn" class="btn btn-sm">↺</button>
+              <button type="button" id="mSpeedBtn" class="btn btn-sm ltr mono">4×</button>
+              <div id="mScrubHost" class="flex-1 min-w-0"></div>
+              <span id="mTimeReadout" class="ltr mono text-xs font-bold w-12 text-left">0.0s</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Physical Insight -->
+          <div id="simInsight" class="insight-box">—</div>
+        </main>
+
+        <!-- Control Dock (Mobile: 3-Tab Thumb Deck, Desktop: Sticky Left/Right Sidebar) -->
+        <aside class="sim-dock">
+          <div class="m-tabs m-flex" data-mtabs="sim">
+            <button type="button" class="btn m-tab pill active" data-deck-btn="sim:knobs">בקר v3.0</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="sim:disp">פיזורה ובאגים</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="sim:presets">תרחישים</button>
+          </div>
+
+          <!-- Deck 1: Guidance Knobs -->
+          <div class="card deck-active" data-deck="sim:knobs">
+            <div class="grp-hdr">
+              <span class="grp-ttl">כפתורי כוונון (v3.0 Knobs)</span>
+              <span class="ltr mono text-xs u-t-muted" id="simSclimbTag">s=0.054</span>
+            </div>
+            <div class="grp-items" id="simKnobsHost"></div>
+          </div>
+
+          <!-- Deck 2: Plant Dispersions & Review Bugs -->
+          <div class="card" data-deck="sim:disp">
+            <div class="grp-hdr">
+              <span class="grp-ttl">פיזורה, רעש ובאגים מהביקורת</span>
+            </div>
+            <div class="grp-items" id="simDispHost"></div>
+            <div class="mt-3 pt-2 border-t u-b-cborder space-y-1.5">
+              <label class="chk-lbl"><input id="chkBuggyCap" type="checkbox" /><span>באג <span class="ltr mono">dh ≤ dh_lin</span> (קפיצה!)</span></label>
+              <label class="chk-lbl"><input id="chkV21Flare" type="checkbox" /><span>פלר פרבולי v2.1 (סינגולריות)</span></label>
+              <label class="chk-lbl"><input id="chkReseedBug" type="checkbox" /><span>באג איפוס <span class="ltr mono">s_climb</span> ל-<span class="ltr mono">M₀</span></span></label>
+            </div>
+          </div>
+
+          <!-- Deck 3 (Mobile-only cards): Presets -->
+          <div class="m-only-card" data-deck="sim:presets">
+            <div class="mpr-list" id="simMobilePresets"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: MONTE CARLO DISPERSION LAB (NEW!)                            -->
+    <!-- =================================================================== -->
+    <section id="tab-mc" class="panel hidden">
+      <!-- Desktop MC Experiment Presets -->
+      <div class="card sbar d-block">
+        <div class="sbar-row">
+          <div class="sbar-presets no-sb" id="mcDesktopPresets"></div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="mcRerunDesktop" class="btn btn-sm btn-pri">🎲 הגרל אנסמבל חדש</button>
+          </div>
+        </div>
+        <div id="mcPresetNoteDesktop" class="sbar-note"></div>
+      </div>
+
+      <div class="wb">
+        <main class="sim-stage">
+          <!-- Monte Carlo KPI Bar -->
+          <div id="mcKpiBar" class="kpi-bar no-sb"></div>
+
+          <!-- Primary MC Slot: Spaghetti (h, M) Ensemble -->
+          <div class="card card-tight vslot vslot-active" data-vslot="mc:spaghetti" style="--ch-main: 300px; --ch-m: 265px;">
+            <div class="chart-hdr">
+              <div class="chart-ttl">ספגטי מונטה קרלו <span class="ltr mono">(h, M)</span> — לחץ על מסלול או נקודה לחקירה</div>
+              <div class="chart-lg">
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full u-bg-ok align-middle"></span> עבר</span>
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full u-bg-err align-middle"></span> Overspeed</span>
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full u-bg-warn align-middle"></span> לא הגיע</span>
+              </div>
+            </div>
+            <div class="cw"><canvas id="mcSpaghettiCanvas"></canvas></div>
+          </div>
+
+          <!-- MC 3 Diagnostic Charts -->
+          <div class="diag-grid-3">
+            <div class="card card-tight vslot" data-vslot="mc:bullseye" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">מטרת יעד <span class="ltr mono">(dh, M)</span></div>
+                <span class="ltr mono text-xs u-t-muted">±150m / ±0.03</span>
+              </div>
+              <div class="cw"><canvas id="mcBullseyeCanvas"></canvas></div>
+            </div>
+
+            <div class="card card-tight vslot" data-vslot="mc:env" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">מפת הצלחה <span class="ltr mono">(ΔT מול M₀)</span></div>
+                <span class="text-xs u-t-muted">גבול Overspeed</span>
+              </div>
+              <div class="cw"><canvas id="mcEnvCanvas"></canvas></div>
+            </div>
+
+            <div class="card card-tight vslot" data-vslot="mc:hist" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">התפלגות <span class="ltr mono">Overshoot</span></div>
+                <span class="ltr mono text-xs u-t-muted">max(h - h_d)</span>
+              </div>
+              <div class="cw"><canvas id="mcHistCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Mobile Footer under MC chart -->
+          <div class="m-footer m-flex">
+            <div class="m-views no-sb" data-mviews="mc">
+              <button type="button" class="btn btn-sm pill active" data-mv="spaghetti">ספגטי</button>
+              <button type="button" class="btn btn-sm pill" data-mv="bullseye">מטרת יעד</button>
+              <button type="button" class="btn btn-sm pill" data-mv="env">מפת ΔT/M₀</button>
+              <button type="button" class="btn btn-sm pill" data-mv="hist">Overshoot</button>
+            </div>
+            <div class="m-play-grp">
+              <button type="button" id="mcRerunMobile" class="btn btn-sm btn-pri">🎲 הרץ</button>
+            </div>
+          </div>
+
+          <!-- Selected Run Inspector + Jump to 3-DOF Simulator! -->
+          <div id="mcInspectorCard" class="insight-box flex flex-wrap items-center justify-between gap-2">
+            <div id="mcInspectorText" class="min-w-0 flex-1">טוען ריצות מונטה קרלו...</div>
+            <button type="button" id="mcOpenInSimBtn" class="btn btn-sm btn-pri shrink-0">חקור ב-3-DOF →</button>
+          </div>
+        </main>
+
+        <!-- MC Control Dock -->
+        <aside class="sim-dock">
+          <div class="m-tabs m-flex" data-mtabs="mc">
+            <button type="button" class="btn m-tab pill active" data-deck-btn="mc:disp">פיזורות (σ)</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="mc:tune">כוונון v3.0</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="mc:exp">ניסויים</button>
+          </div>
+
+          <!-- MC Deck 1: Dispersion Bounds & N -->
+          <div class="card deck-active" data-deck="mc:disp">
+            <div class="grp-hdr">
+              <span class="grp-ttl">גודל מדגם ופיזורות (3σ / Uniform)</span>
+              <span id="mcTimingTag" class="ltr mono text-xs u-t-muted">— ms</span>
+            </div>
+            <div class="mb-3">
+              <div class="text-xs u-t-muted mb-1.5 font-semibold">מספר ריצות (N)</div>
+              <div class="seg-row" id="mcNButtons">
+                <button type="button" class="seg-btn" data-n="25">25</button>
+                <button type="button" class="seg-btn active" data-n="60">60</button>
+                <button type="button" class="seg-btn" data-n="120">120</button>
+                <button type="button" class="seg-btn" data-n="200">200</button>
+              </div>
+            </div>
+            <div class="grp-items" id="mcDispHost"></div>
+          </div>
+
+          <!-- MC Deck 2: Controller Knobs & Bugs -->
+          <div class="card" data-deck="mc:tune">
+            <div class="grp-hdr">
+              <span class="grp-ttl">כוונון הבקר (הזז וצפה ב-% ההצלחה!)</span>
+            </div>
+            <div class="grp-items" id="mcTuneHost"></div>
+            <div class="mt-3 pt-2 border-t u-b-cborder space-y-1.5">
+              <label class="chk-lbl"><input id="mcChkBuggyCap" type="checkbox" /><span>באג <span class="ltr mono">dh ≤ dh_lin</span></span></label>
+              <label class="chk-lbl"><input id="mcChkV21Flare" type="checkbox" /><span>פלר פרבולי v2.1 (סינגולריות)</span></label>
+              <label class="chk-lbl"><input id="mcChkReseed" type="checkbox" /><span>באג איפוס <span class="ltr mono">s_climb</span> ל-<span class="ltr mono">M₀</span></span></label>
+            </div>
+          </div>
+
+          <!-- MC Deck 3 (Mobile-only cards): Experiments -->
+          <div class="m-only-card" data-deck="mc:exp">
+            <div class="mpr-list" id="mcMobilePresets"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: C1 FLARE MICROSCOPE & SINGULARITY LAB                        -->
+    <!-- =================================================================== -->
+    <section id="tab-flare" class="panel hidden">
+      <div class="wb">
+        <main class="sim-stage">
+          <div id="flareKpiBar" class="kpi-bar no-sb"></div>
+
+          <div class="card card-tight vslot vslot-active" data-vslot="flare:curve" style="--ch-main: 300px; --ch-m: 265px;">
+            <div class="chart-hdr">
+              <div class="chart-ttl">עקומת <span class="ltr mono">γ_flare(dh)</span> — גרור את הסמן האנכי <span class="ltr mono">dh</span>!</div>
+              <div class="chart-lg">
+                <span><span class="inline-block w-2.5 h-0.5 u-bg-pri align-middle"></span> v3.0 C¹</span>
+                <span><span class="inline-block w-2.5 h-0.5 border-t-2 border-dashed u-b-warn align-middle"></span> v2.1 פרבולי</span>
+              </div>
+            </div>
+            <div class="cw"><canvas id="flareCurveCanvas"></canvas></div>
+          </div>
+
+          <div class="diag-grid-2">
+            <div class="card card-tight vslot" data-vslot="flare:race" style="--ch: 225px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">מירוץ <span class="ltr mono">Overshoot</span> חי (ODE)</div>
+                <button type="button" id="replayFlareRaceBtn" class="btn btn-sm btn-pri">▶ הפעל מחדש</button>
+              </div>
+              <div class="cw"><canvas id="flareRaceCanvas"></canvas></div>
+            </div>
+
+            <div class="card card-tight vslot" data-vslot="flare:surge" style="--ch: 225px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">זינוק מאך ב-Flare (<span class="ltr mono">ΔM_surge</span>)</div>
+                <span id="surgeRatioBadge" class="ltr mono text-xs font-bold">—</span>
+              </div>
+              <div class="p-2.5 space-y-2.5 u-bg-content rounded-lg border u-b-cborder">
+                <p class="text-xs u-t-muted">
+                  הורדת האף מ-<span class="ltr mono">γ_entry</span> ל-<span class="ltr mono">0°</span> מעלימה את גרר הכבידה <span class="ltr mono">g₀·sinγ</span> ומאיצה את הטיל גם ב-<span class="ltr mono">Ṁ=0</span>.
+                </p>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="p-2 rounded u-bg-card border u-b-border">
+                    <div class="u-t-muted">זמן פלר</div>
+                    <div id="surgeTime" class="ltr mono font-bold text-sm">20.8 s</div>
+                  </div>
+                  <div class="p-2 rounded u-bg-card border u-b-border">
+                    <div class="u-t-muted">תוספת <span class="ltr mono">ΔV</span></div>
+                    <div id="surgeDV" class="ltr mono font-bold text-sm">+19.4 m/s</div>
+                  </div>
+                  <div class="p-2 rounded u-bg-card border u-b-border">
+                    <div class="u-t-muted">זינוק <span class="ltr mono">ΔM</span></div>
+                    <div id="surgeDM" class="ltr mono font-bold text-sm">+0.066</div>
+                  </div>
+                </div>
+                <div class="w-full h-3 rounded-full u-bg-card border u-b-border overflow-hidden relative">
+                  <div id="surgeBar" class="h-full transition-all duration-150" style="width: 66%; background: var(--error);"></div>
+                  <div class="absolute top-0 bottom-0 w-0.5 u-bg-ok" style="left: 30%;" title="dM_tol = 0.03"></div>
+                </div>
+                <div class="flex justify-between text-xs u-t-muted">
+                  <span>סובלנות <span class="ltr mono">dM_tol = 0.03</span> (קו ירוק)</span>
+                  <span>שגיאת Coasting: <span class="ltr mono font-bold u-t-fg">a·τ² = 17.7 m</span> (ולא 8.8 m)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-footer m-flex">
+            <div class="m-views no-sb" data-mviews="flare">
+              <button type="button" class="btn btn-sm pill active" data-mv="curve">עקומת Flare</button>
+              <button type="button" class="btn btn-sm pill" data-mv="race">מירוץ ODE</button>
+              <button type="button" class="btn btn-sm pill" data-mv="surge">זינוק ΔM</button>
+            </div>
+          </div>
+
+          <div id="flareStepInsight" class="insight-box">—</div>
+        </main>
+
+        <aside class="sim-dock">
+          <div class="m-tabs m-flex" data-mtabs="flare">
+            <button type="button" class="btn m-tab pill active" data-deck-btn="flare:probe">סמן וגיאומטריה</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="flare:calc">מחשבון אנרגיה</button>
+          </div>
+          <div class="card deck-active" data-deck="flare:probe">
+            <div class="grp-hdr"><span class="grp-ttl">בדיקת סינגולריות וריסון ζ</span></div>
+            <div class="grp-items" id="flareProbeHost"></div>
+          </div>
+          <div class="card" data-deck="flare:calc">
+            <div class="grp-hdr"><span class="grp-ttl">פרמטרים לזינוק מאך בפלר</span></div>
+            <div class="grp-items" id="flareSurgeHost"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: BODE STABILITY & TROPOSPHERE (A4)                            -->
+    <!-- =================================================================== -->
+    <section id="tab-ctrl" class="panel hidden">
+      <div class="wb">
+        <main class="sim-stage">
+          <div id="ctrlKpiBar" class="kpi-bar no-sb"></div>
+
+          <div class="card card-tight vslot vslot-active" data-vslot="ctrl:phase" style="--ch-main: 245px; --ch-m: 255px;">
+            <div class="chart-hdr">
+              <div class="chart-ttl">בודה פאזה <span class="ltr mono">∠L(jω)</span> — שולי פאזה בגובה <span class="ltr mono">13–15 km</span></div>
+              <div class="chart-lg">
+                <span><span class="inline-block w-2.5 h-0.5 u-bg-pri align-middle"></span> v3.0</span>
+                <span><span class="inline-block w-2.5 h-0.5 border-t-2 border-dashed u-b-warn align-middle"></span> v2.1</span>
+              </div>
+            </div>
+            <div class="cw"><canvas id="bodePhaseCanvas"></canvas></div>
+          </div>
+
+          <div class="diag-grid-2">
+            <div class="card card-tight vslot" data-vslot="ctrl:mag" style="--ch: 225px; --ch-m: 255px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">בודה עוצמה <span class="ltr mono">|L(jω)| [dB]</span></div>
+                <span id="bodeWhTag" class="ltr mono text-xs u-t-muted">—</span>
+              </div>
+              <div class="cw"><canvas id="bodeMagCanvas"></canvas></div>
+            </div>
+
+            <div class="card card-tight vslot" data-vslot="ctrl:tropo" style="--ch: 225px; --ch-m: 255px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl">טרופוספירה (<span class="ltr mono">h &lt; 11 km</span>) — ביטול A4</div>
+                <span class="text-xs u-t-err font-semibold">סינגולריות v2.1 ב-M=2.74</span>
+              </div>
+              <div class="cw"><canvas id="tropoCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="m-footer m-flex">
+            <div class="m-views no-sb" data-mviews="ctrl">
+              <button type="button" class="btn btn-sm pill active" data-mv="phase">פאזה (PM)</button>
+              <button type="button" class="btn btn-sm pill" data-mv="mag">עוצמה (dB)</button>
+              <button type="button" class="btn btn-sm pill" data-mv="tropo">טרופוספירה A4</button>
+            </div>
+          </div>
+
+          <div id="ctrlInsight" class="insight-box">—</div>
+        </main>
+
+        <aside class="sim-dock">
+          <div class="m-tabs m-flex" data-mtabs="ctrl">
+            <button type="button" class="btn m-tab pill active" data-deck-btn="ctrl:bode">חוג הבקרה</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="ctrl:tropo">טרופוספירה A4</button>
+          </div>
+          <div class="card deck-active" data-deck="ctrl:bode">
+            <div class="grp-hdr"><span class="grp-ttl">פרמטרי חוג וצניחת צפיפות</span></div>
+            <div class="grp-items" id="ctrlBodeHost"></div>
+          </div>
+          <div class="card" data-deck="ctrl:tropo">
+            <div class="grp-hdr"><span class="grp-ttl">מפל טמפרטורה ושיפוע נסיקה</span></div>
+            <div class="grp-items" id="ctrlTropoHost"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: LIVE MATLAB CODE & ENGINEERING CHALLENGES                    -->
+    <!-- =================================================================== -->
+    <section id="tab-code" class="panel hidden">
+      <div class="m-tabs m-flex mb-2" data-mtabs="code">
+        <button type="button" class="btn m-tab pill active" data-deck-btn="code:ch">אתגרי אימות (3)</button>
+        <button type="button" class="btn m-tab pill" data-deck-btn="code:mat">קוד MATLAB חי</button>
+      </div>
+
+      <div class="grid grid-cols-1 u-lg-12 gap-3">
+        <!-- Challenges (5 cols on desktop) -->
+        <div class="u-lg-5 space-y-2.5 deck-active" data-deck="code:ch">
+          <div class="card space-y-2.5">
+            <div>
+              <h2 class="text-sm font-bold">אתגרי אימות הנדסי (Verification Checklist)</h2>
+              <p class="text-xs u-t-muted">טען כל אתגר, כוון את הבקר בסימולטור או במונטה קרלו, וקבל אימות חי:</p>
+            </div>
+
+            <div class="p-3 rounded-lg u-bg-content border u-b-border space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold">1. הצלת טיל בדחף חם מ-Overspeed</span>
+                <span id="ch1Badge" class="text-xs font-bold px-2 py-0.5 rounded u-bg-card">—</span>
+              </div>
+              <p class="text-xs u-t-muted">בדחף <span class="ltr mono">1.06×</span> ו-<span class="ltr mono">M₀=2.30</span> הטיל נתקע מוקדם ב-Flare. העלה <span class="ltr mono">a_flare</span> (עד <span class="ltr mono">1.2g₀</span>) כדי לנעול <span class="ltr mono">end_flag</span>.</p>
+              <button type="button" data-ch="1" class="load-ch btn btn-sm btn-pri">טען לסימולטור 3-DOF →</button>
+            </div>
+
+            <div class="p-3 rounded-lg u-bg-content border u-b-border space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold">2. השג 100% הצלחה במונטה קרלו (60+ ריצות)</span>
+                <span id="ch2Badge" class="text-xs font-bold px-2 py-0.5 rounded u-bg-card">—</span>
+              </div>
+              <p class="text-xs u-t-muted">טען אנסמבל קיצון (<span class="ltr mono">±8%</span> דחף, <span class="ltr mono">±0.18 M₀</span>) שבו ~25% מהריצות נופלות ל-Overspeed, וכוון <span class="ltr mono">a_flare</span> / <span class="ltr mono">ΔM_flare</span> עד <span class="ltr mono">≥95%</span> הצלחה!</p>
+              <button type="button" data-ch="2" class="load-ch btn btn-sm btn-pri">טען למונטה קרלו →</button>
+            </div>
+
+            <div class="p-3 rounded-lg u-bg-content border u-b-border space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold">3. יציבות פאזה בגובה 14 km עם τ_ext = 0.5 s</span>
+                <span id="ch3Badge" class="text-xs font-bold px-2 py-0.5 rounded u-bg-card">—</span>
+              </div>
+              <p class="text-xs u-t-muted">תחת צניחת צפיפות <span class="ltr mono">1.0e-3</span> ופיגור <span class="ltr mono">0.5 s</span>, שולי הפאזה יורדים ל-<span class="ltr mono">48.5°</span>. כוון <span class="ltr mono">ω_c</span> בלשונית בודה מעל <span class="ltr mono">55°</span>.</p>
+              <button type="button" data-ch="3" class="load-ch btn btn-sm btn-pri">טען ללשונית בודה →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live MATLAB Code (7 cols on desktop) -->
+        <div class="u-lg-7" data-deck="code:mat">
+          <div class="card space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold">קוד הייחוס <span class="ltr mono">ramjet_hm_guidance (v3.0)</span> — ערכים חיים</h2>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="u-t-muted">זמן:</span>
+                <div id="codeScrubHost" class="w-32 u-sm-w44"></div>
+                <span id="codeTimeVal" class="ltr mono font-bold w-12 text-left">0.0 s</span>
+              </div>
+            </div>
+            <div id="codeExplainBox" class="insight-box u-b-pri">לחץ על כל בלוק קוד להסבר פיזיקלי.</div>
+            <div id="matlabCodeList" class="ltr mono text-xs rounded-lg border u-b-cborder u-bg-content divide-y u-div-cborder overflow-x-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+
+    // Standalone theme auto-detection (WhatsApp / Safari / Chrome / GitHub Pages)
+    (function ensureStandaloneTheme() {
+      const root = document.documentElement;
+      const existing = getComputedStyle(root).getPropertyValue('--primary').trim();
+      if (existing) return;
+      const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function applyStandalone() {
+        const dark = !!(mq && mq.matches);
+        root.classList.toggle('light', !dark);
+        const pal = dark ? {
+          '--background': '#0f172a', '--content': '#111827', '--card': '#1e293b', '--sidebar': '#1e293b',
+          '--border': '#334155', '--card-border': '#293548', '--foreground': '#f1f5f9', '--muted-foreground': '#94a3b8',
+          '--primary': '#3b82f6', '--primary-foreground': '#ffffff', '--secondary': '#334155', '--secondary-foreground': '#f1f5f9',
+          '--accent': '#283548', '--link': '#60a5fa', '--success': '#10b981', '--warning': '#f59e0b', '--error': '#ef4444',
+          '--chart-1': '#60a5fa', '--chart-2': '#34d399', '--chart-3': '#fbbf24', '--chart-4': '#c084fc', '--chart-5': '#f87171', '--chart-6': '#22d3ee'
+        } : {
+          '--background': '#f8fafc', '--content': '#f1f5f9', '--card': '#ffffff', '--sidebar': '#ffffff',
+          '--border': '#cbd5e1', '--card-border': '#e2e8f0', '--foreground': '#0f172a', '--muted-foreground': '#475569',
+          '--primary': '#2563eb', '--primary-foreground': '#ffffff', '--secondary': '#e2e8f0', '--secondary-foreground': '#0f172a',
+          '--accent': '#e2e8f0', '--link': '#2563eb', '--success': '#16a34a', '--warning': '#d97706', '--error': '#dc2626',
+          '--chart-1': '#2563eb', '--chart-2': '#059669', '--chart-3': '#d97706', '--chart-4': '#7c3aed', '--chart-5': '#dc2626', '--chart-6': '#0891b2'
+        };
+        for (const [k, v] of Object.entries(pal)) root.style.setProperty(k, v);
+      }
+      applyStandalone();
+      if (mq) {
+        const onChange = () => { applyStandalone(); window.dispatchEvent(new Event('themechange')); };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+    })();
+    // =========================================================================
+    // UTILITIES, THEME SYNC & TOAST
+    // =========================================================================
+    const G0 = 9.80665;
+    const R_AIR = 287.05;
+    const GAM_AIR = 1.4;
+    const DEG = Math.PI / 180;
+    const RAD2DEG = 180 / Math.PI;
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function cssVar(name, fb) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fb;
+    }
+
+    function getPalette() {
+      const isLight = document.documentElement.classList.contains('light');
+      return {
+        isLight,
+        bg: cssVar('--background', isLight ? '#ffffff' : '#0f172a'),
+        content: cssVar('--content', isLight ? '#f8fafc' : '#111827'),
+        card: cssVar('--card', isLight ? '#ffffff' : '#1e293b'),
+        border: cssVar('--border', isLight ? '#cbd5e1' : '#334155'),
+        grid: cssVar('--card-border', isLight ? '#e2e8f0' : '#1f2937'),
+        fg: cssVar('--foreground', isLight ? '#0f172a' : '#f8fafc'),
+        muted: cssVar('--muted-foreground', isLight ? '#475569' : '#94a3b8'),
+        primary: cssVar('--primary', '#3b82f6'),
+        success: cssVar('--success', '#10b981'),
+        warning: cssVar('--warning', '#f59e0b'),
+        error: cssVar('--error', '#ef4444'),
+        c1: cssVar('--chart-1', '#3b82f6'),
+        c2: cssVar('--chart-2', '#10b981'),
+        c3: cssVar('--chart-3', '#f59e0b'),
+        c4: cssVar('--chart-4', '#a855f7'),
+        c5: cssVar('--chart-5', '#ef4444'),
+        c6: cssVar('--chart-6', '#06b6d4'),
+      };
+    }
+
+    function prepCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const w = Math.max(10, Math.round(rect.width));
+      const h = Math.max(10, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function getCanvasPos(canvas, ev) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    }
+
+    // Seeded deterministic PRNG (Mulberry32) + Box-Muller Gaussian
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function makeGaussianLUT(n, seed) {
+      const rand = mulberry32(seed);
+      const arr = new Float64Array(n);
+      for (let i = 0; i < n; i += 2) {
+        const u1 = Math.max(1e-7, rand());
+        const u2 = rand();
+        const r = Math.sqrt(-2 * Math.log(u1));
+        arr[i] = r * Math.cos(2 * Math.PI * u2);
+        if (i + 1 < n) arr[i + 1] = r * Math.sin(2 * Math.PI * u2);
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // TOUCH-FIRST CUSTOM SLIDER (Kalman Lab .kfs pattern + +/- nudge buttons)
+    // =========================================================================
+    function createTouchSlider(host, opts) {
+      const min = opts.min, max = opts.max, step = opts.step || 0;
+      let val = opts.value !== undefined ? opts.value : min;
+      const el = document.createElement('div');
+      el.className = 'kfs';
+      el.setAttribute('role', 'slider');
+      el.tabIndex = 0;
+      el.innerHTML = '<div class="kfs-inner"><div class="kfs-track"><div class="kfs-fill"></div></div><div class="kfs-thumb"></div></div>';
+      host.appendChild(el);
+      const track = el.querySelector('.kfs-track');
+      const fill = el.querySelector('.kfs-fill');
+      const thumb = el.querySelector('.kfs-thumb');
+
+      function renderVal() {
+        const pct = max > min ? clamp(((val - min) / (max - min)) * 100, 0, 100) : 0;
+        fill.style.width = pct + '%';
+        thumb.style.left = pct + '%';
+      }
+      function snap(v) {
+        let nv = clamp(v, min, max);
+        if (step > 0) nv = Math.round((nv - min) / step) * step + min;
+        return Number(clamp(nv, min, max).toFixed(6));
+      }
+      function valFromX(clientX) {
+        const r = track.getBoundingClientRect();
+        const w = r.width > 0 ? r.width : 180;
+        return snap(min + clamp((clientX - r.left) / w, 0, 1) * (max - min));
+      }
+
+      let rafId = 0, dirty = false;
+      function emit(immediate) {
+        if (opts.onPreview) opts.onPreview(val);
+        if (immediate) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          dirty = false;
+          if (opts.onInput) opts.onInput(val);
+        } else {
+          dirty = true;
+          if (!rafId) {
+            rafId = requestAnimationFrame(() => {
+              rafId = 0;
+              if (dirty) { dirty = false; if (opts.onInput) opts.onInput(val); }
+            });
+          }
+        }
+      }
+
+      function applyX(clientX, immediate) {
+        const nv = valFromX(clientX);
+        if (nv === val && !immediate) return;
+        val = nv;
+        renderVal();
+        emit(immediate);
+      }
+
+      // Touch gesture disambiguation (pan-y vs horizontal drag!)
+      let tid = null, mode = null, sx = 0, sy = 0;
+      el.addEventListener('touchstart', e => {
+        if (!e.changedTouches.length) return;
+        const t = e.changedTouches[0];
+        tid = t.identifier; sx = t.clientX; sy = t.clientY;
+        const r = track.getBoundingClientRect();
+        const pct = max > min ? clamp((val - min) / (max - min), 0, 1) : 0;
+        const thumbX = r.left + pct * r.width;
+        if (Math.abs(t.clientX - thumbX) <= 36) {
+          mode = 'drag';
+          el.classList.add('dragging');
+          e.preventDefault();
+        } else {
+          mode = 'pending';
+        }
+      }, { passive: false });
+
+      el.addEventListener('touchmove', e => {
+        if (tid === null || mode === 'scroll') return;
+        const t = Array.from(e.changedTouches).find(x => x.identifier === tid);
+        if (!t) return;
+        if (mode === 'pending') {
+          const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
+          if (dy > 8 && dy > dx * 1.15) { mode = 'scroll'; return; }
+          if (dx >= 3) { mode = 'drag'; el.classList.add('dragging'); } else return;
+        }
+        e.preventDefault();
+        applyX(t.clientX, false);
+      }, { passive: false });
+
+      function endTouch(e) {
+        if (tid === null) return;
+        const t = Array.from(e.changedTouches).find(x => x.identifier === tid);
+        if (!t) return;
+        if (mode === 'pending') applyX(t.clientX, true);
+        else if (mode === 'drag') emit(true);
+        el.classList.remove('dragging');
+        tid = null; mode = null;
+      }
+      el.addEventListener('touchend', endTouch, { passive: true });
+      el.addEventListener('touchcancel', endTouch, { passive: true });
+
+      // Mouse support
+      el.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        el.classList.add('dragging');
+        applyX(e.clientX, false);
+        const onMove = mv => applyX(mv.clientX, false);
+        const onUp = () => {
+          el.classList.remove('dragging');
+          emit(true);
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+
+      renderVal();
+      return {
+        setValue(v) { val = snap(v); renderVal(); },
+        getValue() { return val; }
+      };
+    }
+
+    function createRangeControl(parent, opts) {
+      const wrap = document.createElement('div');
+      const top = document.createElement('div');
+      top.className = 'rng-top';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'rng-lbl';
+      lbl.innerHTML = opts.label;
+
+      const right = document.createElement('div');
+      right.className = 'rng-right';
+
+      const valEl = document.createElement('span');
+      valEl.className = 'rng-val ltr mono';
+      valEl.textContent = opts.fmt(opts.value);
+
+      const btnMinus = document.createElement('button');
+      btnMinus.type = 'button';
+      btnMinus.className = 'nd';
+      btnMinus.textContent = '−';
+
+      const btnPlus = document.createElement('button');
+      btnPlus.type = 'button';
+      btnPlus.className = 'nd';
+      btnPlus.textContent = '+';
+
+      right.append(btnMinus, valEl, btnPlus);
+      top.append(lbl, right);
+      wrap.appendChild(top);
+
+      const slider = createTouchSlider(wrap, {
+        min: opts.min,
+        max: opts.max,
+        step: opts.step,
+        value: opts.value,
+        onPreview: v => { valEl.textContent = opts.fmt(v); },
+        onInput: v => { valEl.textContent = opts.fmt(v); opts.onChange(v); }
+      });
+
+      const nudge = dir => {
+        const nv = slider.getValue() + dir * (opts.nudge || opts.step);
+        slider.setValue(nv);
+        valEl.textContent = opts.fmt(slider.getValue());
+        opts.onChange(slider.getValue());
+      };
+      btnMinus.addEventListener('click', () => nudge(-1));
+      btnPlus.addEventListener('click', () => nudge(1));
+
+      parent.appendChild(wrap);
+      return {
+        setValue(v) {
+          slider.setValue(v);
+          valEl.textContent = opts.fmt(slider.getValue());
+        }
+      };
+    }
+
+    // =========================================================================
+    // 3-DOF ISA RAMJET PHYSICS ENGINE (EXACT v3.0 SPEC)
+    // =========================================================================
+    function isa(h, lapse = 0.0065) {
+      const hc = clamp(h, 0, 40000);
+      const T0 = 288.15, p0 = 101325.0;
+      let T, p;
+      if (hc < 11000.0) {
+        T = T0 - lapse * hc;
+        p = p0 * Math.pow(T / T0, G0 / (R_AIR * lapse));
+      } else {
+        const T11 = T0 - lapse * 11000.0;
+        const p11 = p0 * Math.pow(T11 / T0, G0 / (R_AIR * lapse));
+        T = T11;
+        p = p11 * Math.exp(-G0 * (hc - 11000.0) / (R_AIR * T11));
+      }
+      return { T, p, rho: p / (R_AIR * T), a: Math.sqrt(GAM_AIR * R_AIR * T) };
+    }
+
+    function ramjetAccel(h, M, thrustScale = 1.0) {
+      const altFactor = 1.0 + 0.45 * Math.exp(-h / 9000.0) + 0.25 * Math.exp(-Math.max(h - 10000.0, 0.0) / 4500.0);
+      const af16 = 1.0 + 0.45 * Math.exp(-16000.0 / 9000.0) + 0.25 * Math.exp(-6000.0 / 4500.0);
+      const af = altFactor / af16;
+      const mr = Math.max(M, 0.5) / 2.9;
+      const T_m = thrustScale * 20.4 * af * Math.pow(mr, 0.80);
+      const D_m = 17.9 * af * Math.pow(mr, 1.35);
+      return { T_m, D_m, A: T_m - D_m };
+    }
+
+    function runSimulation(cfg, noiseLut, opts = {}) {
+      const light = !!opts.light;
+      const h0_nom = 2100.0, M0_nom = 2.10;
+      const hd = cfg.hd, Md = cfg.Md;
+      const M_d_star = Md - cfg.dM_flare;
+      const refH0 = cfg.reseedBug ? cfg.h0 : h0_nom;
+      const refM0 = cfg.reseedBug ? cfg.M0 : M0_nom;
+      const s_climb = Math.max((M_d_star - refM0) / Math.max(hd - refH0, 1000.0), 1e-5);
+
+      const omega_c = cfg.omega_c;
+      const omega_i = 0.20 * omega_c;
+      const a_flare = cfg.a_flare_g * G0;
+      const K_h = 0.03 * DEG;
+      const gamma_init = 10.0 * DEG;
+      const gam_min = 0.0, gam_max = 30.0 * DEG;
+      const gam_over_max = 2.0 * DEG, gam_track_tol = 2.0 * DEG;
+      const dh_tol = 150.0, dM_tol = 0.03, dgam_tol = 1.0 * DEG;
+
+      let h = cfg.h0;
+      let V = cfg.M0 * isa(cfg.h0, cfg.lapse).a;
+      let gam = cfg.gam0_deg * DEG;
+      let gam_trim = clamp(Math.min(gam, gamma_init), gam_min, gam_max);
+
+      const dt = light ? 0.08 : 0.05;
+      const maxSteps = light ? 2600 : 4400;
+      const hist = [];
+      const trace = light ? [] : null;
+
+      let endIdx = -1, endT = null, endH = null, endM = null;
+      let postEndCount = 0;
+      let maxH = h, M_at_hd = null, gam_at_hd = null;
+      let prevCmd = null, maxDhLinJump = 0, overspeedLocked = false;
+      let minM = cfg.M0;
+
+      for (let step = 0; step < maxSteps; step++) {
+        const t = step * dt;
+        const a_snd = isa(h, cfg.lapse).a;
+        const M_true = V / a_snd;
+        if (M_true < minM) minM = M_true;
+        const M_meas = M_true + (cfg.sigma_M > 0 && noiseLut ? cfg.sigma_M * noiseLut[step % noiseLut.length] : 0);
+        const dh = hd - h;
+
+        const M_ref = M_d_star - s_climb * Math.max(dh, 0.0);
+        const e_M = M_meas - M_ref;
+        const G_sens = (G0 / a_snd) + s_climb * V;
+        const K_p = omega_c / (G_sens * Math.max(Math.cos(gam), 0.2));
+        const gam_climb_raw = gam_trim + K_p * e_M;
+        const gam_climb = clamp(gam_climb_raw, gam_min, gam_max);
+
+        const dh_lin = a_flare / (V * V * K_h * K_h);
+        let gam_flare;
+        if (cfg.v21Flare) {
+          if (dh > 0) {
+            gam_flare = 2.0 * Math.asin(Math.min(1.0, Math.sqrt(Math.max(a_flare * dh / (2.0 * V * V), 0.0))));
+          } else {
+            gam_flare = Math.max(K_h * dh, -gam_over_max);
+          }
+        } else {
+          if (dh > dh_lin) {
+            gam_flare = 2.0 * Math.asin(Math.min(1.0, Math.sqrt(Math.max(a_flare * (dh - 0.5 * dh_lin) / (2.0 * V * V), 0.0))));
+          } else {
+            gam_flare = Math.max(K_h * dh, -gam_over_max);
+          }
+        }
+
+        let in_flare, gam_cmd;
+        if (cfg.buggyCapture) {
+          in_flare = (gam_flare <= gam_climb) || (dh <= dh_lin);
+          gam_cmd = (dh <= dh_lin) ? gam_flare : Math.min(gam_climb, gam_flare);
+        } else {
+          in_flare = (gam_flare <= gam_climb) || (dh <= 0.0);
+          gam_cmd = (dh <= 0.0) ? gam_flare : Math.min(gam_climb, gam_flare);
+        }
+
+        if (prevCmd !== null && Math.abs(dh - dh_lin) < 35) {
+          const jDeg = (gam_cmd - prevCmd) * RAD2DEG;
+          if (Math.abs(jDeg) > Math.abs(maxDhLinJump)) maxDhLinJump = jDeg;
+        }
+        prevCmd = gam_cmd;
+
+        const in_pushover = Math.abs(gam - gam_cmd) > gam_track_tol;
+        const is_sat = (gam_climb_raw > gam_max && e_M > 0.0) || (gam_climb_raw < gam_min && e_M < 0.0);
+        const end_flag = (Math.abs(dh) <= dh_tol) && (Math.abs(Md - M_true) <= dM_tol) && (Math.abs(gam) <= dgam_tol);
+
+        const prop = ramjetAccel(h, M_true, cfg.thrustScale);
+        const gravDrag = G0 * Math.sin(gam);
+
+        if (light) {
+          if (step % 18 === 0 || end_flag) trace.push(h, M_true);
+        } else if (step % 2 === 0 || Math.abs(dh - dh_lin) < 60 || end_flag) {
+          const max_gd = 1.5 * G0 / Math.max(V, 1.0);
+          const a_norm = V * clamp((gam_cmd - gam) / cfg.tau_gam, -max_gd, max_gd);
+          hist.push({
+            t, h, V, M: M_true, M_meas, M_ref, e_M, dh, dh_lin,
+            gam, gam_cmd, gam_climb, gam_flare, gam_trim,
+            G_sens, K_p, a_snd, T_m: prop.T_m, D_m: prop.D_m, A: prop.A,
+            gravDrag, a_norm, in_flare, in_pushover, is_sat, end_flag
+          });
+        }
+
+        if (M_at_hd === null && dh <= 0) {
+          M_at_hd = M_true;
+          gam_at_hd = gam * RAD2DEG;
+        }
+        if (end_flag && endT === null) {
+          endT = t; endH = h; endM = M_true;
+          if (!light) endIdx = hist.length - 1;
+        }
+        if (endT !== null) {
+          if (light) { trace.push(h, M_true); break; }
+          if (++postEndCount > 36) break;
+        }
+        if (dh <= 120 && M_true > Md + dM_tol + 0.005 && Math.abs(gam) < 2.5 * DEG && prop.A > 0.2) {
+          overspeedLocked = true;
+          if (light) { trace.push(h, M_true); break; }
+          if (++postEndCount > 110) break;
+        }
+
+        if (!in_pushover && !in_flare && !is_sat) {
+          gam_trim = clamp(gam_trim + (omega_i * K_p * e_M) * dt, gam_min, gam_max);
+        }
+
+        const max_gd = 1.5 * G0 / Math.max(V, 1.0);
+        const gam_dot = clamp((gam_cmd - gam) / cfg.tau_gam, -max_gd, max_gd);
+        h += V * Math.sin(gam) * dt;
+        V += (prop.A - gravDrag) * dt;
+        gam += gam_dot * dt;
+        if (h > maxH) maxH = h;
+        if (h < 200 || V < 200 || h > hd + 4000) break;
+      }
+
+      const finalM = V / isa(h, cfg.lapse).a;
+      const passed = endT !== null;
+      const osLocked = !passed && (overspeedLocked || (M_at_hd !== null && M_at_hd > Md + dM_tol));
+      return {
+        hist, trace, s_climb, M_d_star, endIdx, endT,
+        passed, overspeedLocked: osLocked,
+        status: passed ? 'pass' : (osLocked ? 'overspeed' : 'incomplete'),
+        overshoot: Math.max(0, maxH - hd),
+        M_at_hd: M_at_hd !== null ? M_at_hd : finalM,
+        dh_end: hd - (endH !== null ? endH : h),
+        M_end: endM !== null ? endM : finalM,
+        gam_at_hd, maxDhLinJump, minM
+      };
+    }
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const defaultCfg = {
+      h0: 2100, M0: 2.10, gam0_deg: 15.0, hd: 16000, Md: 2.90,
+      thrustScale: 1.00, dM_flare: 0.05, a_flare_g: 0.80,
+      omega_c: 0.10, tau_gam: 1.50, sigma_M: 0.000, lapse: 0.0065,
+      buggyCapture: false, v21Flare: false, reseedBug: false
+    };
+
+    const state = {
+      activeTab: 'sim',
+      seed: 1337,
+      noiseLut: makeGaussianLUT(5000, 1337),
+      cfg: { ...defaultCfg },
+      sim: null,
+      ghostSim: null,
+      showGhost: true,
+      scrubFrac: 1.0,
+      playing: false,
+      playSpeed: 4,
+      lastFrameTs: 0,
+      hasDraggedHandle: false,
+      dragTarget: null,
+      activePreset: 'nominal',
+
+      // Tab 2: Monte Carlo
+      mc: {
+        N: 60,
+        dT_pct: 6.0,      // ±% thrust dispersion
+        dM0: 0.14,        // ±Mach0
+        dh0: 700,         // ±m
+        dgam0: 5.0,       // ±deg
+        sigma_M: 0.002,
+        a_flare_g: 0.80,
+        dM_flare: 0.05,
+        omega_c: 0.10,
+        tau_gam: 1.50,
+        buggyCapture: false,
+        v21Flare: false,
+        reseedBug: false,
+        runs: [],
+        selectedIdx: -1,
+        passRate: 0,
+        computeMs: 0,
+        activeExp: 'nominalSweep'
+      },
+
+      // Tab 3: Flare Microscope
+      probeDh: 10.0,
+      gamClimbIn: 0.85,
+      flareA2: 0.80,
+      draggingProbe: false,
+      raceProgress: 1.0,
+      racePlaying: false,
+      raceData: null,
+      surgeGam: 11.0,
+      surgeA: 0.80,
+
+      // Tab 4: Bode & Tropo
+      bodeWc: 0.10,
+      bodeDA: 1.0,
+      bodeTg: 1.5,
+      bodeText: 0.0,
+      tropoL: 0.0065,
+      tropoS: 0.055,
+      lastPMv30: 51.5,
+      lastPMv21: 42.0,
+
+      // Tab 5: Code Inspector
+      selectedCodeBlock: 2
+    };
+
+    // =========================================================================
+    // TAB, MOBILE CHART SLOT & MOBILE DECK SWITCHING
+    // =========================================================================
+    function setActiveTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+      requestAnimationFrame(() => renderActiveTab());
+    }
+    document.querySelectorAll('.tabbtn').forEach(b => b.addEventListener('click', () => setActiveTab(b.dataset.tab)));
+
+    // Mobile chart view switcher (.m-views)
+    document.querySelectorAll('[data-mviews]').forEach(bar => {
+      const tab = bar.dataset.mviews;
+      bar.querySelectorAll('[data-mv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mv = btn.dataset.mv;
+          bar.querySelectorAll('[data-mv]').forEach(x => x.classList.toggle('active', x === btn));
+          document.querySelectorAll(`[data-vslot^="${tab}:"]`).forEach(slot => {
+            slot.classList.toggle('vslot-active', slot.dataset.vslot === `${tab}:${mv}`);
+          });
+          requestAnimationFrame(() => renderActiveTab());
+        });
+      });
+    });
+
+    // Mobile control deck switcher (.m-tabs)
+    document.querySelectorAll('[data-mtabs]').forEach(bar => {
+      const tab = bar.dataset.mtabs;
+      bar.querySelectorAll('[data-deck-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.deckBtn;
+          bar.querySelectorAll('[data-deck-btn]').forEach(x => x.classList.toggle('active', x === btn));
+          document.querySelectorAll(`[data-deck^="${tab}:"]`).forEach(dk => {
+            dk.classList.toggle('deck-active', dk.dataset.deck === key);
+          });
+        });
+      });
+    });
+
+    // Global Header Actions
+    document.getElementById('btnPinGhost').addEventListener('click', e => {
+      if (state.showGhost && state.sim) {
+        // Re-pin current trajectory or toggle off
+        state.showGhost = false;
+        e.currentTarget.classList.remove('active');
+        showToast('מסלול רפאים הוסתר');
+      } else {
+        state.ghostSim = state.sim ? state.sim : runSimulation(defaultCfg, state.noiseLut);
+        state.showGhost = true;
+        e.currentTarget.classList.add('active');
+        showToast('📌 מסלול נוכחי הוצמד כרפאים להשוואה');
+      }
+      renderActiveTab();
+    });
+
+    document.getElementById('btnNewSeed').addEventListener('click', () => {
+      state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+      state.noiseLut = makeGaussianLUT(5000, state.seed);
+      recomputeSim(false);
+      runMonteCarlo();
+      showToast('🎲 הוגרל זרע חדש לאנסמבל ולרעש');
+    });
+
+    document.getElementById('btnGlobalReset').addEventListener('click', () => {
+      applySimPreset('nominal');
+      applyMcPreset('nominalSweep');
+      showToast('↺ אופס לערכי ברירת מחדל v3.0');
+    });
+
+    // =========================================================================
+    // TAB 1: 3-DOF SIMULATOR CONTROLS, PRESETS & SCRUBBERS
+    // =========================================================================
+    const SIM_PRESETS = [
+      { key: 'nominal', title: 'נומינלי (v3.0)', desc: 'מרווח ΔM_flare=0.05 מגן מ-Overspeed עם האצה קצרה והפיכה לתיבת היעד.', patch: { ...defaultCfg } },
+      { key: 'noBias', title: 'מלכודת Overspeed (ΔM=0)', desc: 'דחף +4% ללא ΔM_flare: עובר את 2.93 וננעל לנצח בלי יכולת בלימה!', patch: { ...defaultCfg, thrustScale: 1.04, dM_flare: 0.00 } },
+      { key: 'hotHighM', title: 'דחף חם + M₀ גבוה', desc: '1.06× ו-M₀=2.30: נתקע מוקדם על gamma_flare. העלה a_flare ל-1.15g₀ להצלה!', patch: { ...defaultCfg, M0: 2.30, thrustScale: 1.06, a_flare_g: 0.80 } },
+      { key: 'lowThrustBug', title: 'דחף חלש + באג dh≤dh_lin', desc: '0.89× דחף עם באג הלכידה מהביקורת: קפיצה למעלה בגרף γ_cmd! כבה הבאג להשוואה.', patch: { ...defaultCfg, M0: 2.00, thrustScale: 0.89, buggyCapture: true } },
+      { key: 'noiseTest', title: 'רעש חיישן σ_M=0.005', desc: 'הגבר K_p≈72°/M מרקיד את γ_cmd, אבל τ_γ=1.5s מסנן את γ בפועל בצורה חלקה.', patch: { ...defaultCfg, sigma_M: 0.005 } },
+      { key: 'steepLapse', title: 'טרופופאוזה תלולה (Md=2.5)', desc: 'מפל -7.5 K/km: החוג נשאר חיובי ויציב מתחת ל-11 km בלי סינגולריות A4.', patch: { ...defaultCfg, Md: 2.50, lapse: 0.0075 } }
+    ];
+
+    const simCtrl = {};
+    function buildSimUI() {
+      const knobs = document.getElementById('simKnobsHost');
+      const disp = document.getElementById('simDispHost');
+
+      simCtrl.dM_flare = createRangeControl(knobs, { label: 'מרווח פלר <span class="ltr mono">ΔM_flare</span>', min: 0, max: 0.12, step: 0.005, value: state.cfg.dM_flare, fmt: v => v.toFixed(3), onChange: v => { state.cfg.dM_flare = v; recomputeSim(false); } });
+      simCtrl.a_flare_g = createRangeControl(knobs, { label: 'תאוצת פלר <span class="ltr mono">a_flare</span>', min: 0.5, max: 1.4, step: 0.05, value: state.cfg.a_flare_g, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.cfg.a_flare_g = v; recomputeSim(false); } });
+      simCtrl.omega_c = createRangeControl(knobs, { label: 'רוחב פס <span class="ltr mono">ω_c</span>', min: 0.04, max: 0.22, step: 0.01, value: state.cfg.omega_c, fmt: v => `${v.toFixed(2)} r/s`, onChange: v => { state.cfg.omega_c = v; recomputeSim(false); } });
+      simCtrl.tau_gam = createRangeControl(knobs, { label: 'פיגור טייס <span class="ltr mono">τ_γ</span>', min: 0.4, max: 2.5, step: 0.1, value: state.cfg.tau_gam, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.cfg.tau_gam = v; recomputeSim(false); } });
+
+      simCtrl.thrustScale = createRangeControl(disp, { label: 'פיזור דחף (Thrust)', min: 0.86, max: 1.12, step: 0.005, value: state.cfg.thrustScale, fmt: v => `${v.toFixed(2)}×`, onChange: v => { state.cfg.thrustScale = v; recomputeSim(false); } });
+      simCtrl.gam0_deg = createRangeControl(disp, { label: 'זווית פתיחה <span class="ltr mono">γ₀</span>', min: 2, max: 28, step: 1, value: state.cfg.gam0_deg, fmt: v => `${v.toFixed(0)}°`, onChange: v => { state.cfg.gam0_deg = v; recomputeSim(false); } });
+      simCtrl.sigma_M = createRangeControl(disp, { label: 'רעש חיישן <span class="ltr mono">σ_M</span>', min: 0, max: 0.01, step: 0.001, value: state.cfg.sigma_M, fmt: v => v.toFixed(3), onChange: v => { state.cfg.sigma_M = v; recomputeSim(false); } });
+      simCtrl.lapse = createRangeControl(disp, { label: 'מפל טמפ׳ (Lapse)', min: 0.0055, max: 0.0080, step: 0.0005, value: state.cfg.lapse, fmt: v => `-${(v * 1000).toFixed(1)}`, onChange: v => { state.cfg.lapse = v; recomputeSim(false); } });
+
+      // Preset buttons (Desktop pills + Mobile .mpr cards)
+      const dPre = document.getElementById('simDesktopPresets');
+      const mPre = document.getElementById('simMobilePresets');
+      SIM_PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-sm btn-pill sim-pre-btn';
+        b.dataset.key = p.key;
+        b.textContent = p.title;
+        b.addEventListener('click', () => applySimPreset(p.key));
+        dPre.appendChild(b);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mpr sim-pre-card';
+        card.dataset.key = p.key;
+        card.innerHTML = `<div class="mpr-top"><span class="mpr-ttl">${p.title}</span><span class="mpr-go">טען ←</span></div><div class="mpr-desc">${p.desc}</div>`;
+        card.addEventListener('click', () => {
+          applySimPreset(p.key);
+          // Switch mobile deck back to knobs so user sees stage + controls
+          document.querySelector('[data-deck-btn="sim:knobs"]').click();
+        });
+        mPre.appendChild(card);
+      });
+
+      // Checkboxes
+      [['chkBuggyCap', 'buggyCapture'], ['chkV21Flare', 'v21Flare'], ['chkReseedBug', 'reseedBug']].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', e => {
+          state.cfg[key] = e.target.checked;
+          recomputeSim(false);
+        });
+      });
+    }
+
+    function syncSimUIFromCfg() {
+      Object.entries(simCtrl).forEach(([k, ctrl]) => ctrl.setValue(state.cfg[k]));
+      document.getElementById('chkBuggyCap').checked = state.cfg.buggyCapture;
+      document.getElementById('chkV21Flare').checked = state.cfg.v21Flare;
+      document.getElementById('chkReseedBug').checked = state.cfg.reseedBug;
+    }
+
+    function applySimPreset(key, silent = false) {
+      const p = SIM_PRESETS.find(x => x.key === key);
+      if (!p) return;
+      state.activePreset = key;
+      Object.assign(state.cfg, p.patch);
+      document.getElementById('simPresetNoteDesktop').textContent = p.desc;
+      document.querySelectorAll('.sim-pre-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+      document.querySelectorAll('.sim-pre-card').forEach(c => c.classList.toggle('active-preset', c.dataset.key === key));
+      syncSimUIFromCfg();
+      recomputeSim(true);
+      if (!silent) showToast(`נטען תרחיש: ${p.title}`);
+    }
+
+    // Touch-first scrubbers (Desktop + Mobile + Code tab)
+    let dScrub, mScrub, cScrub;
+    function buildScrubbers() {
+      const onScrub = frac => {
+        state.playing = false;
+        syncPlayButtons();
+        setScrubFrac(frac);
+      };
+      dScrub = createTouchSlider(document.getElementById('dScrubHost'), { min: 0, max: 1, step: 0.002, value: 1, onInput: onScrub });
+      mScrub = createTouchSlider(document.getElementById('mScrubHost'), { min: 0, max: 1, step: 0.002, value: 1, onInput: onScrub });
+      cScrub = createTouchSlider(document.getElementById('codeScrubHost'), { min: 0, max: 1, step: 0.002, value: 1, onInput: onScrub });
+
+      const togglePlay = () => {
+        if (state.scrubFrac >= 0.998) state.scrubFrac = 0;
+        state.playing = !state.playing;
+        syncPlayButtons();
+        if (state.playing) {
+          state.lastFrameTs = performance.now();
+          requestAnimationFrame(animLoop);
+        }
+      };
+      const restartPlay = () => {
+        state.playing = true;
+        syncPlayButtons();
+        state.lastFrameTs = performance.now();
+        setScrubFrac(0);
+        requestAnimationFrame(animLoop);
+      };
+      const cycleSpeed = () => {
+        state.playSpeed = state.playSpeed === 4 ? 1 : (state.playSpeed === 1 ? 8 : 4);
+        document.getElementById('dSpeedBtn').textContent = `${state.playSpeed}×`;
+        document.getElementById('mSpeedBtn').textContent = `${state.playSpeed}×`;
+      };
+      document.getElementById('dPlayBtn').addEventListener('click', togglePlay);
+      document.getElementById('mPlayBtn').addEventListener('click', togglePlay);
+      document.getElementById('dResetPlayBtn').addEventListener('click', restartPlay);
+      document.getElementById('mResetPlayBtn').addEventListener('click', restartPlay);
+      document.getElementById('dSpeedBtn').addEventListener('click', cycleSpeed);
+      document.getElementById('mSpeedBtn').addEventListener('click', cycleSpeed);
+      document.getElementById('mScrubToggle').addEventListener('click', e => {
+        const box = document.getElementById('mScrubBox');
+        const open = box.classList.toggle('hidden');
+        e.currentTarget.classList.toggle('active', !open);
+      });
+    }
+
+    function syncPlayButtons() {
+      document.getElementById('dPlayBtn').textContent = state.playing ? '⏸ השהה' : '▶ נגן';
+      document.getElementById('mPlayBtn').textContent = state.playing ? '⏸' : '▶';
+    }
+
+    function setScrubFrac(frac) {
+      state.scrubFrac = clamp(frac, 0, 1);
+      if (dScrub) dScrub.setValue(state.scrubFrac);
+      if (mScrub) mScrub.setValue(state.scrubFrac);
+      if (cScrub) cScrub.setValue(state.scrubFrac);
+      if (state.activeTab === 'sim') {
+        drawPhasePlane();
+        drawVehicleCanvas();
+        drawGammaChart();
+        drawMachChart();
+        updateSimKPIs();
+      } else if (state.activeTab === 'code') {
+        renderMatlabCode();
+      }
+    }
+
+    function animLoop(ts) {
+      if (!state.playing) return;
+      const dtReal = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+      state.lastFrameTs = ts;
+      const totalT = state.sim && state.sim.hist.length ? state.sim.hist[state.sim.hist.length - 1].t : 80;
+      const dFrac = (dtReal * state.playSpeed) / Math.max(totalT, 1);
+      if (state.scrubFrac + dFrac >= 1) {
+        state.playing = false;
+        syncPlayButtons();
+        setScrubFrac(1);
+      } else {
+        setScrubFrac(state.scrubFrac + dFrac);
+        requestAnimationFrame(animLoop);
+      }
+    }
+
+    function getCurrentSample() {
+      if (!state.sim || !state.sim.hist.length) return null;
+      const hist = state.sim.hist;
+      const idx = clamp(Math.round(state.scrubFrac * (hist.length - 1)), 0, hist.length - 1);
+      return { pt: hist[idx], idx };
+    }
+
+    function recomputeSim(resetScrub = false) {
+      state.sim = runSimulation(state.cfg, state.noiseLut, { light: false });
+      if (!state.ghostSim) state.ghostSim = runSimulation(defaultCfg, state.noiseLut, { light: false });
+      if (resetScrub) {
+        state.playing = false;
+        syncPlayButtons();
+        state.scrubFrac = 1.0;
+        if (dScrub) dScrub.setValue(1);
+        if (mScrub) mScrub.setValue(1);
+        if (cScrub) cScrub.setValue(1);
+      }
+      document.getElementById('simSclimbTag').textContent = `s=${(state.sim.s_climb * 1000).toFixed(3)}/km`;
+      updateSimKPIs();
+      updateChallenges();
+      if (state.activeTab === 'sim' || state.activeTab === 'code') renderActiveTab();
+    }
+
+    function updateSimKPIs() {
+      const s = state.sim;
+      const cur = getCurrentSample();
+      if (!s || !cur) return;
+      const pt = cur.pt;
+
+      const verdictText = s.passed ? '✓ ננעל ביעד' : (s.overspeedLocked ? '✕ Overspeed!' : '⚠ לא הושלם');
+      const verdictColor = s.passed ? 'var(--success)' : (s.overspeedLocked ? 'var(--error)' : 'var(--warning)');
+
+      document.getElementById('simVerdictDesktop').textContent = verdictText;
+      document.getElementById('simVerdictDesktop').style.color = verdictColor;
+      document.getElementById('dTimeReadout').textContent = `${pt.t.toFixed(1)} s`;
+      document.getElementById('mTimeReadout').textContent = `${pt.t.toFixed(1)}s`;
+
+      const modeText = pt.end_flag ? 'LOCKED' : (pt.in_flare ? (pt.dh <= pt.dh_lin ? 'C¹ LIN' : 'FLARE') : (pt.in_pushover ? 'PUSHOVER' : (pt.is_sat ? 'SAT' : 'CLIMB PI')));
+      document.getElementById('dModeBadge').textContent = modeText;
+      document.getElementById('vehModeBadge').textContent = modeText;
+
+      document.getElementById('simKpiBar').innerHTML = `
+        <span class="kpi"><span class="kpi-v" style="color:${verdictColor}">${verdictText}</span></span>
+        <span class="kpi"><span class="kpi-l">h</span><span class="kpi-v ltr mono">${(pt.h / 1000).toFixed(2)}km</span></span>
+        <span class="kpi"><span class="kpi-l">M</span><span class="kpi-v ltr mono">${pt.M.toFixed(3)}</span></span>
+        <span class="kpi"><span class="kpi-l">γ</span><span class="kpi-v ltr mono">${(pt.gam * RAD2DEG).toFixed(1)}°</span></span>
+        <span class="kpi"><span class="kpi-l">Over</span><span class="kpi-v ltr mono">${s.overshoot.toFixed(1)}m</span></span>
+        <span class="kpi"><span class="kpi-l">Jump</span><span class="kpi-v ltr mono" style="color:${s.maxDhLinJump > 0.08 ? 'var(--error)' : 'inherit'}">${s.maxDhLinJump >= 0 ? '+' : ''}${s.maxDhLinJump.toFixed(2)}°</span></span>
+      `;
+
+      let msg = '';
+      if (state.cfg.buggyCapture && s.maxDhLinJump > 0.05) {
+        msg = `<strong style="color:var(--error)">באג dh ≤ dh_lin נתפס!</strong> נמדדה קפיצה של <span class="ltr mono font-bold">+${s.maxDhLinJump.toFixed(3)}°</span> ב-<span class="ltr mono">γ_cmd</span> בחציית <span class="ltr mono">dh_lin</span>. כבה את הבאג והמעבר יהפוך חלק.`;
+      } else if (s.overspeedLocked) {
+        msg = `<strong style="color:var(--error)">נעילת Overspeed בלתי הפיכה:</strong> ללא מצערת מתקיים <span class="ltr mono">T - D &gt; 0</span> ב-<span class="ltr mono">h_d</span>. מרגע שחוצים <span class="ltr mono">M_d + 0.03</span> אי אפשר לבלום — העלה <span class="ltr mono">a_flare</span> או <span class="ltr mono">ΔM_flare</span>.`;
+      } else if (s.passed) {
+        msg = `<strong style="color:var(--success)">הצלחה נקייה (v3.0):</strong> ננעל ב-<span class="ltr mono">t=${s.endT.toFixed(1)}s</span> עם <span class="ltr mono">M=${s.M_end.toFixed(3)}</span> וגלישת גובה של <span class="ltr mono">${s.overshoot.toFixed(1)} m</span>. גרור את <span class="ltr mono">(h₀, M₀)</span> בגרף כדי לבדוק פיזורות!`;
+      } else {
+        msg = `המסלול לא הגיע לתיבת היעד בזמן המוקצב. גרור את <span class="ltr mono">(h₀, M₀)</span> או העלה דחף.`;
+      }
+      document.getElementById('simInsight').innerHTML = msg;
+    }
+
+    // =========================================================================
+    // TAB 1 CANVAS DRAWINGS (PHASE PLANE, VEHICLE, GAMMA, MACH)
+    // =========================================================================
+    const phaseCanvas = document.getElementById('phaseCanvas');
+    let phaseGeom = null;
+
+    function drawPhasePlane() {
+      const { ctx, w, h } = prepCanvas(phaseCanvas);
+      const P = getPalette();
+      const s = state.sim;
+      const cur = getCurrentSample();
+      if (!s) return;
+
+      const pad = { l: 46, r: 16, t: 18, b: 34 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const hMin = 0, hMax = 18500, mMin = 1.65, mMax = 3.25;
+      const xOf = alt => pad.l + ((alt - hMin) / (hMax - hMin)) * pw;
+      const yOf = mach => pad.t + (1 - (mach - mMin) / (mMax - mMin)) * ph;
+      const altOf = x => hMin + ((x - pad.l) / pw) * (hMax - hMin);
+      const machOf = y => mMin + (1 - (y - pad.t) / ph) * (mMax - mMin);
+      phaseGeom = { xOf, yOf, altOf, machOf };
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Troposphere vs Stratosphere
+      const x11 = xOf(11000);
+      ctx.fillStyle = P.isLight ? 'rgba(59,130,246,0.05)' : 'rgba(59,130,246,0.08)';
+      ctx.fillRect(pad.l, pad.t, x11 - pad.l, ph);
+      ctx.save(); ctx.strokeStyle = P.muted; ctx.globalAlpha = 0.4; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x11, pad.t); ctx.lineTo(x11, pad.t + ph); ctx.stroke(); ctx.restore();
+
+      // Grid
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      for (let alt = 0; alt <= 18000; alt += 3000) {
+        const x = xOf(alt);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${alt / 1000}k`, x, h - 16);
+      }
+      for (let m = 1.8; m <= 3.21; m += 0.2) {
+        const y = yOf(m);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(m.toFixed(1), pad.l - 5, y + 4);
+      }
+
+      // Unstart floor
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(1.65));
+      for (let alt = 0; alt <= 18500; alt += 1000) ctx.lineTo(xOf(alt), yOf(1.78 + 0.015 * alt / 1000));
+      ctx.lineTo(xOf(18500), yOf(1.65)); ctx.closePath();
+      ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.08)' : 'rgba(239,68,68,0.12)'; ctx.fill();
+      ctx.restore();
+
+      // Overspeed danger band + Terminal box
+      const by1 = yOf(state.cfg.Md + 0.03), by2 = yOf(state.cfg.Md - 0.03);
+      const cxT = xOf(state.cfg.hd), cyT = yOf(state.cfg.Md);
+      ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.16)';
+      ctx.fillRect(cxT - 14, pad.t, 44, by1 - pad.t);
+
+      const drawW = Math.max(9, xOf(state.cfg.hd + 150) - xOf(state.cfg.hd - 150));
+      const drawH = Math.max(10, by2 - by1);
+      ctx.fillStyle = P.isLight ? 'rgba(16,185,129,0.26)' : 'rgba(16,185,129,0.32)';
+      ctx.strokeStyle = P.success; ctx.lineWidth = 2;
+      ctx.fillRect(cxT - drawW / 2, cyT - drawH / 2, drawW, drawH);
+      ctx.strokeRect(cxT - drawW / 2, cyT - drawH / 2, drawW, drawH);
+
+      // M_ref(h) line
+      ctx.save(); ctx.strokeStyle = P.c3; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(s.M_d_star - s.s_climb * state.cfg.hd));
+      ctx.lineTo(cxT, yOf(s.M_d_star));
+      ctx.lineTo(xOf(hMax), yOf(s.M_d_star));
+      ctx.stroke(); ctx.restore();
+
+      // Ghost curve
+      if (state.showGhost && state.ghostSim && state.ghostSim.hist.length) {
+        ctx.save(); ctx.strokeStyle = P.muted; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        state.ghostSim.hist.forEach((pt, i) => {
+          const x = xOf(pt.h), y = yOf(pt.M);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke(); ctx.restore();
+      }
+
+      // Active trajectory
+      ctx.lineWidth = 2.8;
+      for (let i = 1; i < s.hist.length; i++) {
+        const a = s.hist[i - 1], b = s.hist[i];
+        ctx.strokeStyle = b.in_flare ? P.c5 : P.c1;
+        ctx.beginPath(); ctx.moveTo(xOf(a.h), yOf(a.M)); ctx.lineTo(xOf(b.h), yOf(b.M)); ctx.stroke();
+      }
+
+      // Current vehicle dot
+      if (cur) {
+        ctx.fillStyle = P.fg;
+        ctx.beginPath(); ctx.arc(xOf(cur.pt.h), yOf(cur.pt.M), 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = cur.pt.in_flare ? P.c5 : P.c1; ctx.lineWidth = 2.5; ctx.stroke();
+      }
+
+      // Draggable Start Handle (h0, M0)
+      const sx = xOf(state.cfg.h0), sy = yOf(state.cfg.M0);
+      if (!state.hasDraggedHandle) {
+        ctx.save(); ctx.strokeStyle = P.primary; ctx.globalAlpha = 0.4; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      ctx.fillStyle = P.primary;
+      ctx.beginPath(); ctx.arc(sx, sy, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = P.card; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = P.fg; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(state.hasDraggedHandle ? `(${(state.cfg.h0 / 1000).toFixed(1)}k, M${state.cfg.M0.toFixed(2)})` : '← גרור!', sx + 12, sy + 4);
+
+      // Draggable Target Handle (hd, Md)
+      ctx.fillStyle = P.success;
+      ctx.beginPath(); ctx.arc(cxT, cyT, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = P.card; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = P.muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('גובה h [m]', pad.l + pw / 2, h - 3);
+    }
+
+    phaseCanvas.addEventListener('pointerdown', ev => {
+      if (!phaseGeom) return;
+      const pos = getCanvasPos(phaseCanvas, ev);
+      const sx = phaseGeom.xOf(state.cfg.h0), sy = phaseGeom.yOf(state.cfg.M0);
+      const tx = phaseGeom.xOf(state.cfg.hd), ty = phaseGeom.yOf(state.cfg.Md);
+      const ds = Math.hypot(pos.x - sx, pos.y - sy), dt = Math.hypot(pos.x - tx, pos.y - ty);
+      if (ds < 32 && ds <= dt) state.dragTarget = 'start';
+      else if (dt < 30) state.dragTarget = 'target';
+      else return;
+      state.hasDraggedHandle = true;
+      phaseCanvas.setPointerCapture(ev.pointerId);
+    });
+    phaseCanvas.addEventListener('pointermove', ev => {
+      if (!phaseGeom) return;
+      const pos = getCanvasPos(phaseCanvas, ev);
+      if (!state.dragTarget) {
+        const sx = phaseGeom.xOf(state.cfg.h0), sy = phaseGeom.yOf(state.cfg.M0);
+        const tx = phaseGeom.xOf(state.cfg.hd), ty = phaseGeom.yOf(state.cfg.Md);
+        phaseCanvas.style.cursor = (Math.hypot(pos.x - sx, pos.y - sy) < 28 || Math.hypot(pos.x - tx, pos.y - ty) < 28) ? 'grab' : 'default';
+        return;
+      }
+      const alt = phaseGeom.altOf(pos.x), mach = phaseGeom.machOf(pos.y);
+      if (state.dragTarget === 'start') {
+        state.cfg.h0 = Math.round(clamp(alt, 500, state.cfg.hd - 3000) / 100) * 100;
+        state.cfg.M0 = Math.round(clamp(mach, 1.80, 2.75) * 100) / 100;
+      } else {
+        state.cfg.hd = Math.round(clamp(alt, state.cfg.h0 + 4000, 18000) / 200) * 200;
+        state.cfg.Md = Math.round(clamp(mach, 2.35, 3.15) * 100) / 100;
+      }
+      recomputeSim(false);
+    });
+    phaseCanvas.addEventListener('pointerup', () => { state.dragTarget = null; });
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, label, width = 2.4) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      if (len < 4) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 7 * Math.cos(ang - 0.45), y2 - 7 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 7 * Math.cos(ang + 0.45), y2 - 7 * Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+      if (label) {
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = dx >= 0 ? 'left' : 'right';
+        ctx.fillText(label, x2 + (dx >= 0 ? 4 : -4), y2 + (dy >= 0 ? 11 : -4));
+      }
+      ctx.restore();
+    }
+
+    function drawVehicleCanvas() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('vehicleCanvas'));
+      const P = getPalette();
+      const cur = getCurrentSample();
+      ctx.clearRect(0, 0, w, h);
+      if (!cur) return;
+      const pt = cur.pt;
+
+      const altNorm = clamp(pt.h / 18000, 0, 1);
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, P.isLight ? `rgba(37,99,235,${0.08 + 0.14 * altNorm})` : `rgba(30,58,138,${0.22 + 0.25 * altNorm})`);
+      grad.addColorStop(1, P.isLight ? 'rgba(147,197,253,0.12)' : 'rgba(15,23,42,0.15)');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.48, cy = h * 0.56;
+      const actAng = -pt.gam, cmdAng = -pt.gam_cmd;
+
+      // Horizon & gamma_cmd
+      ctx.save(); ctx.strokeStyle = P.muted; ctx.globalAlpha = 0.4; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx - 75, cy); ctx.lineTo(cx + 85, cy); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.strokeStyle = P.c2; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 85 * Math.cos(cmdAng), cy + 85 * Math.sin(cmdAng)); ctx.stroke(); ctx.restore();
+
+      // Ramjet body
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(actAng);
+      const mu = Math.asin(1 / Math.max(pt.M, 1.05));
+      ctx.save(); ctx.strokeStyle = P.c6; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(32, 0); ctx.lineTo(32 - 90 * Math.cos(mu), -90 * Math.sin(mu));
+      ctx.moveTo(32, 0); ctx.lineTo(32 - 90 * Math.cos(mu), 90 * Math.sin(mu));
+      ctx.stroke(); ctx.restore();
+
+      const pl = 14 + 22 * state.cfg.thrustScale;
+      const pg = ctx.createLinearGradient(-28, 0, -28 - pl, 0);
+      pg.addColorStop(0, '#f59e0b'); pg.addColorStop(0.5, '#ef4444'); pg.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.moveTo(-28, -4); ctx.lineTo(-28 - pl, 0); ctx.lineTo(-28, 4); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = P.fg;
+      ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(14, -5.5); ctx.lineTo(-28, -5.5); ctx.lineTo(-28, 5.5); ctx.lineTo(14, 5.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = P.primary;
+      ctx.beginPath(); ctx.moveTo(10, 5.5); ctx.lineTo(4, 9.5); ctx.lineTo(-18, 9.5); ctx.lineTo(-21, 5.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Vectors
+      const fs = 2.7;
+      drawArrow(ctx, cx, cy, cx + pt.T_m * fs * Math.cos(actAng), cy + pt.T_m * fs * Math.sin(actAng), P.success, 'T');
+      drawArrow(ctx, cx, cy, cx - pt.D_m * fs * Math.cos(actAng), cy - pt.D_m * fs * Math.sin(actAng), P.warning, 'D');
+      if (Math.abs(pt.gravDrag) > 0.15) {
+        drawArrow(ctx, cx, cy + 14, cx - pt.gravDrag * 9.5 * Math.cos(actAng), cy + 14 - pt.gravDrag * 9.5 * Math.sin(actAng), P.error, '-g₀sinγ', 2);
+      }
+
+      ctx.font = 'bold 12px monospace'; ctx.fillStyle = P.fg; ctx.textAlign = 'left';
+      ctx.fillText(`γ=${(pt.gam * RAD2DEG).toFixed(1)}° cmd=${(pt.gam_cmd * RAD2DEG).toFixed(1)}°`, 8, 18);
+      ctx.fillStyle = P.muted;
+      ctx.fillText(`V_dot=${(pt.A - pt.gravDrag >= 0 ? '+' : '')}${(pt.A - pt.gravDrag).toFixed(2)} m/s²`, 8, 34);
+    }
+
+    function drawGammaChart() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('gammaChart'));
+      const P = getPalette();
+      const hist = state.sim ? state.sim.hist : [];
+      const cur = getCurrentSample();
+      ctx.clearRect(0, 0, w, h);
+      if (hist.length < 2) return;
+
+      const pad = { l: 38, r: 10, t: 12, b: 22 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const tMax = Math.max(10, hist[hist.length - 1].t);
+      const yMin = -3, yMax = 32;
+      const xOf = t => pad.l + (t / tMax) * pw;
+      const yOf = deg => pad.t + (1 - (deg - yMin) / (yMax - yMin)) * ph;
+
+      for (let i = 1; i < hist.length; i++) {
+        const a = hist[i - 1], b = hist[i];
+        if (b.in_flare) {
+          ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)';
+          ctx.fillRect(xOf(a.t), pad.t, Math.max(1, xOf(b.t) - xOf(a.t)), ph);
+        }
+      }
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      [0, 10, 20, 30].forEach(d => {
+        const y = yOf(d);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}°`, pad.l - 4, y + 4);
+      });
+      const drawS = (fn, col, lw = 2, dash = []) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
+        hist.forEach((p, i) => {
+          const x = xOf(p.t), y = yOf(clamp(fn(p) * RAD2DEG, yMin, yMax));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke(); ctx.restore();
+      };
+      drawS(p => p.gam_trim, P.c3, 1.7);
+      drawS(p => p.gam_cmd, P.c2, 1.6, [4, 3]);
+      drawS(p => p.gam, P.c1, 2.3);
+      if (cur) {
+        ctx.strokeStyle = P.fg; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xOf(cur.pt.t), pad.t); ctx.lineTo(xOf(cur.pt.t), pad.t + ph); ctx.stroke();
+      }
+    }
+
+    function drawMachChart() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('machChart'));
+      const P = getPalette();
+      const hist = state.sim ? state.sim.hist : [];
+      const cur = getCurrentSample();
+      ctx.clearRect(0, 0, w, h);
+      if (hist.length < 2) return;
+
+      const pad = { l: 40, r: 10, t: 12, b: 22 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const tMax = Math.max(10, hist[hist.length - 1].t);
+      const mMin = Math.min(1.9, state.cfg.M0 - 0.15), mMax = Math.max(3.1, state.cfg.Md + 0.22);
+      const xOf = t => pad.l + (t / tMax) * pw;
+      const yOf = m => pad.t + (1 - (m - mMin) / (mMax - mMin)) * ph;
+
+      ctx.fillStyle = P.isLight ? 'rgba(16,185,129,0.22)' : 'rgba(16,185,129,0.24)';
+      ctx.fillRect(pad.l, yOf(state.cfg.Md + 0.03), pw, yOf(state.cfg.Md - 0.03) - yOf(state.cfg.Md + 0.03));
+
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      for (let m = Math.ceil(mMin * 4) / 4; m <= mMax; m += 0.25) {
+        const y = yOf(m);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(m.toFixed(2), pad.l - 4, y + 4);
+      }
+      ctx.save(); ctx.strokeStyle = P.c3; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]); ctx.beginPath();
+      hist.forEach((p, i) => { const x = xOf(p.t), y = yOf(p.M_ref); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle = P.c1; ctx.lineWidth = 2.3; ctx.beginPath();
+      hist.forEach((p, i) => { const x = xOf(p.t), y = yOf(clamp(p.M, mMin, mMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+
+      if (cur) {
+        ctx.strokeStyle = P.fg; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xOf(cur.pt.t), pad.t); ctx.lineTo(xOf(cur.pt.t), pad.t + ph); ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // TAB 2: MONTE CARLO DISPERSION LAB (ENGINE + 4 INTERACTIVE PLOTS)
+    // =========================================================================
+    const MC_PRESETS = [
+      { key: 'nominalSweep', title: 'פיזורת מפרט (±6% דחף)', desc: 'בדיקה סטנדרטית של v3.0 תחת פיזורות דחף, גובה, מאך וזווית פתיחה.', patch: { N: 60, dT_pct: 6.0, dM0: 0.14, dh0: 700, dgam0: 5.0, sigma_M: 0.002, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: false, v21Flare: false, reseedBug: false } },
+      { key: 'extremeStress', title: 'מבחן קיצון (±9% דחף!)', desc: 'פיזורות חריפות — ~25% נופלים ל-Overspeed ב-0.8g₀. העלה a_flare ל-1.15g₀ וראה את אחוז ההצלחה מזנק!', patch: { N: 120, dT_pct: 9.0, dM0: 0.20, dh0: 900, dgam0: 7.0, sigma_M: 0.003, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: false, v21Flare: false, reseedBug: false } },
+      { key: 'buggyCaptureSweep', title: 'ציד באג dh ≤ dh_lin', desc: '120 ריצות עם באג הלכידה מהביקורת: שים לב לריצות בדחף חלש שקופצות למעלה!', patch: { N: 120, dT_pct: 10.0, dM0: 0.15, dh0: 600, dgam0: 5.0, sigma_M: 0.001, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: true, v21Flare: false, reseedBug: false } },
+      { key: 'v21Compare', title: 'פלר פרבולי v2.1 (Overshoot)', desc: 'השוואת היסטוגרמת ה-Overshoot כשמחליפים את ה-C¹ Flare בפרבולי v2.1.', patch: { N: 60, dT_pct: 6.0, dM0: 0.14, dh0: 700, dgam0: 5.0, sigma_M: 0.002, a_flare_g: 0.80, dM_flare: 0.05, omega_c: 0.10, tau_gam: 1.50, buggyCapture: false, v21Flare: true, reseedBug: false } }
+    ];
+
+    const mcCtrl = {};
+    function buildMcUI() {
+      const disp = document.getElementById('mcDispHost');
+      const tune = document.getElementById('mcTuneHost');
+
+      mcCtrl.dT_pct = createRangeControl(disp, { label: 'פיזור דחף <span class="ltr mono">±ΔT</span>', min: 0, max: 12, step: 0.5, value: state.mc.dT_pct, fmt: v => `±${v.toFixed(1)}%`, onChange: v => { state.mc.dT_pct = v; runMonteCarlo(); } });
+      mcCtrl.dM0 = createRangeControl(disp, { label: 'פיזור מאך פתיחה <span class="ltr mono">±ΔM₀</span>', min: 0, max: 0.25, step: 0.01, value: state.mc.dM0, fmt: v => `±${v.toFixed(2)}`, onChange: v => { state.mc.dM0 = v; runMonteCarlo(); } });
+      mcCtrl.dh0 = createRangeControl(disp, { label: 'פיזור גובה <span class="ltr mono">±Δh₀</span>', min: 0, max: 1500, step: 100, value: state.mc.dh0, fmt: v => `±${v.toFixed(0)}m`, onChange: v => { state.mc.dh0 = v; runMonteCarlo(); } });
+      mcCtrl.dgam0 = createRangeControl(disp, { label: 'פיזור זווית <span class="ltr mono">±Δγ₀</span>', min: 0, max: 10, step: 1, value: state.mc.dgam0, fmt: v => `±${v.toFixed(0)}°`, onChange: v => { state.mc.dgam0 = v; runMonteCarlo(); } });
+      mcCtrl.sigma_M = createRangeControl(disp, { label: 'רעש חיישן <span class="ltr mono">σ_M</span>', min: 0, max: 0.008, step: 0.001, value: state.mc.sigma_M, fmt: v => v.toFixed(3), onChange: v => { state.mc.sigma_M = v; runMonteCarlo(); } });
+
+      mcCtrl.a_flare_g = createRangeControl(tune, { label: 'תאוצת פלר <span class="ltr mono">a_flare</span>', min: 0.5, max: 1.4, step: 0.05, value: state.mc.a_flare_g, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.mc.a_flare_g = v; runMonteCarlo(); } });
+      mcCtrl.dM_flare = createRangeControl(tune, { label: 'מרווח פלר <span class="ltr mono">ΔM_flare</span>', min: 0, max: 0.12, step: 0.005, value: state.mc.dM_flare, fmt: v => v.toFixed(3), onChange: v => { state.mc.dM_flare = v; runMonteCarlo(); } });
+      mcCtrl.omega_c = createRangeControl(tune, { label: 'רוחב פס <span class="ltr mono">ω_c</span>', min: 0.04, max: 0.20, step: 0.01, value: state.mc.omega_c, fmt: v => `${v.toFixed(2)} r/s`, onChange: v => { state.mc.omega_c = v; runMonteCarlo(); } });
+      mcCtrl.tau_gam = createRangeControl(tune, { label: 'פיגור טייס <span class="ltr mono">τ_γ</span>', min: 0.5, max: 2.5, step: 0.1, value: state.mc.tau_gam, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.mc.tau_gam = v; runMonteCarlo(); } });
+
+      document.querySelectorAll('#mcNButtons .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mc.N = parseInt(btn.dataset.n, 10);
+          document.querySelectorAll('#mcNButtons .seg-btn').forEach(x => x.classList.toggle('active', x === btn));
+          runMonteCarlo();
+        });
+      });
+
+      [['mcChkBuggyCap', 'buggyCapture'], ['mcChkV21Flare', 'v21Flare'], ['mcChkReseed', 'reseedBug']].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', e => {
+          state.mc[key] = e.target.checked;
+          runMonteCarlo();
+        });
+      });
+
+      const dPre = document.getElementById('mcDesktopPresets');
+      const mPre = document.getElementById('mcMobilePresets');
+      MC_PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-sm btn-pill mc-pre-btn'; b.dataset.key = p.key; b.textContent = p.title;
+        b.addEventListener('click', () => applyMcPreset(p.key));
+        dPre.appendChild(b);
+
+        const c = document.createElement('button');
+        c.type = 'button'; c.className = 'mpr mc-pre-card'; c.dataset.key = p.key;
+        c.innerHTML = `<div class="mpr-top"><span class="mpr-ttl">${p.title}</span><span class="mpr-go">הרץ ←</span></div><div class="mpr-desc">${p.desc}</div>`;
+        c.addEventListener('click', () => {
+          applyMcPreset(p.key);
+          document.querySelector('[data-deck-btn="mc:tune"]').click();
+        });
+        mPre.appendChild(c);
+      });
+
+      const doRerun = () => {
+        state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+        runMonteCarlo();
+        showToast(`🎲 הורצו ${state.mc.N} ריצות חדשות (${state.mc.computeMs.toFixed(0)}ms)`);
+      };
+      document.getElementById('mcRerunDesktop').addEventListener('click', doRerun);
+      document.getElementById('mcRerunMobile').addEventListener('click', doRerun);
+
+      document.getElementById('mcOpenInSimBtn').addEventListener('click', () => {
+        const r = state.mc.runs[state.mc.selectedIdx];
+        if (!r) return;
+        Object.assign(state.cfg, r.cfg);
+        syncSimUIFromCfg();
+        recomputeSim(true);
+        setActiveTab('sim');
+        showToast(`נטענה ריצה #${r.id + 1} לסימולטור 3-DOF`);
+      });
+    }
+
+    function applyMcPreset(key, silent = false) {
+      const p = MC_PRESETS.find(x => x.key === key);
+      if (!p) return;
+      state.mc.activeExp = key;
+      Object.assign(state.mc, p.patch);
+      document.getElementById('mcPresetNoteDesktop').textContent = p.desc;
+      document.querySelectorAll('.mc-pre-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+      document.querySelectorAll('.mc-pre-card').forEach(c => c.classList.toggle('active-preset', c.dataset.key === key));
+      document.querySelectorAll('#mcNButtons .seg-btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.n, 10) === state.mc.N));
+      Object.entries(mcCtrl).forEach(([k, ctrl]) => ctrl.setValue(state.mc[k]));
+      document.getElementById('mcChkBuggyCap').checked = state.mc.buggyCapture;
+      document.getElementById('mcChkV21Flare').checked = state.mc.v21Flare;
+      document.getElementById('mcChkReseed').checked = state.mc.reseedBug;
+      runMonteCarlo();
+      if (!silent) showToast(`ניסוי מונטה קרלו: ${p.title}`);
+    }
+
+    function runMonteCarlo() {
+      const t0 = performance.now();
+      const mc = state.mc;
+      const rand = mulberry32(state.seed ^ 0x9E3779B9);
+      const runs = [];
+      let passCnt = 0, osCnt = 0, incCnt = 0;
+      let maxOver = 0, maxJump = 0;
+      const endTimes = [];
+
+      // Common Random Numbers: draw N dispersion vectors deterministically from seed
+      for (let i = 0; i < mc.N; i++) {
+        // Triangular-like or bounded uniform dispersion across [-1, 1]
+        const uT = (rand() * 2 - 1);
+        const uM = (rand() * 2 - 1);
+        const uH = (rand() * 2 - 1);
+        const uG = (rand() * 2 - 1);
+
+        const cfg = {
+          h0: clamp(2100 + uH * mc.dh0, 500, 5000),
+          M0: clamp(2.10 + uM * mc.dM0, 1.80, 2.65),
+          gam0_deg: clamp(15.0 + uG * mc.dgam0, 3.0, 27.0),
+          hd: 16000,
+          Md: 2.90,
+          thrustScale: clamp(1.0 + uT * (mc.dT_pct / 100), 0.85, 1.15),
+          dM_flare: mc.dM_flare,
+          a_flare_g: mc.a_flare_g,
+          omega_c: mc.omega_c,
+          tau_gam: mc.tau_gam,
+          sigma_M: mc.sigma_M,
+          lapse: 0.0065,
+          buggyCapture: mc.buggyCapture,
+          v21Flare: mc.v21Flare,
+          reseedBug: mc.reseedBug
+        };
+        const res = runSimulation(cfg, state.noiseLut, { light: true });
+        if (res.passed) { passCnt++; endTimes.push(res.endT); }
+        else if (res.overspeedLocked) osCnt++;
+        else incCnt++;
+
+        if (res.overshoot > maxOver) maxOver = res.overshoot;
+        if (Math.abs(res.maxDhLinJump) > Math.abs(maxJump)) maxJump = res.maxDhLinJump;
+
+        runs.push({ id: i, cfg, dT_pct: (cfg.thrustScale - 1) * 100, ...res });
+      }
+
+      mc.runs = runs;
+      mc.passRate = (passCnt / Math.max(1, mc.N)) * 100;
+      mc.osCnt = osCnt;
+      mc.incCnt = incCnt;
+      mc.maxOver = maxOver;
+      mc.maxJump = maxJump;
+      endTimes.sort((a, b) => a - b);
+      mc.p95t = endTimes.length ? endTimes[Math.min(endTimes.length - 1, Math.floor(endTimes.length * 0.95))] : null;
+      mc.computeMs = performance.now() - t0;
+
+      // Auto-select most interesting run (first overspeed, or largest jump, or run 0)
+      if (mc.selectedIdx < 0 || mc.selectedIdx >= runs.length) {
+        const failIdx = runs.findIndex(r => r.status === 'overspeed');
+        mc.selectedIdx = failIdx !== -1 ? failIdx : 0;
+      }
+
+      document.getElementById('mcTimingTag').textContent = `${mc.computeMs.toFixed(0)} ms`;
+      updateMcKPIs();
+      updateChallenges();
+      if (state.activeTab === 'mc') drawAllMcCharts();
+    }
+
+    function updateMcKPIs() {
+      const mc = state.mc;
+      const pCol = mc.passRate >= 95 ? 'var(--success)' : (mc.passRate >= 75 ? 'var(--warning)' : 'var(--error)');
+      document.getElementById('mcKpiBar').innerHTML = `
+        <span class="kpi"><span class="kpi-l">הצלחה</span><span class="kpi-v ltr mono" style="color:${pCol}">${mc.passRate.toFixed(0)}% (${mc.runs.filter(r => r.passed).length}/${mc.N})</span></span>
+        <span class="kpi"><span class="kpi-l">Overspeed</span><span class="kpi-v ltr mono" style="color:${mc.osCnt ? 'var(--error)' : 'var(--success)'}">${mc.osCnt}</span></span>
+        <span class="kpi"><span class="kpi-l">Max Over</span><span class="kpi-v ltr mono">${mc.maxOver.toFixed(1)}m</span></span>
+        <span class="kpi"><span class="kpi-l">Max Jump</span><span class="kpi-v ltr mono" style="color:${mc.maxJump > 0.08 ? 'var(--error)' : 'inherit'}">${mc.maxJump >= 0 ? '+' : ''}${mc.maxJump.toFixed(2)}°</span></span>
+        <span class="kpi"><span class="kpi-l">P95 t</span><span class="kpi-v ltr mono">${mc.p95t ? mc.p95t.toFixed(0) + 's' : '—'}</span></span>
+      `;
+
+      const sel = mc.runs[mc.selectedIdx];
+      if (sel) {
+        const stLbl = sel.passed ? '<strong style="color:var(--success)">✓ עבר</strong>' : (sel.overspeedLocked ? '<strong style="color:var(--error)">✕ Overspeed</strong>' : '<strong style="color:var(--warning)">⚠ לא הושלם</strong>');
+        document.getElementById('mcInspectorText').innerHTML = `
+          ריצה <strong>#${sel.id + 1}</strong> (${stLbl}):
+          <span class="ltr mono">T=${sel.cfg.thrustScale.toFixed(3)}× (${sel.dT_pct >= 0 ? '+' : ''}${sel.dT_pct.toFixed(1)}%), M₀=${sel.cfg.M0.toFixed(2)}, h₀=${(sel.cfg.h0 / 1000).toFixed(1)}km, γ₀=${sel.cfg.gam0_deg.toFixed(0)}°</span>
+          → <span class="ltr mono">M@h_d=${sel.M_at_hd.toFixed(3)}, over=${sel.overshoot.toFixed(1)}m, jump=${sel.maxDhLinJump >= 0 ? '+' : ''}${sel.maxDhLinJump.toFixed(2)}°</span>
+        `;
+      }
+    }
+
+    function drawAllMcCharts() {
+      drawMcSpaghetti();
+      drawMcBullseye();
+      drawMcEnv();
+      drawMcHist();
+    }
+
+    let mcBullGeom = null, mcEnvGeom = null;
+
+    function drawMcSpaghetti() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('mcSpaghettiCanvas'));
+      const P = getPalette();
+      const mc = state.mc;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 16, t: 16, b: 30 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const hMin = 0, hMax = 18500, mMin = 1.70, mMax = 3.25;
+      const xOf = alt => pad.l + ((alt - hMin) / (hMax - hMin)) * pw;
+      const yOf = mach => pad.t + (1 - (mach - mMin) / (mMax - mMin)) * ph;
+
+      // Grid
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      for (let alt = 0; alt <= 18000; alt += 3000) {
+        const x = xOf(alt);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${alt / 1000}k`, x, h - 12);
+      }
+      for (let m = 1.8; m <= 3.21; m += 0.2) {
+        const y = yOf(m);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(m.toFixed(1), pad.l - 5, y + 4);
+      }
+
+      // Nominal M_ref(h)
+      const M_d_star = 2.90 - mc.dM_flare;
+      const sNom = (M_d_star - 2.10) / (16000 - 2100);
+      ctx.save(); ctx.strokeStyle = P.c3; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(M_d_star - sNom * 16000)); ctx.lineTo(xOf(16000), yOf(M_d_star)); ctx.stroke(); ctx.restore();
+
+      // Terminal box
+      const cxT = xOf(16000), cyT = yOf(2.90);
+      ctx.fillStyle = P.isLight ? 'rgba(16,185,129,0.28)' : 'rgba(16,185,129,0.34)';
+      ctx.strokeStyle = P.success; ctx.lineWidth = 2;
+      ctx.fillRect(cxT - 5, yOf(2.93), 10, yOf(2.87) - yOf(2.93));
+      ctx.strokeRect(cxT - 5, yOf(2.93), 10, yOf(2.87) - yOf(2.93));
+
+      // Draw all N trajectories (pass first softly, then failures more visible, then selected on top!)
+      const order = [...mc.runs].sort((a, b) => (a.passed ? 0 : 1) - (b.passed ? 0 : 1));
+      order.forEach(r => {
+        const isSel = r.id === mc.selectedIdx;
+        ctx.save();
+        ctx.strokeStyle = r.passed ? P.success : (r.overspeedLocked ? P.error : P.warning);
+        ctx.globalAlpha = isSel ? 1.0 : (r.passed ? Math.min(0.42, 18 / mc.N) : 0.72);
+        ctx.lineWidth = isSel ? 3.2 : (r.passed ? 1.2 : 1.7);
+        ctx.beginPath();
+        for (let k = 0; k < r.trace.length; k += 2) {
+          const x = xOf(r.trace[k]), y = yOf(clamp(r.trace[k + 1], mMin, mMax));
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Highlight selected start dot
+      const sel = mc.runs[mc.selectedIdx];
+      if (sel) {
+        ctx.fillStyle = P.fg;
+        ctx.beginPath(); ctx.arc(xOf(sel.cfg.h0), yOf(sel.cfg.M0), 5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawMcBullseye() {
+      const canvas = document.getElementById('mcBullseyeCanvas');
+      const { ctx, w, h } = prepCanvas(canvas);
+      const P = getPalette();
+      const mc = state.mc;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 12, t: 14, b: 26 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const dhMin = -220, dhMax = 220;
+      const mMin = 2.78, mMax = 3.12;
+      const xOf = dh => pad.l + ((dh - dhMin) / (dhMax - dhMin)) * pw;
+      const yOf = m => pad.t + (1 - (m - mMin) / (mMax - mMin)) * ph;
+      mcBullGeom = { xOf, yOf };
+
+      // Overspeed lockout zone (M > 2.93)
+      ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.16)';
+      ctx.fillRect(pad.l, pad.t, pw, yOf(2.93) - pad.t);
+
+      // Green Terminal Box: |dh| <= 150, |M - 2.90| <= 0.03
+      ctx.fillStyle = P.isLight ? 'rgba(16,185,129,0.20)' : 'rgba(16,185,129,0.24)';
+      ctx.strokeStyle = P.success; ctx.lineWidth = 1.8;
+      ctx.fillRect(xOf(-150), yOf(2.93), xOf(150) - xOf(-150), yOf(2.87) - yOf(2.93));
+      ctx.strokeRect(xOf(-150), yOf(2.93), xOf(150) - xOf(-150), yOf(2.87) - yOf(2.93));
+
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      [2.80, 2.90, 3.00, 3.10].forEach(m => {
+        const y = yOf(m);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(m.toFixed(2), pad.l - 4, y + 4);
+      });
+      [-150, 0, 150].forEach(d => {
+        const x = xOf(d);
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${d}`, x, h - 8);
+      });
+
+      // Dots
+      mc.runs.forEach(r => {
+        const isSel = r.id === mc.selectedIdx;
+        const x = xOf(clamp(r.dh_end, dhMin + 4, dhMax - 4));
+        const y = yOf(clamp(r.M_end, mMin + 0.005, mMax - 0.005));
+        ctx.fillStyle = r.passed ? P.success : (r.overspeedLocked ? P.error : P.warning);
+        ctx.beginPath(); ctx.arc(x, y, isSel ? 5.5 : 3.4, 0, Math.PI * 2); ctx.fill();
+        if (isSel) { ctx.strokeStyle = P.fg; ctx.lineWidth = 2; ctx.stroke(); }
+      });
+    }
+
+    function drawMcEnv() {
+      const canvas = document.getElementById('mcEnvCanvas');
+      const { ctx, w, h } = prepCanvas(canvas);
+      const P = getPalette();
+      const mc = state.mc;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 42, r: 12, t: 14, b: 26 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const tMin = -12, tMax = 12;
+      const mMin = 1.80, mMax = 2.40;
+      const xOf = dt => pad.l + ((dt - tMin) / (tMax - tMin)) * pw;
+      const yOf = m => pad.t + (1 - (m - mMin) / (mMax - mMin)) * ph;
+      mcEnvGeom = { xOf, yOf };
+
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      [-10, -5, 0, 5, 10].forEach(v => {
+        const x = xOf(v);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${v > 0 ? '+' : ''}${v}%`, x, h - 8);
+      });
+      [1.9, 2.1, 2.3].forEach(m => {
+        const y = yOf(m);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(m.toFixed(1), pad.l - 4, y + 4);
+      });
+
+      mc.runs.forEach(r => {
+        const isSel = r.id === mc.selectedIdx;
+        const x = xOf(clamp(r.dT_pct, tMin, tMax));
+        const y = yOf(clamp(r.cfg.M0, mMin, mMax));
+        ctx.fillStyle = r.passed ? P.success : (r.overspeedLocked ? P.error : P.warning);
+        ctx.beginPath(); ctx.arc(x, y, isSel ? 5.5 : 3.6, 0, Math.PI * 2); ctx.fill();
+        if (isSel) { ctx.strokeStyle = P.fg; ctx.lineWidth = 2; ctx.stroke(); }
+      });
+    }
+
+    function drawMcHist() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('mcHistCanvas'));
+      const P = getPalette();
+      const mc = state.mc;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 34, r: 12, t: 16, b: 26 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const maxX = Math.max(40, Math.ceil(mc.maxOver / 10) * 10);
+      const bins = 12;
+      const counts = new Array(bins).fill(0);
+      mc.runs.forEach(r => {
+        const b = clamp(Math.floor((r.overshoot / maxX) * bins), 0, bins - 1);
+        counts[b]++;
+      });
+      const maxC = Math.max(1, ...counts);
+
+      const bw = pw / bins;
+      counts.forEach((c, i) => {
+        const bh = (c / maxC) * ph;
+        ctx.fillStyle = P.primary;
+        ctx.globalAlpha = 0.8;
+        ctx.fillRect(pad.l + i * bw + 1.5, pad.t + ph - bh, Math.max(2, bw - 3), bh);
+      });
+      ctx.globalAlpha = 1;
+
+      // Coasting theoretical line a_flare * tau^2
+      const coast = mc.a_flare_g * G0 * mc.tau_gam * mc.tau_gam;
+      if (coast <= maxX) {
+        const cx = pad.l + (coast / maxX) * pw;
+        ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = P.warning; ctx.font = '12px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`a·τ²=${coast.toFixed(0)}m`, Math.min(cx + 4, pad.l + pw - 62), pad.t + 12);
+        ctx.restore();
+      }
+
+      ctx.font = '12px monospace'; ctx.fillStyle = P.muted;
+      [0, Math.round(maxX / 2), maxX].forEach(v => {
+        ctx.textAlign = 'center';
+        ctx.fillText(`${v}m`, pad.l + (v / maxX) * pw, h - 8);
+      });
+    }
+
+    // Tap/click selection on Bullseye & Env Map
+    document.getElementById('mcBullseyeCanvas').addEventListener('pointerdown', ev => {
+      if (!mcBullGeom || !state.mc.runs.length) return;
+      const pos = getCanvasPos(ev.currentTarget, ev);
+      let best = -1, bestD = 26;
+      state.mc.runs.forEach(r => {
+        const d = Math.hypot(pos.x - mcBullGeom.xOf(clamp(r.dh_end, -216, 216)), pos.y - mcBullGeom.yOf(clamp(r.M_end, 2.785, 3.115)));
+        if (d < bestD) { bestD = d; best = r.id; }
+      });
+      if (best !== -1) { state.mc.selectedIdx = best; updateMcKPIs(); drawAllMcCharts(); }
+    });
+
+    document.getElementById('mcEnvCanvas').addEventListener('pointerdown', ev => {
+      if (!mcEnvGeom || !state.mc.runs.length) return;
+      const pos = getCanvasPos(ev.currentTarget, ev);
+      let best = -1, bestD = 26;
+      state.mc.runs.forEach(r => {
+        const d = Math.hypot(pos.x - mcEnvGeom.xOf(clamp(r.dT_pct, -12, 12)), pos.y - mcEnvGeom.yOf(clamp(r.cfg.M0, 1.80, 2.40)));
+        if (d < bestD) { bestD = d; best = r.id; }
+      });
+      if (best !== -1) { state.mc.selectedIdx = best; updateMcKPIs(); drawAllMcCharts(); }
+    });
+
+    // =========================================================================
+    // TAB 3: C1 FLARE MICROSCOPE
+    // =========================================================================
+    const flareCtrl = {};
+    let flareGeom = null;
+
+    function buildFlareUI() {
+      const pHost = document.getElementById('flareProbeHost');
+      const sHost = document.getElementById('flareSurgeHost');
+      flareCtrl.probeDh = createRangeControl(pHost, { label: 'סמן גובה <span class="ltr mono">dh</span>', min: -25, max: 250, step: 0.5, value: state.probeDh, fmt: v => `${v.toFixed(1)} m`, onChange: v => { state.probeDh = v; drawFlareMicroscope(); } });
+      flareCtrl.gamClimbIn = createRangeControl(pHost, { label: 'זווית נסיקה נכנסת <span class="ltr mono">γ_climb</span>', min: 0, max: 4.0, step: 0.05, value: state.gamClimbIn, fmt: v => `${v.toFixed(2)}°`, onChange: v => { state.gamClimbIn = v; drawFlareMicroscope(); } });
+      flareCtrl.flareA2 = createRangeControl(pHost, { label: 'תאוצת פלר <span class="ltr mono">a_flare</span>', min: 0.5, max: 1.3, step: 0.05, value: state.flareA2, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.flareA2 = v; computeFlareRace(); drawFlareMicroscope(); drawFlareRace(); } });
+
+      flareCtrl.surgeGam = createRangeControl(sHost, { label: 'זווית כניסה <span class="ltr mono">γ_entry</span>', min: 4, max: 20, step: 0.5, value: state.surgeGam, fmt: v => `${v.toFixed(1)}°`, onChange: v => { state.surgeGam = v; updateFlareSurge(); } });
+      flareCtrl.surgeA = createRangeControl(sHost, { label: 'תאוצת פלר <span class="ltr mono">a_flare</span>', min: 0.5, max: 1.4, step: 0.05, value: state.surgeA, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.surgeA = v; updateFlareSurge(); } });
+
+      document.getElementById('replayFlareRaceBtn').addEventListener('click', () => {
+        computeFlareRace();
+        state.raceProgress = 0.02;
+        state.racePlaying = true;
+        const step = () => {
+          if (!state.racePlaying) return;
+          state.raceProgress = Math.min(1, state.raceProgress + 0.024);
+          drawFlareRace();
+          if (state.raceProgress < 1) requestAnimationFrame(step);
+          else state.racePlaying = false;
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function flareFunctions(dh, aFlare, V = 850.0) {
+      const K_h = 0.03 * DEG, gamOverMax = 2.0 * DEG;
+      const dh_lin = aFlare / (V * V * K_h * K_h);
+      let g30, slope30, g21, slope21;
+      if (dh > dh_lin) {
+        const s = Math.min(1, Math.sqrt(Math.max(0, aFlare * (dh - 0.5 * dh_lin) / (2 * V * V))));
+        g30 = 2 * Math.asin(s);
+        slope30 = (s < 0.999 && s > 1e-6) ? aFlare / (2 * V * V * s * Math.sqrt(1 - s * s)) : K_h;
+      } else {
+        g30 = Math.max(K_h * dh, -gamOverMax);
+        slope30 = (K_h * dh > -gamOverMax) ? K_h : 0;
+      }
+      if (dh > 0) {
+        const s = Math.min(1, Math.sqrt(Math.max(0, aFlare * dh / (2 * V * V))));
+        g21 = 2 * Math.asin(s);
+        slope21 = (dh > 0.05 && s < 0.999) ? aFlare / (2 * V * V * s * Math.sqrt(1 - s * s)) : 999;
+      } else {
+        g21 = Math.max(K_h * dh, -gamOverMax);
+        slope21 = K_h;
+      }
+      return { dh_lin, g30, slope30, g21, slope21, K_h };
+    }
+
+    function computeFlareRace() {
+      const V = 850.0, tauG = 1.5, aFlare = state.flareA2 * G0;
+      const K_h = 0.03 * DEG, dh_lin = aFlare / (V * V * K_h * K_h), dt = 0.01;
+      function runOne(isV21) {
+        let dh = 2600, gam = 11 * DEG, gamAtZero = null, maxOver = 0;
+        const pts = [];
+        for (let i = 0; i < 4500; i++) {
+          const t = i * dt;
+          const gf = isV21
+            ? (dh > 0 ? 2 * Math.asin(Math.min(1, Math.sqrt(Math.max(aFlare * dh / (2 * V * V), 0)))) : 0)
+            : (dh > dh_lin ? 2 * Math.asin(Math.min(1, Math.sqrt(Math.max(aFlare * (dh - 0.5 * dh_lin) / (2 * V * V), 0)))) : Math.max(K_h * dh, -2 * DEG));
+          const cmd = dh <= 0 ? gf : Math.min(11 * DEG, gf);
+          if (dh < 220 && i % 4 === 0) pts.push({ t, hRel: -dh });
+          gam += ((cmd - gam) / tauG) * dt;
+          dh -= V * Math.sin(gam) * dt;
+          if (gamAtZero === null && dh <= 0) gamAtZero = gam * RAD2DEG;
+          if (-dh > maxOver) maxOver = -dh;
+          if (pts.length && t - pts[0].t > 12) break;
+        }
+        const t0 = pts.length ? pts[0].t : 0;
+        pts.forEach(p => p.t -= t0);
+        return { pts, gamAtZero, maxOver };
+      }
+      state.raceData = { v21: runOne(true), v30: runOne(false), coasting: aFlare * tauG * tauG };
+    }
+
+    function drawFlareMicroscope() {
+      const canvas = document.getElementById('flareCurveCanvas');
+      const { ctx, w, h } = prepCanvas(canvas);
+      const P = getPalette();
+      ctx.clearRect(0, 0, w, h);
+
+      const V = 850, tauG = 1.5, aFlare = state.flareA2 * G0;
+      const dhMin = -30, dhMax = 260, gMin = -2.2, gMax = 6.2;
+      const pad = { l: 42, r: 16, t: 20, b: 30 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const xOf = dh => pad.l + ((dh - dhMin) / (dhMax - dhMin)) * pw;
+      const yOf = deg => pad.t + (1 - (deg - gMin) / (gMax - gMin)) * ph;
+      const dhOf = x => dhMin + ((x - pad.l) / pw) * (dhMax - dhMin);
+      flareGeom = { dhOf };
+
+      const fInfo = flareFunctions(state.probeDh, aFlare, V);
+      const dh_lin = fInfo.dh_lin;
+
+      ctx.fillStyle = P.isLight ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.13)';
+      ctx.fillRect(xOf(0), pad.t, xOf(dh_lin) - xOf(0), ph);
+
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      for (let d = 0; d <= 250; d += 50) {
+        const x = xOf(d); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${d}m`, x, h - 12);
+      }
+      for (let g = -2; g <= 6; g += 2) {
+        const y = yOf(g); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${g}°`, pad.l - 5, y + 4);
+      }
+
+      ctx.strokeStyle = P.muted; ctx.beginPath(); ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), pad.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+
+      ctx.save(); ctx.strokeStyle = P.primary; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(xOf(dh_lin), pad.t); ctx.lineTo(xOf(dh_lin), pad.t + ph); ctx.stroke(); ctx.restore();
+
+      const gc = state.gamClimbIn;
+      ctx.save(); ctx.strokeStyle = P.c2; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(gc)); ctx.lineTo(pad.l + pw, yOf(gc)); ctx.stroke(); ctx.restore();
+
+      ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]); ctx.beginPath();
+      for (let i = 0; i <= 260; i++) {
+        const d = dhMin + (i / 260) * (dhMax - dhMin);
+        const x = xOf(d), y = yOf(flareFunctions(d, aFlare, V).g21 * RAD2DEG);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle = P.primary; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let i = 0; i <= 260; i++) {
+        const d = dhMin + (i / 260) * (dhMax - dhMin);
+        const x = xOf(d), y = yOf(flareFunctions(d, aFlare, V).g30 * RAD2DEG);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const gAtLin = fInfo.K_h * dh_lin * RAD2DEG;
+      if (gc < gAtLin) {
+        const jx = xOf(dh_lin);
+        ctx.strokeStyle = P.error; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(jx, yOf(gc)); ctx.lineTo(jx, yOf(gAtLin)); ctx.stroke();
+        ctx.fillStyle = P.error; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`↑ +${(gAtLin - gc).toFixed(2)}°!`, jx + 6, yOf((gc + gAtLin) / 2) + 4);
+      }
+
+      const px = xOf(state.probeDh);
+      ctx.strokeStyle = P.fg; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = P.fg; ctx.beginPath(); ctx.arc(px, pad.t + 2, 6, 0, Math.PI * 2); ctx.fill();
+
+      const zeta21 = state.probeDh > 0.02 ? (1 / (2 * Math.sqrt(V * Math.max(1e-6, fInfo.slope21) * tauG))) : 0.61;
+      const zeta30 = 1 / (2 * Math.sqrt(V * Math.max(1e-6, fInfo.slope30) * tauG));
+      if (!state.raceData) computeFlareRace();
+
+      document.getElementById('flareKpiBar').innerHTML = `
+        <span class="kpi"><span class="kpi-l">dh_lin</span><span class="kpi-v ltr mono">${dh_lin.toFixed(1)}m</span></span>
+        <span class="kpi"><span class="kpi-l">ζ (v3.0)</span><span class="kpi-v ltr mono" style="color:var(--success)">${zeta30.toFixed(2)}</span></span>
+        <span class="kpi"><span class="kpi-l">ζ (v2.1)</span><span class="kpi-v ltr mono" style="color:${zeta21 < 0.45 ? 'var(--error)' : 'var(--warning)'}">${zeta21.toFixed(2)}</span></span>
+        <span class="kpi"><span class="kpi-l">Over v3.0</span><span class="kpi-v ltr mono" style="color:var(--primary)">${state.raceData.v30.maxOver.toFixed(1)}m</span></span>
+        <span class="kpi"><span class="kpi-l">Over v2.1</span><span class="kpi-v ltr mono" style="color:var(--warning)">${state.raceData.v21.maxOver.toFixed(1)}m</span></span>
+      `;
+
+      document.getElementById('flareStepInsight').innerHTML = gc < gAtLin
+        ? `<strong style="color:var(--error)">באג לכידת dh ≤ dh_lin:</strong> בגלל ש-<span class="ltr mono">γ_climb = ${gc.toFixed(2)}° &lt; ${gAtLin.toFixed(2)}°</span>, לכידה ב-<span class="ltr mono">dh_lin</span> מקפיצה את הפקודה ב-<span class="ltr mono font-bold">+${(gAtLin - gc).toFixed(2)}°</span>. ב-v3.0 לוכדים רק ב-<span class="ltr mono">dh ≤ 0</span> והקפיצה נעלמת!`
+        : `<strong style="color:var(--success)">מעבר רציף:</strong> הורד את <span class="ltr mono">γ_climb</span> מתחת ל-<span class="ltr mono">${gAtLin.toFixed(2)}°</span> כדי לחשוף את באג הקפיצה, או גרור את <span class="ltr mono">dh → 0.5 m</span> כדי לראות את <span class="ltr mono">ζ</span> של v2.1 קורס!`;
+    }
+
+    const fc = document.getElementById('flareCurveCanvas');
+    fc.addEventListener('pointerdown', ev => {
+      if (!flareGeom) return;
+      state.draggingProbe = true; fc.setPointerCapture(ev.pointerId);
+      const dh = Math.round(clamp(flareGeom.dhOf(getCanvasPos(fc, ev).x), -25, 250) * 2) / 2;
+      state.probeDh = dh; flareCtrl.probeDh.setValue(dh); drawFlareMicroscope();
+    });
+    fc.addEventListener('pointermove', ev => {
+      if (!state.draggingProbe || !flareGeom) return;
+      const dh = Math.round(clamp(flareGeom.dhOf(getCanvasPos(fc, ev).x), -25, 250) * 2) / 2;
+      state.probeDh = dh; flareCtrl.probeDh.setValue(dh); drawFlareMicroscope();
+    });
+    fc.addEventListener('pointerup', () => { state.draggingProbe = false; });
+
+    function drawFlareRace() {
+      if (!state.raceData) computeFlareRace();
+      const { ctx, w, h } = prepCanvas(document.getElementById('flareRaceCanvas'));
+      const P = getPalette();
+      const { v21, v30, coasting } = state.raceData;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 12, t: 14, b: 22 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const tMax = 11.5, yMin = -110, yMax = Math.max(42, v21.maxOver + 10);
+      const xOf = t => pad.l + (t / tMax) * pw;
+      const yOf = hr => pad.t + (1 - (hr - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      [-100, -50, 0, 20, 40].forEach(v => {
+        if (v > yMax) return;
+        const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${v > 0 ? '+' : ''}${v}m`, pad.l - 4, y + 4);
+      });
+      ctx.strokeStyle = P.success; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+
+      ctx.save(); ctx.strokeStyle = P.muted; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(coasting)); ctx.lineTo(pad.l + pw, yOf(coasting)); ctx.stroke(); ctx.restore();
+
+      const drawP = (pts, col, dash = []) => {
+        const lim = Math.max(1, Math.floor(pts.length * state.raceProgress));
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.beginPath();
+        for (let i = 0; i < lim; i++) {
+          const x = xOf(pts[i].t), y = yOf(Math.max(yMin, pts[i].hRel));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+      };
+      drawP(v21.pts, P.warning, [5, 3]);
+      drawP(v30.pts, P.primary);
+    }
+
+    function updateFlareSurge() {
+      const V = 850, a_snd = 295.07, gRad = state.surgeGam * DEG, aFl = state.surgeA * G0;
+      const tFlare = (V * gRad) / aFl;
+      const dV = G0 * (Math.sin(gRad) - (1 - Math.cos(gRad)) / gRad) * tFlare;
+      const dM = dV / a_snd;
+      document.getElementById('surgeTime').textContent = `${tFlare.toFixed(1)} s`;
+      document.getElementById('surgeDV').textContent = `+${dV.toFixed(1)} m/s`;
+      document.getElementById('surgeDM').textContent = `+${dM.toFixed(3)}`;
+      document.getElementById('surgeRatioBadge').textContent = `${(dM / 0.03).toFixed(1)}× dM_tol`;
+      const bad = dM > 0.03;
+      document.getElementById('surgeDM').style.color = bad ? 'var(--error)' : 'var(--success)';
+      document.getElementById('surgeRatioBadge').style.color = bad ? 'var(--error)' : 'var(--success)';
+      document.getElementById('surgeBar').style.width = `${Math.min(100, dM * 1000)}%`;
+      document.getElementById('surgeBar').style.backgroundColor = bad ? 'var(--error)' : 'var(--success)';
+    }
+
+    // =========================================================================
+    // TAB 4: BODE & TROPOSPHERE (A4)
+    // =========================================================================
+    const ctrlSliders = {};
+    function buildCtrlUI() {
+      const bh = document.getElementById('ctrlBodeHost');
+      const th = document.getElementById('ctrlTropoHost');
+      ctrlSliders.bodeWc = createRangeControl(bh, { label: 'רוחב פס <span class="ltr mono">ω_c</span>', min: 0.04, max: 0.20, step: 0.01, value: state.bodeWc, fmt: v => `${v.toFixed(2)} r/s`, onChange: v => { state.bodeWc = v; drawBode(); } });
+      ctrlSliders.bodeDA = createRangeControl(bh, { label: 'צניחת צפיפות <span class="ltr mono">|∂A/∂h|</span>', min: 0, max: 1.2, step: 0.05, value: state.bodeDA, fmt: v => `${v.toFixed(2)}e-3`, onChange: v => { state.bodeDA = v; drawBode(); } });
+      ctrlSliders.bodeTg = createRangeControl(bh, { label: 'פיגור טייס <span class="ltr mono">τ_γ</span>', min: 0.5, max: 2.5, step: 0.1, value: state.bodeTg, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.bodeTg = v; drawBode(); } });
+      ctrlSliders.bodeText = createRangeControl(bh, { label: 'פיגור חיצוני <span class="ltr mono">τ_ext</span>', min: 0, max: 0.8, step: 0.05, value: state.bodeText, fmt: v => `${v.toFixed(2)} s`, onChange: v => { state.bodeText = v; drawBode(); } });
+
+      ctrlSliders.tropoL = createRangeControl(th, { label: 'מפל טמפרטורה (Lapse)', min: 0.0055, max: 0.0085, step: 0.0005, value: state.tropoL, fmt: v => `-${(v * 1000).toFixed(1)}`, onChange: v => { state.tropoL = v; drawTroposphere(); } });
+      ctrlSliders.tropoS = createRangeControl(th, { label: 'שיפוע <span class="ltr mono">s_climb</span>', min: 0.020, max: 0.080, step: 0.005, value: state.tropoS, fmt: v => `${v.toFixed(3)}/km`, onChange: v => { state.tropoS = v; drawTroposphere(); } });
+    }
+
+    function evalLoop(w, wc, wi, tauG, tauF, tauExt, wh) {
+      const mag = (wc / w) * Math.hypot(1, -wi / w) * Math.hypot(1, -wh / w) / (Math.hypot(1, w * tauG) * Math.hypot(1, w * tauF) * Math.hypot(1, w * tauExt));
+      const phase = -90 + Math.atan2(-wi / w, 1) * RAD2DEG + Math.atan2(-wh / w, 1) * RAD2DEG - Math.atan(w * tauG) * RAD2DEG - Math.atan(w * tauF) * RAD2DEG - Math.atan(w * tauExt) * RAD2DEG;
+      return { mag, db: 20 * Math.log10(Math.max(1e-6, mag)), phase };
+    }
+
+    function drawBode() {
+      const P = getPalette();
+      const V = 850, a_snd = 295.07, s_climb = 0.055 / 1000;
+      const gainRatio = (G0 / a_snd + s_climb * V) / (G0 / a_snd);
+      const wh21 = (state.bodeDA * 1e-3) * V / G0;
+      const wh30 = wh21 / gainRatio;
+      const wc = state.bodeWc, wi = 0.2 * wc;
+
+      const logMin = Math.log10(0.01), logMax = Math.log10(1.5), N = 220;
+      const pts30 = [], pts21 = [];
+      let wc30 = null, pm30 = null, wc21 = null, pm21 = null;
+      for (let i = 0; i <= N; i++) {
+        const w = Math.pow(10, logMin + (i / N) * (logMax - logMin));
+        const r30 = evalLoop(w, wc, wi, state.bodeTg, 0, state.bodeText, wh30);
+        const r21 = evalLoop(w, wc, 0, state.bodeTg, 0.3, state.bodeText, wh21);
+        pts30.push({ w, ...r30 }); pts21.push({ w, ...r21 });
+        if (i > 0) {
+          if (wc30 === null && pts30[i - 1].mag >= 1 && r30.mag < 1) { wc30 = w; pm30 = 180 + r30.phase; }
+          if (wc21 === null && pts21[i - 1].mag >= 1 && r21.mag < 1) { wc21 = w; pm21 = 180 + r21.phase; }
+        }
+      }
+      state.lastPMv30 = pm30 || 0; state.lastPMv21 = pm21 || 0;
+      updateChallenges();
+
+      const M_sing = Math.sqrt(G0 / (0.5 * GAM_AIR * R_AIR * state.tropoL));
+      document.getElementById('bodeWhTag').textContent = `ω_h: ${wh30.toFixed(3)} vs ${wh21.toFixed(3)}`;
+      document.getElementById('ctrlKpiBar').innerHTML = `
+        <span class="kpi"><span class="kpi-l">PM v3.0</span><span class="kpi-v ltr mono" style="color:var(--primary)">${pm30 ? pm30.toFixed(1) + '°' : '—'}</span></span>
+        <span class="kpi"><span class="kpi-l">PM v2.1</span><span class="kpi-v ltr mono" style="color:var(--warning)">${pm21 ? pm21.toFixed(1) + '°' : '—'}</span></span>
+        <span class="kpi"><span class="kpi-l">יתרון</span><span class="kpi-v ltr mono" style="color:var(--success)">+${((pm30 || 0) - (pm21 || 0)).toFixed(1)}°</span></span>
+        <span class="kpi"><span class="kpi-l">M_sing (v2.1)</span><span class="kpi-v ltr mono" style="color:var(--error)">${M_sing.toFixed(2)}</span></span>
+      `;
+
+      // Phase Canvas
+      {
+        const { ctx, w, h } = prepCanvas(document.getElementById('bodePhaseCanvas'));
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 44, r: 12, t: 14, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const pMin = -205, pMax = -85;
+        const xOf = om => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
+        const yOf = deg => pad.t + (1 - (deg - pMin) / (pMax - pMin)) * ph;
+
+        ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)';
+        ctx.fillRect(pad.l, yOf(-180), pw, pad.t + ph - yOf(-180));
+        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+        [-90, -120, -150, -180].forEach(d => {
+          const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}°`, pad.l - 4, y + 4);
+        });
+        [0.01, 0.03, 0.1, 0.3, 1.0].forEach(om => {
+          const x = xOf(om); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${om}`, x, h - 6);
+        });
+        ctx.strokeStyle = P.error; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l, yOf(-180)); ctx.lineTo(pad.l + pw, yOf(-180)); ctx.stroke();
+
+        const plot = (pts, col, dash = []) => {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.beginPath();
+          pts.forEach((p, i) => { const x = xOf(p.w), y = yOf(clamp(p.phase, pMin, pMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.stroke(); ctx.restore();
+        };
+        plot(pts21, P.warning, [5, 4]); plot(pts30, P.primary);
+        if (wc30 && pm30) { ctx.strokeStyle = P.primary; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xOf(wc30), yOf(-180)); ctx.lineTo(xOf(wc30), yOf(-180 + pm30)); ctx.stroke(); }
+        if (wc21 && pm21) { ctx.strokeStyle = P.warning; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xOf(wc21), yOf(-180)); ctx.lineTo(xOf(wc21), yOf(-180 + pm21)); ctx.stroke(); }
+      }
+
+      // Magnitude Canvas
+      {
+        const { ctx, w, h } = prepCanvas(document.getElementById('bodeMagCanvas'));
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 44, r: 12, t: 14, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const dbMin = -35, dbMax = 35;
+        const xOf = om => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
+        const yOf = db => pad.t + (1 - (db - dbMin) / (dbMax - dbMin)) * ph;
+
+        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+        [-20, 0, 20].forEach(d => {
+          const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}dB`, pad.l - 4, y + 4);
+        });
+        ctx.strokeStyle = P.muted; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+
+        const plot = (pts, col, dash = []) => {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.3; ctx.setLineDash(dash); ctx.beginPath();
+          pts.forEach((p, i) => { const x = xOf(p.w), y = yOf(clamp(p.db, dbMin, dbMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.stroke(); ctx.restore();
+        };
+        plot(pts21, P.warning, [5, 4]); plot(pts30, P.primary);
+      }
+    }
+
+    function drawTroposphere() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('tropoCanvas'));
+      const P = getPalette();
+      ctx.clearRect(0, 0, w, h);
+      const L = state.tropoL, sClimb = state.tropoS / 1000, a_snd = 316;
+      const M_sing = Math.sqrt(G0 / (0.5 * GAM_AIR * R_AIR * L));
+
+      const pad = { l: 40, r: 12, t: 16, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const mMin = 1.6, mMax = 3.3, rMin = -0.5, rMax = 1.1;
+      const xOf = m => pad.l + ((m - mMin) / (mMax - mMin)) * pw;
+      const yOf = r => pad.t + (1 - (r - rMin) / (rMax - rMin)) * ph;
+
+      ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)';
+      ctx.fillRect(pad.l, yOf(0), pw, pad.t + ph - yOf(0));
+
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+      [-0.5, 0, 0.5, 1.0].forEach(r => {
+        const y = yOf(r); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(r.toFixed(1), pad.l - 4, y + 4);
+      });
+      [1.8, 2.2, 2.6, 3.0].forEach(m => {
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(m.toFixed(1), xOf(m), h - 6);
+      });
+
+      ctx.strokeStyle = P.error; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+      if (M_sing >= mMin && M_sing <= mMax) {
+        ctx.save(); ctx.strokeStyle = P.error; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xOf(M_sing), pad.t); ctx.lineTo(xOf(M_sing), pad.t + ph); ctx.stroke(); ctx.restore();
+      }
+
+      ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const m = mMin + (i / 160) * (mMax - mMin);
+        const r21 = (G0 - 0.5 * GAM_AIR * R_AIR * L * m * m) / G0;
+        const x = xOf(m), y = yOf(clamp(r21, rMin, rMax));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+
+      let min30 = 9, max30 = -9;
+      ctx.strokeStyle = P.primary; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const m = mMin + (i / 160) * (mMax - mMin);
+        const V = m * a_snd;
+        const r30 = ((G0 - 0.5 * GAM_AIR * R_AIR * L * m * m) / a_snd + sClimb * V) / (G0 / a_snd + sClimb * V);
+        if (m >= 2.1 && m <= 2.9) { min30 = Math.min(min30, r30); max30 = Math.max(max30, r30); }
+        const x = xOf(m), y = yOf(clamp(r30, rMin, rMax));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      document.getElementById('ctrlInsight').innerHTML = `
+        <strong>יציבות אטמוספרית:</strong> ב-v3.0 האיבר <span class="ltr mono">s_climb·V</span> מגדיל את <span class="ltr mono">G_sens</span> פי <span class="ltr mono">2.41×</span> (חותך את צניחת הפאזה מצפיפות האוויר), ובטרופוספירה שומר על הגבר חיובי <span class="ltr mono">${min30.toFixed(2)}–${max30.toFixed(2)}</span> ללא היפוך סימן ב-<span class="ltr mono">M=${M_sing.toFixed(2)}</span>!
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: LIVE MATLAB CODE & CHALLENGES
+    // =========================================================================
+    const CODE_BLOCKS = [
+      { title: '1. תזמון (h, M) מעוגן ליעד', lines: ['M_d_star = params.M_d - params.dM_flare;', 'M_ref = M_d_star - params.s_climb * max(dh, 0);', 'e_M = in.M - M_ref;'], live: pt => `M_ref=${pt.M_ref.toFixed(3)}, e_M=${pt.e_M >= 0 ? '+' : ''}${pt.e_M.toFixed(3)}`, explain: 'עקומת מאך מטרה מעוגנת ל-(h_d, M_d - ΔM_flare). חוסכת גזירת מאך ומחברת ישירות בין מהירות לגובה שנותר.' },
+      { title: '2. בקר PI מתוזמן-הגבר', lines: ['G_sens = (g0 / a_snd) + params.s_climb * V;', 'K_p = params.omega_c / (G_sens * max(cos(in.gamma), 0.2));', 'gamma_climb = clamp(gamma_trim + K_p * e_M, 0°, 30°);'], live: pt => `K_p=${(pt.K_p * RAD2DEG).toFixed(1)}°/M, γ_cl=${(pt.gam_climb * RAD2DEG).toFixed(1)}°`, explain: 'האיבר s_climb·V מגדיל את הרגישות פי 2.41× (משפר שולי פאזה) ומבטל את סינגולריות הטרופופאוזה A4.' },
+      { title: '3. פלר חלק C¹', lines: ['dh_lin = a_flare / (V^2 * K_h^2);', 'if dh > dh_lin: gamma_flare = 2*asin(sqrt(a_flare*(dh - 0.5*dh_lin)/(2*V^2)));', 'else: gamma_flare = max(K_h * dh, -2°);'], live: pt => `dh=${pt.dh.toFixed(0)}m, dh_lin=${pt.dh_lin.toFixed(1)}m, γ_fl=${(pt.gam_flare * RAD2DEG).toFixed(1)}°`, explain: 'תפר חלק (C¹) ב-dh_lin ≈ 39.6m שמבטיח ריסון קבוע ζ≈0.61 במקום קריסת הריסון של v2.1.' },
+      { title: '4. לכידה ללא קפיצה (תיקון באג)', lines: ['in_flare = (gamma_flare <= gamma_climb) || (dh <= 0);', 'gamma_cmd = (dh <= 0) ? gamma_flare : min(gamma_climb, gamma_flare);'], live: pt => `in_flare=${pt.in_flare}, γ_cmd=${(pt.gam_cmd * RAD2DEG).toFixed(2)}°`, explain: 'לכידה בלתי-מותנית רק ב-dh ≤ 0 (ולא ב-dh ≤ dh_lin) מונעת קפיצה פתאומית כלפי מעלה בדחף חלש.' },
+      { title: '5. אינטגרטור מבוקר-שערים', lines: ['if (~in_pushover) && (~in_flare) && (~is_sat):', '    gamma_trim = clamp(gamma_trim + omega_i * K_p * e_M * dt, 0°, 30°);'], live: pt => `trim=${(pt.gam_trim * RAD2DEG).toFixed(2)}°`, explain: 'המצב היחיד שנשמר בזיכרון; נעצר אוטומטית ב-Pushover, Flare או רוויה למניעת Windup.' },
+      { title: '6. תנאי סיום (Terminal Box)', lines: ['end_flag = (|dh| <= 150) && (|M_d - M| <= 0.03) && (|gamma| <= 1°);'], live: pt => pt.end_flag ? 'TRUE ✓' : 'false', explain: 'מאמת הגעה בטוחה לגובה, מאך וטיסה ישרה לפני מסירה לשיוט.' }
+    ];
+
+    function renderMatlabCode() {
+      const cur = getCurrentSample();
+      if (!cur) return;
+      const pt = cur.pt;
+      document.getElementById('codeTimeVal').textContent = `${pt.t.toFixed(1)} s`;
+      const list = document.getElementById('matlabCodeList');
+      list.innerHTML = '';
+      CODE_BLOCKS.forEach((b, i) => {
+        const d = document.createElement('div');
+        d.className = `code-line p-2.5 space-y-1 ${state.selectedCodeBlock === i ? 'active-code' : ''}`;
+        d.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2" dir="rtl">
+            <span class="font-sans font-bold u-t-fg">${b.title}</span>
+            <span class="ltr mono text-xs px-2 py-0.5 rounded u-bg-card border u-b-border u-t-pri">${b.live(pt)}</span>
+          </div>
+          <pre class="m-0 u-t-muted whitespace-pre-wrap">${b.lines.join('\n')}</pre>
+        `;
+        d.addEventListener('click', () => { state.selectedCodeBlock = i; renderMatlabCode(); });
+        list.appendChild(d);
+      });
+      const act = CODE_BLOCKS[state.selectedCodeBlock];
+      document.getElementById('codeExplainBox').innerHTML = `<strong class="u-t-pri">${act.title}:</strong> ${act.explain}`;
+    }
+
+    function updateChallenges() {
+      const s = state.sim;
+      const ch1On = state.cfg.thrustScale >= 1.05 && state.cfg.M0 >= 2.25;
+      const ch1Pass = ch1On && s && s.passed && state.cfg.a_flare_g <= 1.25;
+      const b1 = document.getElementById('ch1Badge');
+      b1.textContent = ch1Pass ? '✓ אומת!' : (ch1On ? '✕ עדיין Overspeed' : 'ממתין');
+      b1.style.color = ch1Pass ? 'var(--success)' : (ch1On ? 'var(--error)' : 'var(--muted-foreground)');
+
+      const mc = state.mc;
+      const ch2On = mc.N >= 60 && mc.dT_pct >= 8.0 && mc.dM0 >= 0.16;
+      const ch2Pass = ch2On && mc.passRate >= 95.0;
+      const b2 = document.getElementById('ch2Badge');
+      b2.textContent = ch2Pass ? `✓ אומת (${mc.passRate.toFixed(0)}%)!` : (ch2On ? `${mc.passRate.toFixed(0)}% < 95%` : 'ממתין');
+      b2.style.color = ch2Pass ? 'var(--success)' : (ch2On ? 'var(--warning)' : 'var(--muted-foreground)');
+
+      const ch3On = state.bodeDA >= 0.95 && state.bodeText >= 0.45;
+      const ch3Pass = ch3On && state.lastPMv30 >= 55.0;
+      const b3 = document.getElementById('ch3Badge');
+      b3.textContent = ch3Pass ? `✓ אומת (${state.lastPMv30.toFixed(1)}°)!` : (ch3On ? `PM=${state.lastPMv30.toFixed(1)}° < 55°` : 'ממתין');
+      b3.style.color = ch3Pass ? 'var(--success)' : (ch3On ? 'var(--warning)' : 'var(--muted-foreground)');
+    }
+
+    document.querySelectorAll('.load-ch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ch = btn.dataset.ch;
+        if (ch === '1') { applySimPreset('hotHighM'); setActiveTab('sim'); }
+        else if (ch === '2') { applyMcPreset('extremeStress'); setActiveTab('mc'); }
+        else if (ch === '3') {
+          state.bodeDA = 1.0; state.bodeText = 0.5; state.bodeWc = 0.10;
+          ctrlSliders.bodeDA.setValue(1.0); ctrlSliders.bodeText.setValue(0.5); ctrlSliders.bodeWc.setValue(0.10);
+          setActiveTab('ctrl');
+          showToast('נטען אתגר 3: כוון ω_c לשולי פאזה ≥ 55°');
+        }
+      });
+    });
+
+    // =========================================================================
+    // MASTER RENDERER, RESIZE & THEME SYNC
+    // =========================================================================
+    function renderActiveTab() {
+      if (state.activeTab === 'sim') {
+        drawPhasePlane(); drawVehicleCanvas(); drawGammaChart(); drawMachChart(); updateSimKPIs();
+      } else if (state.activeTab === 'mc') {
+        drawAllMcCharts(); updateMcKPIs();
+      } else if (state.activeTab === 'flare') {
+        drawFlareMicroscope(); drawFlareRace(); updateFlareSurge();
+      } else if (state.activeTab === 'ctrl') {
+        drawBode(); drawTroposphere();
+      } else if (state.activeTab === 'code') {
+        renderMatlabCode(); updateChallenges();
+      }
+    }
+
+    window.addEventListener('resize', () => renderActiveTab());
+    window.addEventListener('themechange', () => renderActiveTab());
+
+    // Boot
+    buildSimUI();
+    buildMcUI();
+    buildFlareUI();
+    buildCtrlUI();
+    buildScrubbers();
+    applySimPreset('nominal', true);
+    applyMcPreset('nominalSweep', true);
+    computeFlareRace();
+    updateFlareSurge();
+    setActiveTab('sim');
+  </script>
+</body>
+</html>
