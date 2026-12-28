@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta property="og:title" content="Ramjet Ascent v3.1 — Closed-Loop ER Physics & Monte Carlo Lab" />
-  <meta property="og:description" content="Hands-on 3-DOF Ramjet Ascent Guidance (v3.1) simulator with closed-loop Equivalence Ratio (φ) control, max_thrust arbitration, Monte Carlo sweep, C¹ flare microscope, and Bode stability lab (HE / EN)." />
-  <title>Ramjet Ascent v3.1 — מעבדת פיזיקה, ER סגור ומונטה קרלו</title>
+  <meta property="og:title" content="Ramjet Ascent v3.2 — Closed-Loop ER Physics & Monte Carlo Lab" />
+  <meta property="og:description" content="Hands-on 3-DOF Ramjet Ascent Guidance (v3.2) simulator with closed-loop Equivalence Ratio (φ) control, single-owner max_thrust arbitration, Monte Carlo sweep, C¹ flare microscope, and Bode stability lab (HE / EN)." />
+  <title>Ramjet Ascent v3.2 — מעבדת פיזיקה, ER סגור ומונטה קרלו</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M6 22 L15 11 L26 9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='9' r='2.5' fill='%234ade80'/%3E%3C/svg%3E" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -616,7 +616,7 @@
   <header class="hdr">
     <div class="hdr-in">
       <div class="hdr-left no-sb">
-        <span class="brand xl-inline">Ramjet v3.1</span>
+        <span class="brand xl-inline">Ramjet v3.2</span>
         <nav class="nav-row" role="tablist">
           <button type="button" class="btn tabbtn active" data-tab="sim"><span class="m-inline" data-i18n="tab_sim_m">3-DOF</span><span class="d-inline" data-i18n="tab_sim_d">1 · סימולטור 3-DOF</span></button>
           <button type="button" class="btn tabbtn" data-tab="mc"><span class="m-inline" data-i18n="tab_mc_m">MC</span><span class="d-inline" data-i18n="tab_mc_d">2 · מונטה קרלו</span></button>
@@ -812,7 +812,7 @@
         <aside class="sim-dock">
           <div class="m-tabs m-flex" data-mtabs="sim">
             <button type="button" class="btn m-tab pill active" data-deck-btn="sim:op" data-i18n="dk_op">נק׳ עבודה ו-ER</button>
-            <button type="button" class="btn m-tab pill" data-deck-btn="sim:ctrl" data-i18n="dk_ctrl">בקר v3.1</button>
+            <button type="button" class="btn m-tab pill" data-deck-btn="sim:ctrl" data-i18n="dk_ctrl">בקר v3.2</button>
             <button type="button" class="btn m-tab pill" data-deck-btn="sim:presets" data-i18n="dk_pre">תרחישים</button>
           </div>
 
@@ -834,12 +834,12 @@
           <!-- Deck 2: Guidance Knobs & Environment -->
           <div class="card" data-deck="sim:ctrl">
             <div class="grp-hdr">
-              <span class="grp-ttl" data-i18n="grp_ctrl">כוונון בקר v3.1 ו-ER</span>
+              <span class="grp-ttl" data-i18n="grp_ctrl">כוונון בקר v3.2 ו-ER</span>
             </div>
             <div class="grp-items" id="simCtrlHost"></div>
             <div id="simLegacyBanner" class="hidden mt-3 p-2 rounded-lg u-bg-content border u-b-border text-xs flex items-center justify-between gap-2">
               <span id="simLegacyText" class="u-t-err font-semibold">—</span>
-              <button type="button" id="btnClearLegacy" class="btn btn-sm" data-i18n="btn_clean_v3">חזור ל-v3.1 נקי</button>
+              <button type="button" id="btnClearLegacy" class="btn btn-sm" data-i18n="btn_clean_v3">חזור ל-v3.2 נקי</button>
             </div>
           </div>
 
@@ -1166,12 +1166,12 @@
             <div id="challengesList" class="space-y-2"></div>
           </div>
 
-          <!-- ONE Centralized Place for v3.1 Review Audit & Legacy v2.1 Comparisons -->
+          <!-- ONE Centralized Place for Legacy v3.1 / v3.0 / v2.1 Bug Comparisons -->
           <div class="card space-y-2">
-            <h3 class="text-xs font-bold m-0" data-i18n="audit_sum">🔬 מעבדת ביקורת ובאגים (v3.1 מול v3.0 / v2.1) — מרוכז כאן</h3>
-            <p class="text-xs u-t-muted m-0" data-i18n="audit_desc">כאן מרוכזים כל השינויים והבאגים שנמצאו בביקורת המפרט. הפעל כדי להשוות מול v3.1 מתוקן בסימולטור ובמונטה קרלו:</p>
+            <h3 class="text-xs font-bold m-0" data-i18n="audit_sum">🔬 מעבדת ביקורת ובאגים (v3.2 מול v3.1 / v3.0 / v2.1) — מרוכז כאן</h3>
+            <p class="text-xs u-t-muted m-0" data-i18n="audit_desc">השווה את v3.2 הנקי מול באגים שתוקנו מ-v3.1, v3.0 ו-v2.1 בסימולטור ובמונטה קרלו:</p>
             <div class="chk-row">
-              <label class="chk-lbl"><input id="chkStickyBackstop" type="checkbox" /><span data-i18n="chk_sticky_er">באג v3.1 מקורי: er_backstop דביק + dM_clear=0.01 (זחילה ורעידות)</span></label>
+              <label class="chk-lbl"><input id="chkStickyBackstop" type="checkbox" /><span data-i18n="chk_sticky_er">באג v3.1 (תוקן ב-v3.2): er_backstop דביק + dM_clear=0.01</span></label>
               <button type="button" class="info-btn" data-help="bug_sticky_er">?</button>
             </div>
             <div class="chk-row">
@@ -1187,9 +1187,9 @@
               <button type="button" class="info-btn" data-help="bug_reseed">?</button>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <button type="button" id="btnDemoStickyEr" class="btn btn-sm" data-i18n="btn_demo_sticky">הדגם באג er_backstop ב-3-DOF →</button>
+              <button type="button" id="btnDemoStickyEr" class="btn btn-sm" data-i18n="btn_demo_sticky">הדגם באג v3.1 (er_backstop) →</button>
               <button type="button" id="btnDemoDhLin" class="btn btn-sm" data-i18n="btn_demo_dhlin">הדגם קפיצת dh_lin →</button>
-              <button type="button" id="btnResetCleanV3" class="btn btn-sm btn-pri" data-i18n="btn_clean_v3">חזור ל-v3.1 נקי</button>
+              <button type="button" id="btnResetCleanV3" class="btn btn-sm btn-pri" data-i18n="btn_clean_v3">חזור ל-v3.2 נקי</button>
             </div>
           </div>
         </div>
@@ -1198,7 +1198,7 @@
         <div class="u-lg-7 space-y-2.5" data-deck="code:mat">
           <div class="card space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold m-0" data-i18n="mat_hdr">קוד הייחוס ramjet_hm_guidance (v3.1) — ערכים חיים</h2>
+              <h2 class="text-sm font-bold m-0" data-i18n="mat_hdr">קוד הייחוס ramjet_hm_guidance (v3.2) — ערכים חיים</h2>
               <div class="flex items-center gap-2 text-xs">
                 <span class="u-t-muted" data-i18n="lbl_time">זמן:</span>
                 <div id="codeScrubHost" class="w-32 u-sm-w44"></div>
@@ -1274,7 +1274,7 @@
         act_guide: ' הסבר', act_glos: ' מילון', act_ghost: ' רפאים', act_seed: ' זרע', act_reset: ' איפוס',
         glos_sub: 'סנן לפי נושא כדי להבין מהר כל מונח וגרף באפליקציה',
         mod_what: 'מה זה בפיזיקה?', mod_effect: 'מה קורה כשמזיזים?', mod_tip: '💡 נסה בעצמך:',
-        g_sim_sum: '💡 מה אני רואה כאן? — פיזיקת מגח-סילון 3-DOF + ER סגור (v3.1)',
+        g_sim_sum: '💡 מה אני רואה כאן? — פיזיקת מגח-סילון 3-DOF + ER סגור (v3.2)',
         g_mc_sum: '💡 מה זה מונטה קרלו ואיך קוראים את 4 הגרפים?',
         g_flare_sum: '💡 מה זה Flare (קשת יישור גובה)? הסבר מאויר',
         g_ctrl_sum: '💡 מה זה שולי פאזה (Phase Margin) ומה קורה מתחת ל-11 km?',
@@ -1298,50 +1298,49 @@
         mv_spag: 'ספגטי', mv_bull: 'מטרת יעד', mv_env: 'מפת ΔT/M₀', mv_hist: 'Overshoot',
         mv_fcurve: 'עקומת Flare', mv_frace: 'מירוץ ODE', mv_fsurge: 'זינוק ΔM',
         mv_bph: 'פאזה (PM)', mv_bmag: 'עוצמה (dB)', mv_tropo: 'טרופוספירה A4',
-        dk_op: 'נק׳ עבודה ו-ER', dk_ctrl: 'בקר v3.1', dk_pre: 'תרחישים',
-        dk_mc_disp: 'פיזורות (σ)', dk_mc_tune: 'כוונון v3.1', dk_mc_exp: 'ניסויים',
+        dk_op: 'נק׳ עבודה ו-ER', dk_ctrl: 'בקר v3.2', dk_pre: 'תרחישים',
+        dk_mc_disp: 'פיזורות (σ)', dk_mc_tune: 'כוונון v3.2', dk_mc_exp: 'ניסויים',
         dk_fprobe: 'סמן וגיאומטריה', dk_fcalc: 'מחשבון זינוק',
         dk_cbode: 'חוג הבקרה', dk_ctropo: 'טרופוספירה',
         dk_ch: 'אתגרים (3)', dk_mat: 'קוד MATLAB חי', dk_glos: 'מילון מושגים',
-        grp_op: 'נקודות עבודה, ER סגור וגרר', grp_ctrl: 'כוונון בקר v3.1 ו-ER',
+        grp_op: 'נקודות עבודה, ER סגור וגרר', grp_ctrl: 'כוונון בקר v3.2 ו-ER',
         grp_mc_disp: 'מדגם ופיזורות (סביב נק׳ העבודה)', grp_mc_tune: 'כוונון הבקר ו-ER (צפה ב-% ההצלחה!)',
         grp_fprobe: 'בדיקת סינגולריות וריסון ζ', grp_fcalc: 'זינוק מאך ביישור גובה',
         grp_cbode: 'פרמטרי חוג וצניחת צפיפות', grp_ctropo: 'מפל טמפרטורה ושיפוע נסיקה',
         btn_sync_nom: 'עגן את s_climb לנקודת הפתיחה הנוכחית',
-        audit_sum: '🔬 מעבדת ביקורת ובאגים (v3.1 מול v3.0 / v2.1) — מרוכז כאן',
-        audit_desc: 'כאן מרוכזים כל השינויים והבאגים שנמצאו בביקורת המפרט. הפעל כדי להשוות מול v3.1 מתוקן בסימולטור ובמונטה קרלו:',
-        btn_demo_sticky: 'הדגם באג er_backstop ב-3-DOF →', btn_demo_dhlin: 'הדגם קפיצת dh_lin →', btn_clean_v3: 'חזור ל-v3.1 נקי',
-        chk_sticky_er: 'באג v3.1 מקורי: er_backstop דביק + dM_clear=0.01 (זחילה ורעידות)',
+        audit_sum: '🔬 מעבדת ביקורת ובאגים (v3.2 מול v3.1 / v3.0 / v2.1) — מרוכז כאן',
+        audit_desc: 'השווה את v3.2 הנקי מול באגים שתוקנו מ-v3.1, v3.0 ו-v2.1 בסימולטור ובמונטה קרלו:',
+        btn_demo_sticky: 'הדגם באג v3.1 (er_backstop) →', btn_demo_dhlin: 'הדגם קפיצת dh_lin →', btn_clean_v3: 'חזור ל-v3.2 נקי',
+        chk_sticky_er: 'באג v3.1 (תוקן ב-v3.2): er_backstop דביק + dM_clear=0.01',
         chk_dhlin: 'באג dh ≤ dh_lin (קפיצה בדחף חלש)', chk_v21: 'פלר פרבולי ישן v2.1 (סינגולריות √dh)', chk_reseed: 'באג איפוס s_climb ל-M₀ מפוזר',
         mc_rerun_d: '🎲 הגרל אנסמבל חדש', mc_rerun_m: '🎲 הרץ', mc_n_lbl: 'מספר ריצות (N)', mc_open_sim: 'חקור ב-3-DOF →',
         btn_replay: '▶ הפעל מחדש', surge_explain: 'הורדת האף מ-γ_entry ל-0° מעלימה את גרר הכבידה ומאיצה את הטיל גם ב-Ṁ=0.',
         lbl_tflare: 'זמן פלר', lbl_dv: 'תוספת ΔV', lbl_dm: 'זינוק ΔM', lbl_dmtol: 'קו ירוק = dM_tol (0.03)',
-        ch_hdr: 'אתגרי אימות הנדסי (v3.1 Verification Checklist)', ch_sub: 'טען כל אתגר, כוון את הפרמטרים וקבל אימות חי:',
-        mat_hdr: 'קוד הייחוס ramjet_hm_guidance (v3.1) — ערכים חיים', lbl_time: 'זמן:',
+        ch_hdr: 'אתגרי אימות הנדסי (v3.2 Verification Checklist)', ch_sub: 'טען כל אתגר, כוון את הפרמטרים וקבל אימות חי:',
+        mat_hdr: 'קוד הייחוס ramjet_hm_guidance (v3.2) — ערכים חיים', lbl_time: 'זמן:',
         glos_hdr: '📖 מילון מונחים — פיזיקה ובקרה בשפה פשוטה',
         play: '▶ נגן', pause: '⏸ השהה', load_btn: 'טען ←', run_btn: 'הרץ ←',
         verdict_pass: '✓ ננעל ביעד', verdict_os: '✕ Overspeed!', verdict_minm: '✕ M < M_min!', verdict_inc: '⚠ לא הושלם',
         ax_alt: 'גובה h [m]', ax_mach: 'מאך M', drag_hint: '← גרור!',
         guide_sim: `
-          <p><strong>החידוש המרכזי ב-v3.1 — חוג ER (יחס שקילות φ) סגור:</strong> למנוע יש כעת בקר יחס שקילות (<span class="ltr mono">φ ∈ [φ_min, 0.90]</span>) שמחזיק מאך שיוט <span class="ltr mono">M_d</span>, ולכן ב-v3.1 בוטל מרווח הביטחון <span class="ltr mono">ΔM_flare = 0</span> ו-<span class="ltr mono">M_ref(h)</span> מעוגן ישירות ל-<span class="ltr mono">M_d</span>!</p>
-          <p><strong>בוררות בעלים יחיד (<span class="ltr mono">max_thrust</span>):</strong> לאורך הנסיקה <span class="ltr mono">max_thrust = true</span> (<span class="ltr mono">φ = 0.90</span> מלא) כדי להמיר עודף דחף לטיפוס תלול יותר מחוץ לאוויר הצפוף. רק כש-<span class="ltr mono">h ≥ h_d</span> (<strong>cruise_latched</strong>) או כשזווית הטיפוס רוויה והמאך מגיע ל-<span class="ltr mono">M_d</span> (<strong>er_backstop</strong>), <span class="ltr mono">max_thrust</span> יורד ל-<span class="ltr mono">false</span> ומוסר שליטת מאך לחוג ה-ER.</p>
-          <p><strong>תיקון הביקורת ל-v3.1:</strong> במפרט v3.1 המקורי, אם <span class="ltr mono">er_backstop</span> נדרך ב-Mode 2 בזווית שטוחה, חוג ה-ER מחזיק <span class="ltr mono">M=M_d</span> ולכן שחרור ה-backstop לא מושג — ונוצרת זחילה במצערת חלקית ורעידות מיתוג! התיקון מצמיד את <span class="ltr mono">γ_cmd = gam_cap_hi</span> ומגדיל <span class="ltr mono">dM_clear = 0.025</span> (ניתן להשוות חיה בלשונית 5!).</p>
-          <p><strong>מה עושים כאן?</strong> צפה בגרף <strong>דחף ו-φ(t)</strong> (הקו הסגול והסרט העליון של <span class="ltr mono">max_thrust</span>), בדוק את <span class="ltr mono">φ_cruise</span> בתיבת המאזן, או העלה <span class="ltr mono">φ_min = 0.90</span> כדי להשוות למנוע ללא מצערת (v3.0)!</p>`,
+          <p><strong>מפרט v3.2 — חוג ER (יחס שקילות φ) סגור ובוררות בעלים יחיד:</strong> עם בקר יחס שקילות (<span class="ltr mono">φ ∈ [φ_min, 0.90]</span>) שמחזיק <span class="ltr mono">M_d</span>, מבוטל <span class="ltr mono">ΔM_flare = 0</span> ו-<span class="ltr mono">M_ref(h)</span> מעוגן ישירות ל-<span class="ltr mono">M_d</span> (בדיקת כונס <span class="ltr mono">M_min</span> נעשית אוף-ליין ללא רצפת זמן-ריצה).</p>
+          <p><strong>תיקוני v3.2 על פני v3.1:</strong> (1) <span class="ltr mono">er_backstop</span> מחושב <em>לפני</em> <span class="ltr mono">γ_cmd</span> ומצמיד <span class="ltr mono">γ_cmd = gam_cap_hi</span> כל עוד הוא פעיל — מונע זחילה במצערת חלקית; (2) <span class="ltr mono">dM_clear</span> הוגדל ל-<span class="ltr mono">0.025</span> (≥5σ_M) לביטול רעידות מיתוג; (3) נוסחת Bumpless אסימטרית לאינטגרטור ה-ER ומסירת ER בלתי-מותנית ב-<span class="ltr mono">end_flag</span>.</p>
+          <p><strong>מה עושים כאן?</strong> צפה בגרף <strong>דחף ו-φ(t)</strong> (הקו הסגול והסרט העליון של <span class="ltr mono">max_thrust</span>), בדוק את <span class="ltr mono">φ_cruise</span> ושולי <span class="ltr mono">M_ref(h₀) &gt; M_min</span> בתיבת המאזן, או הפעל את באג v3.1 בלשונית 5 להשוואה חיה!</p>`,
         guide_mc: `
           <p><strong>למה צריך מונטה קרלו?</strong> במציאות, אף מנוע טיל לא זהה במדויק לנייר: הדחף משתנה בכמה אחוזים, הגרר משתנה, והמסירה מהמאיץ (Handoff) מגיעה בגובה ובמהירות קצת שונים בכל פעם.</p>
-          <p><strong>מה הסימולציה עושה?</strong> היא משגרת בבת-אחת <strong>25 עד 200 טילים שונים</strong> עם חוג ER סגור (v3.1) סביב נקודת העבודה שלך, ובודקת % הצלחה, רעידות מיתוג <span class="ltr mono">max_thrust</span> ודלק טיפוס ממוצע.</p>
-          <p><strong>איך להרגיש את הפיזיקה?</strong> טען <em>"דחף חם ±15% + רעש"</em> וראה איך חוג ER סגור ב-v3.1 מציל גם פיזורות דחף קיצוניות ללא Overspeed — ואז העלה <span class="ltr mono">φ_min</span> ל-0.90 או <span class="ltr mono">τ_φ</span> ל-1.6 s וצפה מה קורה ל-% ההצלחה!</p>`,
+          <p><strong>מה הסימולציה עושה?</strong> משגרת <strong>25 עד 200 טילים שונים</strong> עם בקר v3.2 ו-ER סגור סביב נקודת העבודה שלך, ובודקת % הצלחה, רעידות מיתוג <span class="ltr mono">max_thrust</span> ודלק טיפוס ממוצע.</p>
+          <p><strong>איך להרגיש את הפיזיקה?</strong> טען <em>"דחף חם ±15% + ER איטי"</em> וראה איך v3.2 + <span class="ltr mono">a_flare</span> שומרים על הצלחה גבוהה ואפס רעידות — ואז העלה <span class="ltr mono">φ_min</span> ל-0.90 להשוואה מול v3.0 ללא מצערת!</p>`,
         guide_flare: `
-          <p><strong>לפני הכל — מה זה Flare?</strong> לא מדובר ב"נור" הגנה של מטוס קרב! בתעופה והנחיה, <strong>Flare (קשת יישור)</strong> הוא תמרון היישור ההדרגתי שבו הטיל מוריד את האף מזווית טיפוס (<span class="ltr mono">γ ≈ 11°</span>) לטיסה אופקית (<span class="ltr mono">γ = 0°</span>) בדיוק בגובה השיוט <span class="ltr mono">h_d</span> — בדיוק כמו שמטוס מרים אף ומתיישר לפני נגיעה במסלול, רק <strong>הפוך, בראש הטיפוס!</strong></p>
+          <p><strong>לפני הכל — מה זה Flare?</strong> לא מדובר ב"נור" הגנה! בתעופה והנחיה, <strong>Flare (קשת יישור)</strong> הוא תמרון היישור ההדרגתי שבו הטיל מוריד אף מזווית טיפוס (<span class="ltr mono">γ ≈ 11°</span>) לטיסה אופקית (<span class="ltr mono">γ = 0°</span>) בדיוק בגובה השיוט <span class="ltr mono">h_d</span> — הפוך, בראש הטיפוס!</p>
           __FLARE_SVG_HE__
-          <p><strong>3 דברים קריטיים שקורים בזמן Flare ב-v3.1:</strong><br/>
-          1. <strong>חייבים להתחיל מוקדם:</strong> במאך 2.9 (~850 מ׳/ש׳), סיבוב של 11° בתאוצה <span class="ltr mono">0.8g₀</span> מתחיל ב-<span class="ltr mono">dh_entry ≈ 1.71 km</span> מתחת ליעד (פער <span class="ltr mono">M_d − M_ref ≈ 0.099</span>).<br/>
-          2. <strong>איך v3.1 חוסך את ΔM_flare:</strong> ירידת גרר הכבידה סוגרת את הפער ב-<span class="ltr mono">φ=0.90</span> בדיוק כש-<span class="ltr mono">h → h_d</span>, שם <span class="ltr mono">cruise_latched</span> ננעל ו-<span class="ltr mono">max_thrust</span> יורד ל-<span class="ltr mono">false</span> כדי שה-ER יוריד <span class="ltr mono">φ</span> חלקית ל-<span class="ltr mono">φ_cruise</span>.<br/>
-          3. <strong>למה C¹ עדיף על v2.1:</strong> תפר חלק ב-<span class="ltr mono">dh_lin ≈ 39.6 m</span> לקו ישר (<span class="ltr mono">K_h = 0.03°/m</span>) שומר על ריסון יציב (<span class="ltr mono">ζ ≈ 0.612</span>) וחותך את גלישת הגובה בחצי (<strong>15.4 מ׳</strong> מול <strong>30.5 מ׳</strong>).</p>`,
+          <p><strong>3 דברים קריטיים בזמן Flare ב-v3.2:</strong><br/>
+          1. <strong>מתחיל מוקדם:</strong> במאך 2.9 (~850 מ׳/ש׳) ב-<span class="ltr mono">0.8g₀</span>, היישור מתחיל ב-<span class="ltr mono">dh_entry ≈ 1.71 km</span> (פער <span class="ltr mono">M_d − M_ref ≈ 0.099</span>).<br/>
+          2. <strong>חוסך את ΔM_flare:</strong> ירידת גרר הכבידה סוגרת את הפער ב-<span class="ltr mono">φ=0.90</span> בדיוק כש-<span class="ltr mono">cruise_latched</span> ננעל ב-<span class="ltr mono">h_d</span> ו-<span class="ltr mono">max_thrust</span> מוסר שליטה ל-ER.<br/>
+          3. <strong>תפר חלק C¹:</strong> מתחת ל-<span class="ltr mono">dh_lin ≈ 39.6 m</span> המעבר לקו ישר (<span class="ltr mono">K_h = 0.03°/m</span>) שומר ריסון <span class="ltr mono">ζ ≈ 0.612</span> וחותך את גלישת הגובה בחצי (<strong>15.4 מ׳</strong> מול <strong>30.5 מ׳</strong>).</p>`,
         guide_ctrl: `
-          <p><strong>מה זה שולי פאזה (Phase Margin)?</strong> מדד לבטיחות ויציבות של חוג בקרה. ככל ששולי הפאזה גבוהים יותר (רצוי מעל 45°–50°), כך הטיל סופג הפרעות ופיגורי מנוע/חיישן בלי להתחיל להתנדנד (אוסצילציות).</p>
-          <p><strong>צניחת צפיפות בגובה 13–15 km:</strong> ככל שעולים בגובה האוויר דליל יותר והדחף יורד — זה מוסיף פיגור פאזה לחוג. ב-v3.1 האיבר <span class="ltr mono">s_climb·V</span> מגדיל את רגישות הבקר פי <strong>2.47×</strong> (<span class="ltr mono">G_sens = 0.0822</span>) ושומר על שולי פאזה של 52°–60.5°.</p>
-          <p><strong>הטרופוספירה (&lt;11 km):</strong> מתחת ל-11 ק״מ האוויר מתקרר עם הגובה ומהירות הקול יורדת. ב-v2.1 ליד <span class="ltr mono">M=2.74</span> זה גורם להיפוך סימן מסוכן! ב-v3.1 ההגבר נשאר חיובי ויציב לכל שיפוע נסיקה משמעותי (<span class="ltr mono">s_climb·V &gt; M²|da/dh| − g₀/a</span>).</p>`
+          <p><strong>מה זה שולי פאזה (Phase Margin)?</strong> מדד לבטיחות ויציבות של חוג בקרה. שולי פאזה גבוהים (≥45°–50°) מאפשרים לטיל לספוג פיגורים וצניחת צפיפות בלי אוסצילציות.</p>
+          <p><strong>צניחת צפיפות בגובה 13–15 km:</strong> ב-v3.2 האיבר <span class="ltr mono">s_climb·V</span> מגדיל את רגישות הבקר פי <strong>2.47×</strong> (<span class="ltr mono">G_sens = 0.0822</span>) ושומר על שולי פאזה של 52°–60.5° (48.9°–57.5° עם <span class="ltr mono">τ_ext = 0.5 s</span>).</p>
+          <p><strong>הטרופוספירה (&lt;11 km):</strong> ההגבר האמיתי נשאר חיובי (<span class="ltr mono">0.54–0.75</span> מהנומינלי) לכל שיפוע נסיקה המקיים <span class="ltr mono">s_climb·V &gt; M²|da/dh| − g₀/a</span> (רק טיפוס כמעט שווה-מאך <span class="ltr mono">s_climb ≪ 0.01</span> מעל <span class="ltr mono">M=2.74</span> יתהפך).</p>`
       },
       en: {
         tab_sim_m: '3-DOF', tab_sim_d: '1 · 3-DOF Sim',
@@ -1352,7 +1351,7 @@
         act_guide: ' Guide', act_glos: ' Glossary', act_ghost: ' Ghost', act_seed: ' Seed', act_reset: ' Reset',
         glos_sub: 'Filter by topic to quickly understand every physics & control term',
         mod_what: 'What is this physically?', mod_effect: 'What happens when you change it?', mod_tip: '💡 Try this:',
-        g_sim_sum: '💡 Plain-Language Guide — 3-DOF Ramjet + Closed-Loop ER (v3.1)',
+        g_sim_sum: '💡 Plain-Language Guide — 3-DOF Ramjet + Closed-Loop ER (v3.2)',
         g_mc_sum: '💡 What is Monte Carlo & How to Read the 4 Plots',
         g_flare_sum: '💡 What is a Flare (Level-Off Curve)? Illustrated Guide',
         g_ctrl_sum: '💡 Phase Margin & Troposphere Below 11 km',
@@ -1376,50 +1375,49 @@
         mv_spag: 'Spaghetti', mv_bull: 'Bullseye', mv_env: 'ΔT/M₀ Map', mv_hist: 'Overshoot',
         mv_fcurve: 'Flare Curve', mv_frace: 'ODE Race', mv_fsurge: 'ΔM Surge',
         mv_bph: 'Phase (PM)', mv_bmag: 'Mag (dB)', mv_tropo: 'Tropo A4',
-        dk_op: 'Op Point & ER', dk_ctrl: 'v3.1 Controller', dk_pre: 'Presets',
-        dk_mc_disp: 'Dispersions (σ)', dk_mc_tune: 'Tune v3.1', dk_mc_exp: 'Experiments',
+        dk_op: 'Op Point & ER', dk_ctrl: 'v3.2 Controller', dk_pre: 'Presets',
+        dk_mc_disp: 'Dispersions (σ)', dk_mc_tune: 'Tune v3.2', dk_mc_exp: 'Experiments',
         dk_fprobe: 'Probe & Geometry', dk_fcalc: 'Surge Calc',
         dk_cbode: 'Control Loop', dk_ctropo: 'Troposphere',
         dk_ch: 'Challenges (3)', dk_mat: 'Live MATLAB', dk_glos: 'Glossary',
-        grp_op: 'Operating Points, Closed-Loop ER & Drag', grp_ctrl: 'v3.1 Controller & ER Tuning',
-        grp_mc_disp: 'Sample Size & Dispersions', grp_mc_tune: 'Tune v3.1 & ER (watch Pass % live!)',
+        grp_op: 'Operating Points, Closed-Loop ER & Drag', grp_ctrl: 'v3.2 Controller & ER Tuning',
+        grp_mc_disp: 'Sample Size & Dispersions', grp_mc_tune: 'Tune v3.2 & ER (watch Pass % live!)',
         grp_fprobe: 'Singularity & Damping ζ Probe', grp_fcalc: 'Flare Mach Surge Calculator',
         grp_cbode: 'Loop & Density-Rolloff Params', grp_ctropo: 'Lapse Rate & Climb Slope',
         btn_sync_nom: 'Anchor s_climb to current start point',
-        audit_sum: '🔬 Spec Audit Lab (v3.1 Review & Legacy v3.0 / v2.1 Bugs)',
-        audit_desc: 'Compare the v3.1 review finding (sticky er_backstop) and legacy v2.1/v3.0 bugs live against patched v3.1 in 3-DOF & Monte Carlo:',
-        btn_demo_sticky: 'Demo er_backstop bug in 3-DOF →', btn_demo_dhlin: 'Demo dh_lin jump →', btn_clean_v3: 'Back to clean v3.1',
-        chk_sticky_er: 'Stock v3.1 Bug: sticky er_backstop + dM_clear=0.01 (crawl & chatter)',
+        audit_sum: '🔬 Spec Audit Lab (v3.2 vs Legacy v3.1 / v3.0 / v2.1 Bugs)',
+        audit_desc: 'Compare clean v3.2 against legacy bugs fixed from v3.1, v3.0, and v2.1 live in 3-DOF & Monte Carlo:',
+        btn_demo_sticky: 'Demo v3.1 er_backstop bug →', btn_demo_dhlin: 'Demo dh_lin jump →', btn_clean_v3: 'Back to clean v3.2',
+        chk_sticky_er: 'Legacy v3.1 Bug (Fixed in v3.2): sticky er_backstop + dM_clear=0.01',
         chk_dhlin: 'Bug: dh ≤ dh_lin (low-thrust step)', chk_v21: 'Legacy v2.1 Parabolic Flare (√dh)', chk_reseed: 'Bug: re-seed s_climb on dispersed M₀',
         mc_rerun_d: '🎲 Draw New Ensemble', mc_rerun_m: '🎲 Run', mc_n_lbl: 'Number of Runs (N)', mc_open_sim: 'Inspect in 3-DOF →',
         btn_replay: '▶ Replay', surge_explain: 'Pitching nose down from γ_entry to 0° removes gravity drag, accelerating the missile even if it entered at Ṁ = 0.',
         lbl_tflare: 'Flare Time', lbl_dv: 'Speed Gain ΔV', lbl_dm: 'Mach Surge ΔM', lbl_dmtol: 'Green line = dM_tol (0.03)',
-        ch_hdr: 'v3.1 Engineering Verification Challenges', ch_sub: 'Load each test case, tune the guidance/ER, and earn live verification:',
-        mat_hdr: 'Reference Code ramjet_hm_guidance (v3.1) — Live Values', lbl_time: 'Time:',
+        ch_hdr: 'v3.2 Engineering Verification Challenges', ch_sub: 'Load each test case, tune the guidance/ER, and earn live verification:',
+        mat_hdr: 'Reference Code ramjet_hm_guidance (v3.2) — Live Values', lbl_time: 'Time:',
         glos_hdr: '📖 Plain-Language Physics & Control Glossary',
         play: '▶ Play', pause: '⏸ Pause', load_btn: 'Load →', run_btn: 'Run →',
         verdict_pass: '✓ Target Locked', verdict_os: '✕ Overspeed!', verdict_minm: '✕ M < M_min!', verdict_inc: '⚠ Incomplete',
         ax_alt: 'Altitude h [m]', ax_mach: 'Mach M', drag_hint: '← Drag!',
         guide_sim: `
-          <p><strong>What's new in v3.1 — Closed-Loop ER (φ) Control:</strong> With a closed-loop equivalence-ratio Mach-hold controller (<span class="ltr mono">φ ∈ [φ_min, 0.90]</span>), v3.1 drops the anti-overshoot bias (<span class="ltr mono">ΔM_flare = 0</span>) and anchors <span class="ltr mono">M_ref(h)</span> directly on <span class="ltr mono">M_d</span>!</p>
-          <p><strong>Single-Owner Arbitration (<span class="ltr mono">max_thrust</span>):</strong> Throughout climb, <span class="ltr mono">max_thrust = true</span> holds <span class="ltr mono">φ = 0.90</span> so excess thrust becomes steeper climb out of dense air. Only at <span class="ltr mono">h ≥ h_d</span> (<strong>cruise_latched</strong>) or when climb angle is capped at <span class="ltr mono">M ≥ M_d</span> (<strong>er_backstop</strong>) does <span class="ltr mono">max_thrust</span> drop <span class="ltr mono">false</span> to hand Mach control to ER.</p>
-          <p><strong>v3.1 Review Fix Included:</strong> In stock v3.1, if <span class="ltr mono">er_backstop</span> trips on a shallow handoff, ER holds <span class="ltr mono">M = M_d</span> so the backstop never releases—causing partial-throttle crawl and chatter under noise. Patched v3.1 pins <span class="ltr mono">γ_cmd = gam_cap_hi</span> and uses <span class="ltr mono">dM_clear = 0.025</span> (compare live in Tab 5!).</p>
-          <p><strong>Hands-on:</strong> Watch the purple <strong>φ(t)</strong> curve and top <span class="ltr mono">max_thrust</span> ribbon on the Thrust chart, check <span class="ltr mono">φ_cruise</span> in the balance card, or set <span class="ltr mono">φ_min = 0.90</span> to compare fixed-ER v3.0!</p>`,
+          <p><strong>v3.2 Spec — Closed-Loop ER (φ) &amp; Single-Owner Arbitration:</strong> With closed-loop ER Mach hold (<span class="ltr mono">φ ∈ [φ_min, 0.90]</span>), <span class="ltr mono">ΔM_flare = 0</span> anchors <span class="ltr mono">M_ref(h)</span> directly on <span class="ltr mono">M_d</span> (inlet <span class="ltr mono">M_min</span> margin is verified offline with no runtime floor).</p>
+          <p><strong>What v3.2 fixed from v3.1:</strong> (1) Evaluates <span class="ltr mono">er_backstop</span> <em>before</em> <span class="ltr mono">γ_cmd</span> and pins <span class="ltr mono">γ_cmd = gam_cap_hi</span> while active—eliminating partial-throttle crawl; (2) widens <span class="ltr mono">dM_clear = 0.025</span> (≥5σ_M) to prevent release chatter; (3) specifies asymmetric bumpless ER back-calculation and unconditional cruise ER takeover on <span class="ltr mono">end_flag</span>.</p>
+          <p><strong>Hands-on:</strong> Watch the purple <strong>φ(t)</strong> curve and top <span class="ltr mono">max_thrust</span> ribbon on the Thrust chart, check <span class="ltr mono">φ_cruise</span> and <span class="ltr mono">M_ref(h₀) &gt; M_min</span> in the balance card, or toggle the legacy v3.1 bug in Tab 5!</p>`,
         guide_mc: `
           <p><strong>Why Monte Carlo?</strong> In real flight, no two missiles are identical: engine thrust, air drag, and booster handoff altitude/speed vary randomly on every launch.</p>
-          <p><strong>What happens here:</strong> Launches <strong>25 to 200 dispersed missiles</strong> with v3.1 closed-loop ER around your operating point, tracking Pass %, <span class="ltr mono">max_thrust</span> chatter runs, and climb fuel.</p>
-          <p><strong>Feel the physics:</strong> Load <em>"Hot ±15% T + Noise"</em> to see v3.1 closed-loop ER achieve ~100% pass with zero chatter—then slide <span class="ltr mono">φ_min</span> toward 0.90 or <span class="ltr mono">τ_φ</span> to 1.6 s to see lean-blowout and lag limits!</p>`,
+          <p><strong>What happens here:</strong> Launches <strong>25 to 200 dispersed missiles</strong> with v3.2 closed-loop ER around your operating point, tracking Pass %, <span class="ltr mono">max_thrust</span> chatter runs, and climb fuel.</p>
+          <p><strong>Feel the physics:</strong> Load <em>"Hot ±15% T + Slow ER"</em> to test transient φ_min and ER lag sensitivity, or slide <span class="ltr mono">φ_min</span> to 0.90 to compare fixed-ER v3.0!</p>`,
         guide_flare: `
-          <p><strong>First — what is a Flare?</strong> Not a decoy flare! In flight guidance, a <strong>Flare</strong> is the smooth curved push-over arc that levels the missile from climbing (<span class="ltr mono">γ ≈ 11°</span>) into horizontal cruise (<span class="ltr mono">γ = 0°</span>) right at target altitude <span class="ltr mono">h_d</span> — upside-down at the top of a climb!</p>
+          <p><strong>First — what is a Flare?</strong> Not a decoy flare! A <strong>Flare</strong> is the smooth curved push-over arc that levels the missile from climbing (<span class="ltr mono">γ ≈ 11°</span>) into horizontal cruise (<span class="ltr mono">γ = 0°</span>) right at target altitude <span class="ltr mono">h_d</span>!</p>
           __FLARE_SVG_EN__
-          <p><strong>3 key things in v3.1 Flare:</strong><br/>
+          <p><strong>3 key things in v3.2 Flare:</strong><br/>
           1. <strong>Starts early:</strong> At Mach 2.9 (850 m/s), pulling 11°→0° at <span class="ltr mono">0.8g₀</span> starts at <span class="ltr mono">dh_entry ≈ 1.71 km</span> (<span class="ltr mono">M_d − M_ref ≈ 0.099</span>).<br/>
           2. <strong>Why ΔM_flare drops to 0:</strong> Gravity-drag release closes that 0.099 gap at <span class="ltr mono">φ=0.90</span> right as <span class="ltr mono">cruise_latched</span> locks and <span class="ltr mono">max_thrust</span> hands off to closed-loop ER.<br/>
           3. <strong>Why C¹ beats v2.1:</strong> Smooth linear splice below <span class="ltr mono">dh_lin ≈ 39.6 m</span> (<span class="ltr mono">K_h = 0.03°/m</span>) holds steady damping (<span class="ltr mono">ζ ≈ 0.612</span>) and cuts overshoot in half (<strong>15.4 m</strong> vs <strong>30.5 m</strong>).</p>`,
         guide_ctrl: `
-          <p><strong>What is Phase Margin?</strong> A stability safety buffer for feedback loops. Higher Phase Margin (ideally ≥ 45°–50°) means the missile absorbs delays and air-density changes smoothly instead of oscillating.</p>
-          <p><strong>Density rolloff at 13–15 km:</strong> Higher altitude means thinner air and lower thrust, adding phase lag. v3.1's <span class="ltr mono">s_climb·V</span> term boosts loop sensitivity by <strong>2.47×</strong> (<span class="ltr mono">G_sens = 0.0822</span>), preserving 52°–60.5° Phase Margin.</p>
-          <p><strong>Troposphere (&lt;11 km):</strong> Air cools with altitude, lowering sound speed. v2.1 flips sign at <span class="ltr mono">M ≈ 2.74</span>; v3.1 stays strictly positive for any non-trivial climb slope (<span class="ltr mono">s_climb·V &gt; M²|da/dh| − g₀/a</span>).</p>`
+          <p><strong>What is Phase Margin?</strong> A stability safety buffer for feedback loops. Higher Phase Margin (≥45°–50°) absorbs delays and air-density changes smoothly without oscillating.</p>
+          <p><strong>Density rolloff at 13–15 km:</strong> v3.2's <span class="ltr mono">s_climb·V</span> boosts loop sensitivity by <strong>2.47×</strong> (<span class="ltr mono">G_sens = 0.0822</span>), preserving 52°–60.5° Phase Margin (48.9°–57.5° with <span class="ltr mono">τ_ext = 0.5 s</span>).</p>
+          <p><strong>Troposphere (&lt;11 km):</strong> True gain stays strictly positive (<span class="ltr mono">0.54–0.75×</span> nominal) whenever <span class="ltr mono">s_climb·V &gt; M²|da/dh| − g₀/a</span> (only near-constant-Mach climbs <span class="ltr mono">s_climb ≪ 0.01</span> above <span class="ltr mono">M≈2.74</span> invert sign).</p>`
       }
     };
 
@@ -1514,14 +1512,14 @@
         en: { title: 'Aerodynamic Drag Multiplier (D)', what: 'Scales airframe drag (D/m), letting you tune net excess thrust (T - D) to match any starting and target operating point!', effect: 'Lower Drag (<1.0×) increases excess acceleration for faster/higher cruise (e.g., M_d=3.3). Higher Drag (>1.0×) tames an overpowered missile—if D ≥ T, the missile slows down.', tip: 'Watch the live (T-D)/m balance readout above the sliders—keeping +1.5 to +4 m/s² at target gives a realistic unthrottled ramjet!' }
       },
       sl_M_min: {
-        sym: 'M_min (רצפת מהירות)',
-        he: { title: 'מהירות מינימום מותרת (M_min)', what: 'רצפת המאך התחתונה המותרת לטיסה (גבול כיבוי הכונס / Inlet Unstart). הבקר מעגן את קו המטרה M_ref מעל M_min כדי למנוע האטת יתר.', effect: 'קו אדום אופקי זז בגרפי הפאזה, המאך ומונטה קרלו! אם המהירות צונחת מתחת ל-M_min (למשל בשיגור תלול 50° או בגרר גבוה), הטיסה מסומנת כחריגת מהירות מינימום.', tip: 'העלה את M_min ל-2.10 בתרחיש שיגור תלול 50° וראה איך הבקר מנמיך אף מהר יותר כדי לא לחצות את הרצפה האדומה!' },
-        en: { title: 'Minimum Allowed Speed (M_min)', what: 'Lower Mach safety floor (inlet unstart / flameout boundary). The guidance clamps M_ref above M_min to prevent excessive deceleration.', effect: 'Moves the red floor line live across Phase Plane, Mach(t), and Monte Carlo! Dipping below M_min (e.g., steep 50° launch or high drag) flags a minimum-speed violation.', tip: 'Raise M_min to 2.10 on the Steep 50° preset and watch the controller pitch down harder to stay above the red floor!' }
+        sym: 'M_min (גבול כונס אוף-ליין)',
+        he: { title: 'מהירות מינימום לכונס (M_env,min)', what: 'רצפת המאך התחתונה לכונס (גבול Unstart). ב-v3.2 הושמטה במכוון רצפת זמן-ריצה על M_ref כדי לשמור על קוד טיסה מינימלי — הבדיקה M_ref(h) > M_min היא בדיקת אוף-ליין (ראה כרטיס המאזן).', effect: 'מזיז את הקו האדום התחתון ומתריע הן אם M_ref(h₀) ≤ M_min (בדיקת אוף-ליין) והן אם המהירות בטיסה ירדה מתחת ל-M_min.', tip: 'נסה להוריד h₀ ל-500m או להעלות M_min ל-2.05 וצפה בהתראת האוף-ליין בכרטיס המאזן!' },
+        en: { title: 'Inlet Unstart Mach Floor (M_env,min)', what: 'Lower Mach operating floor for inlet stability. In v3.2, no runtime clamp is applied to M_ref to keep flight code minimal—inlet margin M_ref(h) > M_min is verified offline (shown in the balance card).', effect: 'Moves the red floor line and flags both offline schedule violations (M_ref(h₀) ≤ M_min) and live flight Mach breaches.', tip: 'Lower h₀ to 500 m or raise M_min to 2.05 and watch the offline margin warning in the balance card!' }
       },
       sl_phi_min: {
         sym: 'φ_min [0.20–0.90]',
-        he: { title: 'גבול כיבוי עני / ER מינימלי (φ_min)', what: 'יחס השקילות המינימלי שמותר לחוג ה-ER הסגור לרדת אליו (גבול כיבוי להבה ענייה / Lean Blowout). המקסימום בטיפוס הוא φ_max = 0.90.', effect: 'ב-0.35 (ברירת מחדל v3.1): לחוג ה-ER יש מרווח בלימה מלא לשמירת M_d גם בדחף חם 1.35×. הזזה ל-0.90 מקפיאה את φ ≡ 0.90 ומשחזרת מנוע ללא מצערת (v3.0)!', tip: 'הזז את φ_min ל-0.90 ב-ΔM_flare=0 כדי לראות במו עיניך למה v3.1 מאפשר לבטל את ΔM_flare!' },
-        en: { title: 'Lean-Blowout / Minimum ER (φ_min)', what: 'Lower clamp of the closed-loop equivalence-ratio (ER) controller (combustor lean-blowout limit). Climb saturation cap is φ_max = 0.90.', effect: 'At 0.35 (v3.1 default): full braking authority to hold M_d even at 1.35× hot thrust. Setting φ_min = 0.90 locks φ ≡ 0.90, reproducing unthrottled v3.0!', tip: 'Slide φ_min up to 0.90 with ΔM_flare = 0 to see why closed-loop ER eliminates v3.0\'s Overspeed Lockout!' }
+        he: { title: 'גבול כיבוי עני / ER מינימלי (φ_min)', what: 'יחס השקילות המינימלי שמותר לחוג ה-ER הסגור לרדת אליו (גבול כיבוי להבה ענייה / Lean Blowout). המקסימום בטיפוס הוא φ_max = 0.90.', effect: 'ב-0.35 (ברירת מחדל v3.2): מרווח בלימה מלא לשמירת M_d גם בדחף חם 1.35× (שים לב שב-Flare חם φ צונח רגעית מתחת ל-φ_cruise!). הזזה ל-0.90 מקפיאה את φ ≡ 0.90 ומשחזרת v3.0 ללא מצערת!', tip: 'הזז את φ_min ל-0.90 ב-ΔM_flare=0 כדי לראות למה ER סגור מבטל את Overspeed Lockout!' },
+        en: { title: 'Lean-Blowout / Minimum ER (φ_min)', what: 'Lower clamp of the closed-loop equivalence-ratio (ER) controller (combustor lean-blowout limit). Climb saturation cap is φ_max = 0.90.', effect: 'At 0.35 (v3.2 default): full braking authority even at 1.35× hot thrust (note transient flare dips below φ_cruise!). Setting φ_min = 0.90 locks φ ≡ 0.90, reproducing unthrottled v3.0!', tip: 'Slide φ_min up to 0.90 with ΔM_flare = 0 to see why closed-loop ER eliminates v3.0\'s Overspeed Lockout!' }
       },
       sl_tau_phi: {
         sym: 'τ_φ [s]',
@@ -1534,14 +1532,14 @@
         en: { title: 'Overspeed Guard Band (ΔM_guard)', what: 'Mach margin above M_d (default 0.05) that engages er_backstop (max_thrust = false) even before γ reaches its cap.', effect: 'Smaller values engage ER earlier; larger values prioritize full-thrust pitch-up before throttling back.', tip: 'Adjust ΔM_guard on a high-M₀ handoff and watch the max_thrust ribbon on the Thrust/ER chart!' }
       },
       bug_sticky_er: {
-        sym: 'Stock v3.1 er_backstop Bug',
-        he: { title: 'באג ביקורת v3.1: er_backstop דביק + dM_clear=0.01', what: 'במפרט v3.1 המקורי, שחרור er_backstop דורש M ≤ M_d − 0.01. אבל כל עוד er_backstop פעיל, חוג ה-ER מחזיק M = M_d — ולכן התנאי לא מושג!', effect: 'במסירה שטוחה (γ₀ ≤ 2°) או כש-γ_trim נמוך, γ_climb נופל מתחת ל-gam_cap_hi, שני החוגים נלחמים, הטיל "זוחל" עשרות שניות במצערת חלקית (φ≈0.62) ובזבז ~25% דלק — ותחת רעש σ_M=0.005 ממתג 6–8 פעמים! התיקון מצמיד γ_cmd = gam_cap_hi ומעלה dM_clear = 0.025.', tip: 'לחץ "הדגם באג er_backstop ב-3-DOF →" בלשונית 5, ואז כבה את התיבה כדי לראות את הזינוק בביצועים!' },
-        en: { title: 'v3.1 Review Bug: Sticky er_backstop + dM_clear=0.01', what: 'In stock v3.1, releasing er_backstop requires M ≤ M_d − 0.01. Because the closed-loop ER controller holds M = M_d, release is unreachable while unsaturated!', effect: 'On shallow handoffs (γ₀ ≤ 2°) or low γ_trim, γ_climb drops below gam_cap_hi while γ_trim stays frozen—causing exponential partial-throttle crawl (φ≈0.62, +22–43% fuel) and 6–8 max_thrust chatter toggles at σ_M=0.005! The fix pins γ_cmd = gam_cap_hi and raises dM_clear = 0.025.', tip: 'Click "Demo er_backstop bug in 3-DOF →" in Tab 5, then uncheck it to see the fix eliminate the crawl and chatter!' }
+        sym: 'Legacy v3.1 Bug (Fixed in v3.2)',
+        he: { title: 'באג v3.1 (תוקן ב-v3.2): er_backstop דביק + dM_clear=0.01', what: 'ב-v3.1, שחרור er_backstop דרש M ≤ M_d − 0.01 בעוד חוג ה-ER מחזיק M = M_d ו-γ_trim קפוא — מה שגרם ל-γ_climb לצנוח מתחת ל-gam_cap_hi!', effect: 'במסירה שטוחה חמה (γ₀ ≤ 2°) נוצרה זחילה אקספוננציאלית במצערת חלקית (+22–43% דלק) ו-6–8 מיתוגי רעידות ב-σ_M=0.005. ב-v3.2 הבעיה תוקנה ע״י הצמדת γ_cmd = gam_cap_hi והגדלת dM_clear = 0.025.', tip: 'לחץ "הדגם באג v3.1 (er_backstop) →" בלשונית 5 ואז חזור ל-v3.2 נקי להשוואה ישירה!' },
+        en: { title: 'Legacy v3.1 Bug (Fixed in v3.2): Sticky er_backstop + dM_clear=0.01', what: 'In v3.1, releasing er_backstop required M ≤ M_d − 0.01 while ER held M = M_d and γ_trim stayed frozen—letting γ_climb sag below gam_cap_hi!', effect: 'Shallow hot handoffs (γ₀ ≤ 2°) suffered partial-throttle exponential crawl (+22–43% fuel) and 6–8 chatter toggles at σ_M=0.005. Fixed in v3.2 by pinning γ_cmd = gam_cap_hi and setting dM_clear = 0.025.', tip: 'Click "Demo v3.1 er_backstop bug →" in Tab 5, then restore clean v3.2 to see the fix live!' }
       },
       sl_dM_flare: {
-        sym: 'ΔM_flare (v3.1: 0)',
-        he: { title: 'מרווח פלר (ΔM_flare — 0 ב-v3.1)', what: 'ב-v3.0 (ללא ER סגור) נדרש מרווח ΔM_flare = 0.05 כדי למנוע נעילת Overspeed. ב-v3.1 עם חוג ER סגור, ברירת המחדל היא 0.000 — ו-M_ref(h) מעוגן ישירות ל-M_d!', effect: 'השאר על 0.000 ב-v3.1; הגדל ל-0.05 רק אם אתה בודק מנוע ללא מצערת (φ_min = 0.90) או תקרת חימום קשיחה מאוד.', tip: 'נסה להשוות ΔM_flare = 0 מול 0.05 עם φ_min = 0.35 לעומת φ_min = 0.90!' },
-        en: { title: 'Flare Bias (ΔM_flare — 0 in v3.1)', what: 'In v3.0 (fixed throttle), ΔM_flare = 0.05 was required to avoid Overspeed Lockout. With closed-loop ER in v3.1, default is 0.000—anchoring M_ref(h) directly on M_d!', effect: 'Leave at 0.000 in v3.1; raise only when comparing unthrottled v3.0 (φ_min = 0.90) or protecting an ultra-tight thermal ceiling.', tip: 'Compare ΔM_flare = 0 vs 0.05 with φ_min = 0.35 vs φ_min = 0.90!' }
+        sym: 'ΔM_flare (v3.2: 0)',
+        he: { title: 'מרווח פלר (ΔM_flare — 0 ב-v3.2)', what: 'ב-v3.0 (ללא ER סגור) נדרש מרווח ΔM_flare = 0.05 כדי למנוע Overspeed Lockout. ב-v3.2 עם חוג ER סגור, ברירת המחדל היא 0.000 — ו-M_ref(h) מעוגן ישירות ל-M_d!', effect: 'השאר על 0.000 ב-v3.2; הגדל ל-0.05 רק כשמשווים למנוע ללא מצערת (φ_min = 0.90) או תקרת חימום קשיחה מאוד.', tip: 'השווה ΔM_flare = 0 מול 0.05 עם φ_min = 0.35 לעומת φ_min = 0.90!' },
+        en: { title: 'Flare Bias (ΔM_flare — 0 in v3.2)', what: 'In v3.0 (fixed throttle), ΔM_flare = 0.05 was required to avoid Overspeed Lockout. With closed-loop ER in v3.2, default is 0.000—anchoring M_ref(h) directly on M_d!', effect: 'Leave at 0.000 in v3.2; raise only when comparing unthrottled v3.0 (φ_min = 0.90) or protecting an ultra-tight thermal ceiling.', tip: 'Compare ΔM_flare = 0 vs 0.05 with φ_min = 0.35 vs φ_min = 0.90!' }
       },
       sl_a_flare: {
         sym: 'a_flare [g₀]',
@@ -1646,19 +1644,19 @@
       { cat: 'flare', sym: 'Flare (קשת יישור)', he: ['Flare — תמרון יישור הגובה', 'לא "נור" הגנה! בתעופה והנחיה, Flare הוא הקשת המעוגלת שבה הטיל מוריד אף בהדרגה מזווית טיפוס (γ > 0°) לטיסה אופקית (γ = 0°) בדיוק בגובה היעד h_d — כמו מטוס שמיישר לפני נחיתה, רק הפוך בראש הטיפוס. מתחיל ב-dh_entry ≈ 1.71 km מתחת ל-h_d!'], en: ['Flare — Level-Off Pull-Out Arc', 'Not a decoy flare! In guidance, a Flare is the smooth curved arc that pitches the missile from climbing (γ > 0°) to horizontal cruise (γ = 0°) right at h_d—just like an airplane landing flare, upside-down at the top of a climb. Starts ~1.71 km below h_d!'] },
       { cat: 'flare', sym: 'dh_lin & C¹', he: ['תפר חלק C¹ (Linear-Parabolic)', 'בגובה dh_lin ≈ 39.6 מ׳ מתחת ליעד, עקומת ה-Flare עוברת בצורה חלקה (ערך + שיפוע תואמים) מפרבולה לקו ישר K_h = 0.03°/m. מונע את הסינגולריות √dh של v2.1 ושומר על ריסון יציב ζ ≈ 0.612.'], en: ['C¹ Linear-Parabolic Splice', 'At dh_lin ≈ 39.6 m below h_d, the flare transitions smoothly in both value and slope from parabola to straight line (K_h = 0.03°/m), removing v2.1\'s √dh singularity and holding damping at ζ ≈ 0.612.'] },
       { cat: 'flare', sym: 'a_flare [g₀]', he: ['תאוצת היישור הנורמלית', 'כמה "ג׳י" (g) הטיל מושך למטה בזמן ה-Flare (ברירת מחדל 0.8g₀). העלאת a_flare ל-1.0–1.2g₀ דוחה את היישור, מקצרת את זינוק המהירות ומקטינה Overshoot רגעי בדחף חם או τ_φ איטי.'], en: ['Flare Normal Acceleration', 'Downward pushover g\'s used during the flare (default 0.8g₀). Raising it toward 1.0–1.2g₀ delays flare entry and trims transient Mach overshoot on hot motors or slow ER lag.'] },
-      { cat: 'flare', sym: 'cruise_latched', he: ['נעילת שיוט חד-כיוונית (v3.1)', 'ברגע ש-h ≥ h_d (dh ≤ 0), הדגל cruise_latched ננעל קבוע ל-true: עקומת C¹ Flare שומרת על הגובה לנצח ו-max_thrust נשאר false, כך שרוח יורדת (Downdraft) לא מחזירה את הטיל לטיפוס!'], en: ['One-Way Cruise Latch (v3.1)', 'Once h crosses h_d (dh ≤ 0), cruise_latched locks true permanently: C¹ flare owns altitude hold and max_thrust stays false, preventing post-capture downdrafts from reverting to climb.'] },
+      { cat: 'flare', sym: 'cruise_latched', he: ['נעילת שיוט חד-כיוונית (v3.2)', 'ברגע ש-h ≥ h_d (dh ≤ 0), הדגל cruise_latched ננעל קבוע ל-true: עקומת C¹ Flare (gam_cap_hi) שומרת על הגובה לנצח ו-max_thrust נשאר false, כך שרוח יורדת לא מחזירה לטיפוס!'], en: ['One-Way Cruise Latch (v3.2)', 'Once h crosses h_d (dh ≤ 0), cruise_latched locks true permanently: C¹ flare (gam_cap_hi) owns altitude hold and max_thrust stays false, preventing post-capture downdrafts from reverting to climb.'] },
       { cat: 'flare', sym: 'ζ & Overshoot', he: ['ריסון וגלישת גובה (a·τ²)', 'ריסון ζ מודד כמה "רך" ההתייצבות (0.612 אידיאלי; מתחת ל-0.3 רועד). גלישת הגובה ב-Coasting היא a_flare·τ_γ² ≈ 17.7 מ׳ (פי 2 מההערכה השגויה בביקורת הישנה).'], en: ['Damping ζ & Coasting Overshoot', 'Damping ζ measures settling smoothness (0.612 is ideal; <0.3 rings). Coasting overshoot for a first-order autopilot is a_flare·τ_γ² ≈ 17.7 m (2× the old review\'s half-factor mistake).'] },
-      { cat: 'flight', sym: 'φ (ER) ∈ [φ_min, 0.90]', he: ['יחס שקילות סגור — Equivalence Ratio (v3.1)', 'יחס דלק-לאוויר מנורמל. בטיפוס φ = φ_max = 0.90 (עני מסטויכיומטרי); כש-max_thrust יורד ל-false, חוג PI סגור מווסת את φ בין φ_min (גבול כיבוי עני) ל-0.90 כדי לשמור M = M_d!'], en: ['Closed-Loop Equivalence Ratio φ (v3.1)', 'Normalized fuel-air ratio. Held at φ_max = 0.90 during climb; when max_thrust drops false, a closed-loop PI controller modulates φ ∈ [φ_min, 0.90] to hold M = M_d!'] },
-      { cat: 'flight', sym: 'max_thrust (bool)', he: ['ממשק בוררות ER של v3.1', 'אות בוליאני יחיד לבקר המנוע: true = החזק φ = 0.90 ואינטגרטור ER מאותחל למעבר חלק (Bumpless); false = הפעל אחיזת מאך סגורה סביב M_d. מבטל מלחמת שני חוגים!'], en: ['v3.1 ER Ownership Bit (max_thrust)', 'Single boolean interface to the external ER loop: true = hold φ = 0.90 with bumpless integrator init; false = enable closed-loop Mach hold at M_d. Enforces strict single-owner arbitration!'] },
-      { cat: 'flight', sym: 'er_backstop (Hysteresis)', he: ['גיבוי Overspeed עם היסטרזיס (v3.1 + תיקון)', 'נדרך כשהטיל מגיע ל-M_d וזווית הטיפוס רוויה (gam_cap_hi) או ב-M ≥ M_d + ΔM_guard. התיקון בביקורת מצמיד γ_cmd = gam_cap_hi ומעלה dM_clear = 0.025 כדי למנוע זחילה במצערת חלקית ורעידות מיתוג!'], en: ['Hysteresis Overspeed Backstop (v3.1 + Fix)', 'Engages when M ≥ M_d with γ capped at gam_cap_hi, or M ≥ M_d + ΔM_guard. Review fix pins γ_cmd = gam_cap_hi and raises dM_clear = 0.025 to eliminate partial-throttle crawl and noise chatter!'] },
-      { cat: 'flight', sym: 'M_min (רצפת מהירות)', he: ['מהירות מינימום מותרת (Unstart Floor)', 'סף המאך המינימלי שמתחתיו הכונס עלול לכבות (Inlet Unstart). בסליידר M_min קובעים את הקו האדום התחתון; הבקר שומר את M_ref מעל M_min ומדווח חריגה אם המהירות צנחה מתחתיו.'], en: ['Minimum Allowed Speed (M_min)', 'Lower Mach operating floor below which the ramjet inlet risks unstart/flameout. The M_min slider moves the red floor live; guidance clamps M_ref above it and flags any breach.'] },
-      { cat: 'flight', sym: 'τ_φ & φ_min', he: ['פיגור דלק וגבול כיבוי עני', 'τ_φ (ברירת מחדל 0.5 s) הוא קבוע הזמן של שסתום הדלק/תא הבעירה; φ_min (ברירת מחדל 0.35) הוא רצפת הכיבוי העני. פיגור גדול מגדיל זינוק מאך ב-Flare חם; φ_min = 0.90 מדמה v3.0 ללא מצערת!'], en: ['ER Lag τ_φ & Lean Blowout φ_min', 'τ_φ (default 0.5 s) models fuel-valve/combustor lag; φ_min (default 0.35) is the lean-blowout floor. Slow τ_φ increases hot-flare overshoot; φ_min = 0.90 reproduces unthrottled v3.0!'] },
+      { cat: 'flight', sym: 'φ (ER) ∈ [φ_min, 0.90]', he: ['יחס שקילות סגור — Equivalence Ratio (v3.2)', 'יחס דלק-לאוויר מנורמל. בטיפוס φ = φ_max = 0.90 עם חישוב אחורי אסימטרי לאינטגרטור; כש-max_thrust יורד ל-false, חוג PI סגור מווסת φ ∈ [φ_min, 0.90] לשמירת M = M_d!'], en: ['Closed-Loop Equivalence Ratio φ (v3.2)', 'Normalized fuel-air ratio. Held at φ_max = 0.90 with asymmetric integrator back-calculation during climb; when max_thrust drops false, closed-loop PI modulates φ ∈ [φ_min, 0.90] to hold M = M_d!'] },
+      { cat: 'flight', sym: 'max_thrust (bool)', he: ['ממשק בוררות ER של v3.2', 'אות בוליאני יחיד לבקר המנוע: true = החזק φ = 0.90 + אתחול Bumpless אסימטרי; false = הפעל אחיזת מאך סגורה סביב M_d. ב-end_flag בקר השיוט לוקח שליטת ER בכל מקרה!'], en: ['v3.2 ER Ownership Bit (max_thrust)', 'Single boolean interface to external ER: true = hold φ = 0.90 + asymmetric bumpless init; false = closed-loop Mach hold at M_d. On end_flag, cruise takes ER ownership unconditionally!'] },
+      { cat: 'flight', sym: 'er_backstop (Hysteresis)', he: ['גיבוי Overspeed בעלים-יחיד (v3.2)', 'מחושב לפני γ_cmd: נדרך ב-M ≥ M_d ברוויה או ב-M ≥ M_d + ΔM_guard, מצמיד γ_cmd = gam_cap_hi (אין זחילה!) ומשחרר ב-dM_clear = 0.025 (≥5σ_M — אפס רעידות!).'], en: ['Single-Owner Overspeed Backstop (v3.2)', 'Evaluated before γ_cmd: engages at M ≥ M_d when capped or M ≥ M_d + ΔM_guard, pins γ_cmd = gam_cap_hi (zero crawl!) and releases with dM_clear = 0.025 (≥5σ_M — zero chatter!).'] },
+      { cat: 'flight', sym: 'M_min (בדיקת כונס אוף-ליין)', he: ['מהירות מינימום לכונס (M_env,min)', 'ב-v3.2 אין רצפת זמן-ריצה על M_ref — שולי הכונס M_ref(h) > M_min נבדקים אוף-ליין (ובסימולטור מסומנים בקו אדום + התראה אם המהירות צנחה מתחת ל-M_min).'], en: ['Inlet Unstart Floor (Offline Check in v3.2)', 'v3.2 intentionally omits a runtime clamp on M_ref; inlet margin M_ref(h) > M_min is checked offline (shown in the balance card) and any live Mach breach is flagged red.'] },
+      { cat: 'flight', sym: 'τ_φ & φ_min', he: ['פיגור דלק וגבול כיבוי עני', 'τ_φ (ברירת מחדל 0.5 s) הוא קבוע הזמן של שסתום הדלק; φ_min (0.35) הוא רצפת הכיבוי העני. ב-Flare חם φ צונח רגעית מתחת ל-φ_cruise, ו-τ_φ איטי מגדיל Overshoot (M_max=3.05 ב-1.5s מול 2.96 ב-0.5s).'], en: ['ER Lag τ_φ & Lean Blowout φ_min', 'τ_φ (default 0.5 s) models fuel-valve lag; φ_min (0.35) is lean-blowout limit. Hot flares transiently dip φ below φ_cruise, and slow τ_φ raises peak Mach (3.05 at 1.5 s vs 2.96 at 0.5 s).'] },
       { cat: 'flight', sym: 'T − D & דלק טיפוס', he: ['מאזן דחף-גרר ודלק באנרגיה סגולית', 'מאחר שמרחק הטיפוס לא מקבל קרדיט, דלק הטיפוס תלוי באינטגרל של mdot_f / (V(T−D)) על האנרגיה E. שמירת φ=0.90 וטיפוס תלול מחוץ לאוויר הצפוף ממקסמים (T−D)/mdot_f!'], en: ['Thrust-Drag Balance & Specific-Energy Fuel', 'With zero range credit during climb, climb fuel integrates mdot_f / (V(T−D)) over specific energy E. Full φ = 0.90 plus steep climb out of dense air maximizes (T−D)/mdot_f!'] },
-      { cat: 'flight', sym: 'γ & γ₀ (0°–50°)', he: ['זווית מסלול ו-Pushover', 'הזווית שבה הטיל טס מעל האופק. בזווית תלולה (עד 50°) הטיל מבצע Pushover ב-1.5g₀; בזווית שטוחה (0°–2°) + M₀ ≥ M_d נחשף באג ה-er_backstop הדביק שתיקנו!'], en: ['Flight-Path Angle & Pushover', 'Velocity angle above horizon. Steep handoffs (up to 50°) trigger 1.5g₀ Pushover; shallow hot handoffs (0°–2°, M₀ ≥ M_d) expose the sticky er_backstop bug we patched!'] },
-      { cat: 'flight', sym: 'M (Mach)', he: ['מספר מאך', 'יחס מהירות הטיל למהירות הקול המקומית (V / a). בגובה 16 km מאך 2.9 הוא כ-856 מ׳/ש׳ (~3,080 קמ״ש). ב-v3.1 הממשק מקבל in.a_snd ישירות (ללא חילוק ב-in.M רועש).'], en: ['Mach Number', 'Speed divided by local speed of sound (V / a). At 16 km, Mach 2.9 is ~856 m/s. v3.1 takes in.a_snd directly, eliminating division by noisy in.M.'] },
-      { cat: 'flight', sym: 'D & -g₀sinγ', he: ['גרר אווירודינמי מול גרר כבידה', 'D הוא התנגדות האוויר (מתכוונן בסליידר). -g₀sinγ הוא רכיב הכבידה שמושך אחורה בטיפוס — ב-v3.1 ממירים עודף דחף לטיפוס תלול לפני שה-ER מצמצם מצערת!'], en: ['Air Drag (D) vs Gravity Drag', 'D is air resistance (tunable via Drag slider). -g₀sinγ pulls backward in climb—v3.1 converts excess thrust into steeper climb before ER throttles back!'] },
-      { cat: 'flight', sym: 'Overspeed Lockout', he: ['נעילת Overspeed (v3.0 מול v3.1)', 'ב-v3.0 (φ קבוע = 0.90) הגעה מעל M_d + 0.03 נעלה את הטיל לנצח. ב-v3.1 עם φ_min < φ_cruise חוג ה-ER מוריד T < D ובולם חזרה ל-M_d בצורה חלקה!'], en: ['Overspeed Lockout (v3.0 vs v3.1)', 'In unthrottled v3.0 (φ ≡ 0.90), arriving above M_d + 0.03 locked out permanently. In v3.1 with φ_min < φ_cruise, closed-loop ER pulls T < D and arrests Mach smoothly!'] },
-      { cat: 'ctrl', sym: 'M_ref(h) & s_climb', he: ['עקומת הייחוס המעוגנת ל-M_d (v3.1)', 'ב-v3.1 מבוטל ΔM_flare (0): הקו הכתום מוביל ישירות אל (h_d, M_d) בשיפוע s_climb = (M_d − M₀,nom)/(h_d − h₀,nom) מעל רצפת M_min.'], en: ['M_d-Anchored Schedule (v3.1)', 'v3.1 drops ΔM_flare (= 0): the dashed orange schedule aims directly at (h_d, M_d) with nominal slope s_climb, clamped above M_min.'] },
+      { cat: 'flight', sym: 'γ & γ₀ (0°–50°)', he: ['זווית מסלול ו-Pushover', 'הזווית שבה הטיל טס מעל האופק. בזווית תלולה (עד 50°) הטיל מבצע Pushover ב-1.5g₀; בזווית שטוחה חמה (0°–2°, M₀ ≥ M_d) v3.2 מצמיד γ_cmd = gam_cap_hi ומבטל זחילה!'], en: ['Flight-Path Angle & Pushover', 'Velocity angle above horizon. Steep handoffs (up to 50°) trigger 1.5g₀ Pushover; shallow hot handoffs (0°–2°, M₀ ≥ M_d) are now handled cleanly in v3.2 via gam_cap_hi pinning!'] },
+      { cat: 'flight', sym: 'M (Mach)', he: ['מספר מאך', 'יחס מהירות הטיל למהירות הקול המקומית (V / a). בגובה 16 km מאך 2.9 הוא כ-856 מ׳/ש׳ (~3,080 קמ״ש). v3.2 מקבל in.a_snd ישירות (ללא חילוק ב-in.M רועש).'], en: ['Mach Number', 'Speed divided by local speed of sound (V / a). At 16 km, Mach 2.9 is ~856 m/s. v3.2 takes in.a_snd directly, eliminating division by noisy in.M.'] },
+      { cat: 'flight', sym: 'D & -g₀sinγ', he: ['גרר אווירודינמי מול גרר כבידה', 'D הוא התנגדות האוויר (מתכוונן בסליידר). -g₀sinγ הוא רכיב הכבידה שמושך אחורה בטיפוס — ב-v3.2 ממירים עודף דחף לטיפוס תלול לפני שה-ER מצמצם מצערת!'], en: ['Air Drag (D) vs Gravity Drag', 'D is air resistance (tunable via Drag slider). -g₀sinγ pulls backward in climb—v3.2 converts excess thrust into steeper climb before ER throttles back!'] },
+      { cat: 'flight', sym: 'Overspeed Lockout', he: ['נעילת Overspeed (v3.0 מול v3.2)', 'ב-v3.0 (φ קבוע = 0.90) הגעה מעל M_d + 0.03 נעלה את הטיל לנצח. ב-v3.2 עם φ_min < φ_cruise חוג ה-ER מוריד T < D ובולם חזרה ל-M_d בצורה חלקה!'], en: ['Overspeed Lockout (v3.0 vs v3.2)', 'In unthrottled v3.0 (φ ≡ 0.90), arriving above M_d + 0.03 locked out permanently. In v3.2 with φ_min < φ_cruise, closed-loop ER pulls T < D and arrests Mach smoothly!'] },
+      { cat: 'ctrl', sym: 'M_ref(h) & s_climb', he: ['עקומת הייחוס המעוגנת ל-M_d (v3.2)', 'ב-v3.2 מבוטל ΔM_flare (0) ואין רצפת זמן-ריצה: M_ref = M_d − s_climb·max(dh, 0) מוביל ישירות ל-(h_d, M_d), ושולי הכונס M_ref > M_min נבדקים אוף-ליין.'], en: ['M_d-Anchored Schedule (v3.2)', 'v3.2 sets ΔM_flare = 0 with no runtime floor: M_ref = M_d − s_climb·max(dh, 0) aims directly at (h_d, M_d), while inlet margin M_ref > M_min is verified offline.'] },
       { cat: 'ctrl', sym: 'γ_trim & Gating', he: ['אינטגרטור ו-Anti-Windup (+ שער max_thrust)', 'γ_trim לומד את זווית הטיפוס ומוקפא אוטומטית ב-Pushover, Flare, רוויה או כש-max_thrust = false (נעילת בעלות ER).'], en: ['Trim Integrator & ER Ownership Gate', 'γ_trim learns steady climb angle and freezes automatically during Pushover, Flare, saturation, or whenever max_thrust = false (ER ownership lock).'] },
       { cat: 'ctrl', sym: 'G_sens, PM & A4', he: ['רגישות, שולי פאזה וטרופופאוזה', 'G_sens = g₀/a + s_climb·V גדול פי 2.47× מ-g₀/a (0.0822): שומר PM = 52°–60.5° מול צניחת צפיפות ב-14 km ומונע היפוך סימן ב-M=2.74 מתחת ל-11 km לכל s_climb משמעותי.'], en: ['Sensitivity, Phase Margin & A4', 'G_sens = g₀/a + s_climb·V is 2.47× larger than g₀/a (0.0822): holds PM = 52°–60.5° under 14 km density rolloff and avoids M=2.74 sign reversal below 11 km for non-trivial s_climb.'] },
       { cat: 'ctrl', sym: 'end_flag & MC', he: ['תיבת היעד ומונטה קרלו', 'end_flag נדלק כש-|dh|≤150m, |ΔM|≤0.03, |γ|≤1°. במונטה קרלו בודקים גם 0 רעידות מיתוג max_thrust ודלק טיפוס ממוצע across 25–200 טיסות.'], en: ['Terminal Box & Monte Carlo', 'end_flag asserts when |dh|≤150m, |ΔM|≤0.03, and |γ|≤1°. Monte Carlo also tracks max_thrust chatter runs and average climb fuel across 25–200 flights.'] }
@@ -2181,15 +2179,14 @@
         if (M_true > maxM) maxM = M_true;
         if (M_true < M_min - 1e-4) minMachViolated = true;
 
-        // v3.1: One-way cruise altitude hold latch once h_d is crossed
+        // v3.2: One-way cruise altitude hold latch once h_d is crossed
         if (!cfg.buggyCapture && dh <= 0.0) {
           cruise_latched = true;
           if (t_hd === null) t_hd = t;
         }
 
-        // 1. Target-anchored (h, M) climb schedule (anchored on M_d when dM_flare=0), floored above M_min
-        const M_ref_raw = M_d_star - s_climb * Math.max(dh, 0.0);
-        const M_ref = Math.min(M_d_star, Math.max(M_ref_raw, M_min + 0.03));
+        // 1. Target-anchored (h, M) climb schedule (v3.2: anchored directly on M_d, no runtime floor)
+        const M_ref = M_d_star - s_climb * Math.max(dh, 0.0);
         const e_M = M_meas - M_ref;
 
         // 2. Gain-scheduled PI climb regulation (no Mach differentiation)
@@ -2198,7 +2195,7 @@
         const gam_climb_raw = gam_trim + K_p * e_M;
         const gam_climb = clamp(gam_climb_raw, gam_min, gam_max);
 
-        // 3. C1-smooth linear-parabolic flare
+        // 3. C1-smooth linear-parabolic flare curve
         const dh_lin = a_flare / (V_g * V_g * K_h * K_h);
         let gam_flare;
         if (cfg.v21Flare) {
@@ -2211,7 +2208,7 @@
             : Math.max(K_h * dh, -gam_over_max);
         }
 
-        // 4. Noise-immune max_thrust & Schmitt-hysteresis er_backstop
+        // 4. Evaluate ER overspeed backstop BEFORE selecting gamma_cmd (v3.2 single-owner)
         const gam_cap_hi = Math.min(gam_max, gam_flare);
         if (cruise_latched) {
           er_backstop = false;
@@ -2224,24 +2221,24 @@
             er_backstop = false;
           }
         }
-        const max_thrust = !(cruise_latched || er_backstop);
 
-        // Capture arbitration (with v3.1 review fix vs stock v3.1 sticky-backstop bug)
+        // Capture arbitration (v3.2 clean vs legacy v3.1 sticky-backstop bug)
         let in_flare, gam_cmd;
         if (cfg.buggyCapture) {
           in_flare = (gam_flare <= gam_climb) || (dh <= dh_lin);
           gam_cmd = (dh <= dh_lin) ? gam_flare : Math.min(gam_climb, gam_flare);
         } else if (cruise_latched) {
           in_flare = true;
-          gam_cmd = Math.min(gam_flare, gam_max);
+          gam_cmd = gam_cap_hi; // min(gam_flare, gam_max)
         } else if (!stickyBug && er_backstop) {
-          // Patched v3.1: strict single-owner arbitration — ER holds M_d, gamma rides climb/flare ceiling
+          // v3.2: ER holds M_d; gamma rides climb/flare ceiling (strict single-owner)
           in_flare = (gam_flare <= gam_max);
           gam_cmd = gam_cap_hi;
         } else {
           in_flare = (gam_flare <= gam_climb);
           gam_cmd = Math.min(gam_climb, gam_flare);
         }
+        const max_thrust = !(cruise_latched || er_backstop);
 
         if (er_backstop && !in_flare && gam_climb_raw < gam_cap_hi - 0.5 * DEG) {
           crawlTime += dt;
@@ -2350,7 +2347,7 @@
     }
 
     // =========================================================================
-    // STATE (v3.1 CLOSED-LOOP ER DEFAULTS)
+    // STATE (v3.2 CLOSED-LOOP ER DEFAULTS)
     // =========================================================================
     const defaultCfg = {
       h0: 2100, M0: 2.10, h0_nom: 2100, M0_nom: 2.10,
@@ -2556,23 +2553,23 @@
     document.getElementById('btnGlobalReset').addEventListener('click', () => {
       applySimPreset('nominal', true);
       applyMcPreset('nominalSweep', true);
-      showToast(state.lang === 'he' ? '↺ אופס לברירות מחדל v3.1' : '↺ Reset to v3.1 defaults');
+      showToast(state.lang === 'he' ? '↺ אופס לברירות מחדל v3.2' : '↺ Reset to v3.2 defaults');
     });
 
     // =========================================================================
-    // TAB 1: PRESETS & CONTROLS (v3.1 CLOSED-LOOP ER + 0°–50° GAM0!)
+    // TAB 1: PRESETS & CONTROLS (v3.2 CLOSED-LOOP ER + 0°–50° GAM0!)
     // =========================================================================
     const SIM_PRESETS = [
-      { key: 'nominal', he: ['נומינלי (v3.1 ER)', 'ΔM_flare=0 מעוגן ישירות ל-M_d: חוג ER סגור (φ∈[0.35,0.90]) מוריד דחף אוטומטית ב-h_d עם מיתוג יחיד!'], en: ['Nominal (v3.1 ER)', 'ΔM_flare=0 anchored on M_d: closed-loop ER (φ∈[0.35,0.90]) hands off cleanly at h_d in one transition!'], patch: { ...defaultCfg } },
+      { key: 'nominal', he: ['נומינלי (v3.2 ER)', 'ΔM_flare=0 מעוגן ישירות ל-M_d: חוג ER סגור (φ∈[0.35,0.90]) מוריד דחף אוטומטית ב-h_d עם מיתוג יחיד!'], en: ['Nominal (v3.2 ER)', 'ΔM_flare=0 anchored on M_d: closed-loop ER (φ∈[0.35,0.90]) hands off cleanly at h_d in one transition!'], patch: { ...defaultCfg } },
       { key: 'hot135', he: ['דחף חם 1.35× + רעש', 'מבחן סעיף 6 של המפרט (1.35× T, σ_M=0.005): er_backstop מוריד max_thrust פעם אחת ללא רעידות!'], en: ['Hot 1.35× + Noise', 'Spec Section 6 benchmark (1.35× T, σ_M=0.005): single clean max_thrust transition with zero chatter!'], patch: { ...defaultCfg, thrustScale: 1.35, sigma_M: 0.005 } },
-      { key: 'stickyDemo', he: ['מסירה שטוחה חמה (תיקון v3.1)', 'h₀=10km, M₀=2.96, γ₀=0°, T=1.25×: ב-v3.1 מתוקן ננעל ב-44s! הפעל באג er_backstop בלשונית 5 לראות זחילה!'], en: ['Shallow Hot Handoff (v3.1 Fix)', 'h₀=10km, M₀=2.96, γ₀=0°, 1.25× T: locks cleanly at 44s with fix! Toggle er_backstop bug in Tab 5 to see crawl!'], patch: { ...defaultCfg, h0: 10000, M0: 2.96, h0_nom: 2100, M0_nom: 2.10, gam0_deg: 0.0, thrustScale: 1.25, sigma_M: 0.005 } },
+      { key: 'stickyDemo', he: ['מסירה שטוחה חמה (v3.2)', 'h₀=10km, M₀=2.96, γ₀=0°, T=1.25×: ב-v3.2 (γ מוצמד + dM_clear=0.025) ננעל ב-44s! הפעל באג v3.1 בלשונית 5 לראות זחילה!'], en: ['Shallow Hot Handoff (v3.2)', 'h₀=10km, M₀=2.96, γ₀=0°, 1.25× T: locks cleanly at 44s in v3.2! Toggle legacy v3.1 bug in Tab 5 to see crawl!'], patch: { ...defaultCfg, h0: 10000, M0: 2.96, h0_nom: 2100, M0_nom: 2.10, gam0_deg: 0.0, thrustScale: 1.25, sigma_M: 0.005 } },
       { key: 'coldArrival', he: ['דחף חלש 0.90× (הגעה איטית)', 'מגיע ל-h_d מתחת ל-M_d: cruise_latched ננעל, ER נשאר רווי ב-φ=0.90 בטיסה ישרה ומשחרר כשהמאך מגיע ל-M_d.'], en: ['Cold Thrust 0.90× (Low-T)', 'Arrives at h_d below M_d: cruise_latched holds level while ER saturates at φ=0.90 until M reaches M_d.'], patch: { ...defaultCfg, thrustScale: 0.90 } },
       { key: 'steep50', he: ['שיגור תלול 50° (Pushover)', 'הפרדה תלולה ב-γ₀=50°: Pushover חלק ב-1.5g₀ עם max_thrust=true ואינטגרטור קפוא מעל M_min!'], en: ['Steep 50° Pushover', 'Steep γ₀=50° booster handoff: smooth 1.5g₀ pushover holding max_thrust=true above M_min!'], patch: { ...defaultCfg, gam0_deg: 50.0, M0: 2.25, M0_nom: 2.10 } },
       { key: 'unthrottled', he: ['השוואת v3.0 (φ_min=0.90 קבוע)', 'נועלים φ_min=0.90 (ללא מצערת ER) ב-ΔM_flare=0 + 1.07× T: Overspeed Lockout! הורד φ_min ל-0.35 להצלה!'], en: ['Fixed-ER v3.0 (φ_min=0.90)', 'Locking φ_min=0.90 (unthrottled) at ΔM_flare=0 & 1.07× T locks out! Lower φ_min to 0.35 to rescue!'], patch: { ...defaultCfg, thrustScale: 1.07, dM_flare: 0.00, phi_min: 0.90 } }
     ];
 
     const MC_PRESETS = [
-      { key: 'nominalSweep', he: ['פיזורת v3.1 (±10% T, σ_M=0.005)', 'בדיקת מפרט v3.1 עם ER סגור, פיזורות דחף/גרר/מסירה ורעש מאך σ_M=0.005 (אפס רעידות!).'], en: ['v3.1 Spec Sweep (±10% T, σ=0.005)', 'Standard v3.1 closed-loop ER sweep with dispersions and σ_M=0.005 Mach noise (zero chatter!).'], patch: { N: 60, dT_pct: 10.0, dD_pct: 4.0, dM0: 0.16, dh0: 700, dgam0: 6.0, sigma_M: 0.005, a_flare_g: 0.80, dM_flare: 0.00, phi_min: 0.35, tau_phi: 0.50, omega_c: 0.10, tau_gam: 1.50 } },
+      { key: 'nominalSweep', he: ['פיזורת v3.2 (±10% T, σ_M=0.005)', 'בדיקת מפרט v3.2 עם ER סגור, פיזורות דחף/גרר/מסירה ורעש מאך σ_M=0.005 (אפס רעידות!).'], en: ['v3.2 Spec Sweep (±10% T, σ=0.005)', 'Standard v3.2 closed-loop ER sweep with dispersions and σ_M=0.005 Mach noise (zero chatter!).'], patch: { N: 60, dT_pct: 10.0, dD_pct: 4.0, dM0: 0.16, dh0: 700, dgam0: 6.0, sigma_M: 0.005, a_flare_g: 0.80, dM_flare: 0.00, phi_min: 0.35, tau_phi: 0.50, omega_c: 0.10, tau_gam: 1.50 } },
       { key: 'extremeStress', he: ['דחף חם ±15% + ER איטי (τ_φ=1.5s)', 'פיזורות קיצון עם פיגור דלק איטי (τ_φ=1.5s) — בדוק איך ER סגור + a_flare שומרים על הצלחה גבוהה!'], en: ['Hot ±15% T + Slow ER (τ_φ=1.5s)', 'Extreme thrust dispersions with slow fuel actuator (τ_φ=1.5s)—tune a_flare or τ_φ to hit ≥95% pass!'], patch: { N: 120, dT_pct: 15.0, dD_pct: 5.0, dM0: 0.22, dh0: 900, dgam0: 8.0, sigma_M: 0.005, a_flare_g: 0.80, dM_flare: 0.00, phi_min: 0.35, tau_phi: 1.50, omega_c: 0.10, tau_gam: 1.50 } },
       { key: 'steepSweep', he: ['שיגור תלול (45° ± 8°)', 'אנסמבל של 120 שיגורים תלולים עם Pushover מבוקר, ER סגור והגנת M_min.'], en: ['Steep Launch (45° ± 8°)', '120 steep booster handoffs testing Pushover anti-windup, closed-loop ER, and M_min floor.'], patch: { N: 120, dT_pct: 10.0, dD_pct: 4.0, dM0: 0.14, dh0: 700, dgam0: 8.0, sigma_M: 0.003, a_flare_g: 0.90, dM_flare: 0.00, phi_min: 0.35, tau_phi: 0.50, omega_c: 0.10, tau_gam: 1.50 } },
       { key: 'v30Compare', he: ['השוואת v3.0 ללא ER (φ_min=0.90)', '120 טיסות עם φ קבוע (0.90) ו-ΔM_flare=0 — צפה בקריסת Overspeed ואז הורד φ_min ל-0.35!'], en: ['Unthrottled v3.0 (φ_min=0.90)', '120 flights with fixed φ=0.90 & ΔM_flare=0—watch Overspeed failures vanish as you lower φ_min!'], patch: { N: 120, dT_pct: 9.0, dD_pct: 5.0, dM0: 0.18, dh0: 800, dgam0: 6.0, sigma_M: 0.003, a_flare_g: 0.80, dM_flare: 0.00, phi_min: 0.90, tau_phi: 0.50, omega_c: 0.10, tau_gam: 1.50 } }
@@ -2648,7 +2645,7 @@
       updateLegacyBanner();
       recomputeSim(false);
       markMcDirty();
-      showToast(state.lang === 'he' ? 'חזרנו ל-v3.1 נקי (מתוקן)' : 'Restored clean patched v3.1');
+      showToast(state.lang === 'he' ? 'חזרנו ל-v3.2 נקי' : 'Restored clean v3.2');
     }
 
     const simCtrl = {};
@@ -2717,7 +2714,7 @@
         fmt: v => `M ${v.toFixed(2)}`, onChange: v => { state.cfg.Md = v; recomputeSim(false); markMcDirty(); }
       });
 
-      // Controller Knobs & Closed-Loop ER Tuning (v3.1!)
+      // Controller Knobs & Closed-Loop ER Tuning (v3.2!)
       simCtrl.tau_phi = createRangeControl(ctrl, { labelHe: 'פיגור ER/דלק <span class="ltr mono">τ_φ</span>', labelEn: 'ER Fuel Lag <span class="ltr mono">τ_φ</span>', help: 'sl_tau_phi', min: 0.2, max: 2.0, step: 0.1, value: state.cfg.tau_phi, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.cfg.tau_phi = v; state.mc.tau_phi = v; if (mcCtrl.tau_phi) mcCtrl.tau_phi.setValue(v); recomputeSim(false); markMcDirty(); } });
       simCtrl.dM_guard = createRangeControl(ctrl, { labelHe: 'הגנת Overspeed <span class="ltr mono">ΔM_guard</span>', labelEn: 'Overspeed Guard <span class="ltr mono">ΔM_guard</span>', help: 'sl_dM_guard', min: 0.02, max: 0.10, step: 0.01, value: state.cfg.dM_guard, fmt: v => `+${v.toFixed(2)}`, onChange: v => { state.cfg.dM_guard = v; recomputeSim(false); } });
       simCtrl.dM_flare = createRangeControl(ctrl, { labelHe: 'מרווח פלר <span class="ltr mono">ΔM_flare</span>', labelEn: 'Flare Bias <span class="ltr mono">ΔM_flare</span>', help: 'sl_dM_flare', min: 0, max: 0.12, step: 0.005, value: state.cfg.dM_flare, fmt: v => v.toFixed(3), onChange: v => { state.cfg.dM_flare = v; recomputeSim(false); } });
@@ -2754,7 +2751,7 @@
         recomputeSim(true);
         markMcDirty();
         setActiveTab('sim');
-        showToast(state.lang === 'he' ? 'הופעלה הדגמת באג er_backstop דביק (זחילה + רעידות)' : 'Loaded stock v3.1 sticky er_backstop bug demo');
+        showToast(state.lang === 'he' ? 'הופעלה הדגמת באג v3.1 (er_backstop דביק)' : 'Loaded legacy v3.1 sticky er_backstop bug demo');
       });
       document.getElementById('btnDemoDhLin').addEventListener('click', () => {
         Object.assign(state.cfg, defaultCfg, { M0: 2.00, M0_nom: 2.10, thrustScale: 0.89, buggyCapture: true });
@@ -2881,11 +2878,13 @@
       if (!s || !cur) return;
       const pt = cur.pt, he = state.lang === 'he';
 
-      // Operating-Point (T - D)/m + Cruise Equivalence Ratio (phi_cruise) live balance card
+      // Operating-Point (T - D)/m + Cruise Equivalence Ratio (phi_cruise) + v3.2 Offline Inlet Margin
       const p0 = ramjetAccel(state.cfg.h0, state.cfg.M0, state.cfg.thrustScale, state.cfg.dragScale, PHI_MAX);
       const pd = ramjetAccel(state.cfg.hd, state.cfg.Md, state.cfg.thrustScale, state.cfg.dragScale, PHI_MAX);
       const phiCruise = solveCruisePhi(state.cfg.hd, state.cfg.Md, state.cfg.thrustScale, state.cfg.dragScale);
       const phiMin = state.cfg.phi_min;
+      const Mref0 = (state.cfg.Md - state.cfg.dM_flare) - s.s_climb * Math.max(state.cfg.hd - state.cfg.h0, 0.0);
+      const inletMarginOk = Mref0 > state.cfg.M_min;
       const c0 = p0.A > 0.4 ? 'var(--success)' : 'var(--error)';
       const cd = pd.A > 0.4 ? 'var(--success)' : 'var(--error)';
       const erFeas = phiCruise >= phiMin && phiCruise <= PHI_MAX;
@@ -2905,6 +2904,7 @@
         </div>
         ${pd.A <= 0.4 ? `<div class="text-xs font-semibold" style="color:var(--error)">${he ? '⚠ הגרר חזק מדי ליעד זה — הורד גרר (D) או העלה דחף (T)!' : '⚠ Drag too high for this cruise point — lower Drag (D) or raise Thrust (T)!'}</div>` : ''}
         ${phiMin < PHI_MAX - 1e-4 && phiCruise < phiMin ? `<div class="text-xs font-semibold" style="color:var(--error)">${he ? `⚠ φ_cruise (${phiCruise.toFixed(2)}) מתחת ל-φ_min (${phiMin.toFixed(2)}) — סכנת Overspeed/כיבוי עני!` : `⚠ φ_cruise (${phiCruise.toFixed(2)}) below φ_min (${phiMin.toFixed(2)}) — lean-blowout / overspeed risk!`}</div>` : ''}
+        ${!inletMarginOk ? `<div class="text-xs font-semibold" style="color:var(--error)">${he ? `⚠ בדיקת כונס אופליין (v3.2): M_ref(h₀)=${Mref0.toFixed(2)} ≤ M_min (${state.cfg.M_min.toFixed(2)}) — אין רצפת זמן-ריצה ב-v3.2!` : `⚠ Offline inlet check (v3.2): M_ref(h₀)=${Mref0.toFixed(2)} ≤ M_min (${state.cfg.M_min.toFixed(2)}) — no runtime floor in v3.2!`}</div>` : ''}
       `;
 
       const verdictText = s.passed ? T('verdict_pass')
@@ -2943,12 +2943,12 @@
       let msg = '';
       if (state.cfg.stickyBackstopBug && (s.crawlTime > 3.0 || s.rapidChatter > 0)) {
         msg = he
-          ? `<strong style="color:var(--error)">באג ביקורת v3.1 (er_backstop דביק) נתפס!</strong> זחילה במצערת חלקית למשך <span class="ltr mono font-bold">${s.crawlTime.toFixed(1)}s</span>, מיתוגי <span class="ltr mono">max_thrust</span>: <span class="ltr mono font-bold">${s.mtTransitions}</span> (רעידות: ${s.rapidChatter}), דלק: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>${!s.cruiseLatchedEnd ? ', <strong>cruise_latched לא ננעל!</strong>' : ''}. לחץ <strong>"חזור ל-v3.1 נקי"</strong> להפעלת התיקון!`
-          : `<strong style="color:var(--error)">Stock v3.1 sticky er_backstop bug caught!</strong> Partial-throttle crawl for <span class="ltr mono font-bold">${s.crawlTime.toFixed(1)}s</span>, <span class="ltr mono">max_thrust</span> switches: <span class="ltr mono font-bold">${s.mtTransitions}</span> (chatter: ${s.rapidChatter}), fuel: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>${!s.cruiseLatchedEnd ? ', <strong>cruise_latched never latched!</strong>' : ''}. Click <strong>"Back to clean v3.1"</strong> to apply the fix!`;
+          ? `<strong style="color:var(--error)">באג v3.1 (תוקן ב-v3.2 — er_backstop דביק) נתפס!</strong> זחילה במצערת חלקית למשך <span class="ltr mono font-bold">${s.crawlTime.toFixed(1)}s</span>, מיתוגי <span class="ltr mono">max_thrust</span>: <span class="ltr mono font-bold">${s.mtTransitions}</span> (רעידות: ${s.rapidChatter}), דלק: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>${!s.cruiseLatchedEnd ? ', <strong>cruise_latched לא ננעל!</strong>' : ''}. לחץ <strong>"חזור ל-v3.2 נקי"</strong> להפעלת התיקון!`
+          : `<strong style="color:var(--error)">Legacy v3.1 bug (fixed in v3.2 — sticky er_backstop) caught!</strong> Partial-throttle crawl for <span class="ltr mono font-bold">${s.crawlTime.toFixed(1)}s</span>, <span class="ltr mono">max_thrust</span> switches: <span class="ltr mono font-bold">${s.mtTransitions}</span> (chatter: ${s.rapidChatter}), fuel: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>${!s.cruiseLatchedEnd ? ', <strong>cruise_latched never latched!</strong>' : ''}. Click <strong>"Back to clean v3.2"</strong> to restore the fix!`;
       } else if (state.cfg.buggyCapture && s.maxDhLinJump > 0.05) {
         msg = he
           ? `<strong style="color:var(--error)">באג dh ≤ dh_lin נתפס!</strong> נמדדה קפיצה של <span class="ltr mono font-bold">+${s.maxDhLinJump.toFixed(3)}°</span> ב-<span class="ltr mono">γ_cmd</span> בחציית <span class="ltr mono">dh_lin</span>. כבה את הבאג והמעבר יהפוך חלק.`
-          : `<strong style="color:var(--error)">dh ≤ dh_lin bug triggered!</strong> Command jumped <span class="ltr mono font-bold">+${s.maxDhLinJump.toFixed(3)}°</span> crossing <span class="ltr mono">dh_lin</span>. Uncheck the bug for smooth v3.1 capture.`;
+          : `<strong style="color:var(--error)">dh ≤ dh_lin bug triggered!</strong> Command jumped <span class="ltr mono font-bold">+${s.maxDhLinJump.toFixed(3)}°</span> crossing <span class="ltr mono">dh_lin</span>. Uncheck the bug for smooth v3.2 capture.`;
       } else if (s.minMachViolated) {
         msg = he
           ? `<strong style="color:var(--error)">חריגת מהירות מינימום (M &lt; M_min):</strong> המהירות ירדה ל-<span class="ltr mono">M=${s.minM.toFixed(3)}</span> מתחת לסף המותר <span class="ltr mono">${state.cfg.M_min.toFixed(2)}</span> (סכנת Unstart). העלה <span class="ltr mono">M₀</span>, הקטן <span class="ltr mono">γ₀</span> או הורד גרר <span class="ltr mono">D</span>.`
@@ -2958,13 +2958,13 @@
           ? `<strong style="color:var(--error)">נעילת Overspeed:</strong> המנוע ירד לגבול <span class="ltr mono">φ_min=${state.cfg.phi_min.toFixed(2)}</span> ועדיין <span class="ltr mono">T &gt; D</span> (הגיע ל-<span class="ltr mono">M=${s.M_at_hd.toFixed(3)}</span>). הורד <span class="ltr mono">φ_min</span> (ל-0.35), העלה <span class="ltr mono">a_flare</span> או הוסף <span class="ltr mono">ΔM_flare</span>!`
           : `<strong style="color:var(--error)">Overspeed Lockout:</strong> ER bottomed out at <span class="ltr mono">φ_min=${state.cfg.phi_min.toFixed(2)}</span> with <span class="ltr mono">T &gt; D</span> (<span class="ltr mono">M=${s.M_at_hd.toFixed(3)}</span>). Lower <span class="ltr mono">φ_min</span> (to 0.35), raise <span class="ltr mono">a_flare</span>, or add <span class="ltr mono">ΔM_flare</span>!`;
       } else if (s.passed) {
-        const earlyNoteHe = s.endBeforeMtFalse ? ' · <span style="color:var(--warning)">הערת ביקורת: end_flag נדלק לפני חציית h_d (max_thrust=true)</span>' : '';
-        const earlyNoteEn = s.endBeforeMtFalse ? ' · <span style="color:var(--warning)">Review note: end_flag asserted before h_d (max_thrust=true)</span>' : '';
+        const earlyNoteHe = s.endBeforeMtFalse ? ' · <span style="color:var(--warning)">הערת v3.2: end_flag נדלק לפני h_d (max_thrust=true) — השיוט לוקח בעלות ER מיידית</span>' : '';
+        const earlyNoteEn = s.endBeforeMtFalse ? ' · <span style="color:var(--warning)">v3.2 note: end_flag asserted before h_d (max_thrust=true) — cruise takes ER unconditionally</span>' : '';
         const leanNoteHe = (state.cfg.phi_min < PHI_MAX - 0.01 && s.minPhi <= state.cfg.phi_min + 0.01) ? ` · <span style="color:var(--warning)">φ נגע ב-φ_min=${state.cfg.phi_min.toFixed(2)}</span>` : '';
         const leanNoteEn = (state.cfg.phi_min < PHI_MAX - 0.01 && s.minPhi <= state.cfg.phi_min + 0.01) ? ` · <span style="color:var(--warning)">φ hit φ_min=${state.cfg.phi_min.toFixed(2)} rail</span>` : '';
         msg = he
-          ? `<strong style="color:var(--success)">הצלחה נקייה (v3.1 ER):</strong> ננעל ב-<span class="ltr mono">t=${s.endT.toFixed(1)}s</span> (<span class="ltr mono">M_max=${s.maxM.toFixed(3)}</span>, מינימום <span class="ltr mono">φ=${s.minPhi.toFixed(2)}</span>, מיתוגים: <span class="ltr mono">${s.mtTransitions}</span>, דלק: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>, גלישה <span class="ltr mono">${s.overshoot.toFixed(1)}m</span>)${leanNoteHe}${earlyNoteHe}.`
-          : `<strong style="color:var(--success)">Clean Target Lock (v3.1 ER):</strong> Captured at <span class="ltr mono">t=${s.endT.toFixed(1)}s</span> (<span class="ltr mono">M_max=${s.maxM.toFixed(3)}</span>, min <span class="ltr mono">φ=${s.minPhi.toFixed(2)}</span>, switches: <span class="ltr mono">${s.mtTransitions}</span>, fuel: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>, over <span class="ltr mono">${s.overshoot.toFixed(1)}m</span>)${leanNoteEn}${earlyNoteEn}.`;
+          ? `<strong style="color:var(--success)">הצלחה נקייה (v3.2 ER):</strong> ננעל ב-<span class="ltr mono">t=${s.endT.toFixed(1)}s</span> (<span class="ltr mono">M_max=${s.maxM.toFixed(3)}</span>, מינימום <span class="ltr mono">φ=${s.minPhi.toFixed(2)}</span>, מיתוגים: <span class="ltr mono">${s.mtTransitions}</span>, דלק: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>, גלישה <span class="ltr mono">${s.overshoot.toFixed(1)}m</span>)${leanNoteHe}${earlyNoteHe}.`
+          : `<strong style="color:var(--success)">Clean Target Lock (v3.2 ER):</strong> Captured at <span class="ltr mono">t=${s.endT.toFixed(1)}s</span> (<span class="ltr mono">M_max=${s.maxM.toFixed(3)}</span>, min <span class="ltr mono">φ=${s.minPhi.toFixed(2)}</span>, switches: <span class="ltr mono">${s.mtTransitions}</span>, fuel: <span class="ltr mono">${s.climbFuel.toFixed(2)}</span>, over <span class="ltr mono">${s.overshoot.toFixed(1)}m</span>)${leanNoteEn}${earlyNoteEn}.`;
       } else {
         msg = he
           ? `<strong style="color:var(--warning)">לא הגיע לתיבת היעד:</strong> ייתכן שהגרר חזק מדי ביחס לדחף בנקודת העבודה הזו — בדוק את תיבת <span class="ltr mono">(T−D)/m</span> והורד גרר או העלה דחף.`
@@ -3046,13 +3046,13 @@
       ctx.fillRect(cxT - drawW / 2, cyT - drawH / 2, drawW, drawH);
       ctx.strokeRect(cxT - drawW / 2, cyT - drawH / 2, drawW, drawH);
 
-      // M_ref(h) (floored above M_min + 0.03)
+      // M_ref(h) (exact v3.2 linear target-anchored schedule — no runtime M_min floor)
       ctx.save(); ctx.strokeStyle = P.c3; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
       ctx.beginPath();
       for (let i = 0; i <= 40; i++) {
         const alt = hMin + (i / 40) * (hMax - hMin);
         const dhAlt = Math.max(state.cfg.hd - alt, 0);
-        const mr = Math.min(s.M_d_star, Math.max(s.M_d_star - s.s_climb * dhAlt, M_min + 0.03));
+        const mr = s.M_d_star - s.s_climb * dhAlt;
         const x = xOf(alt), y = yOf(clamp(mr, mMin, mMax));
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
@@ -4051,15 +4051,15 @@
     }
 
     // =========================================================================
-    // TAB 5: LIVE MATLAB (v3.1), CHALLENGES & GLOSSARY
+    // TAB 5: LIVE MATLAB (v3.2), CHALLENGES & GLOSSARY
     // =========================================================================
     const CODE_BLOCKS = [
-      { he: '1. נעילת שיוט ותזמון (h, M) מעוגן ל-M_d', en: '1. Cruise Latch & M_d-Anchored Schedule', lines: ['if dh <= 0: state.cruise_latched = true; end', 'M_ref = max(params.M_d - params.s_climb * max(dh, 0), M_min + 0.03);', 'e_M = in.M - M_ref;'], live: pt => `latch=${pt.cruise_latched}, M_ref=${pt.M_ref.toFixed(3)}, e_M=${pt.e_M >= 0 ? '+' : ''}${pt.e_M.toFixed(3)}`, exHe: 'ב-v3.1 מבוטל ΔM_flare=0 ו-M_ref מעוגן ישירות ל-M_d (מעל רצפת M_min). חציית h_d נועלת קבוע את cruise_latched.', exEn: 'v3.1 drops ΔM_flare (0) and anchors M_ref directly on M_d (clamped above M_min). Crossing h_d permanently latches cruise_latched.' },
+      { he: '1. נעילת שיוט ותזמון (h, M) מעוגן ל-M_d', en: '1. Cruise Latch & M_d-Anchored Schedule', lines: ['if dh <= 0.0: state.cruise_latched = true; end', 'M_ref = params.M_d - params.s_climb * max(dh, 0.0);', 'e_M   = in.M - M_ref;'], live: pt => `latch=${pt.cruise_latched}, M_ref=${pt.M_ref.toFixed(3)}, e_M=${pt.e_M >= 0 ? '+' : ''}${pt.e_M.toFixed(3)}`, exHe: 'ב-v3.2 מבוטל ΔM_flare=0 ו-M_ref מעוגן ישירות ל-M_d ללא רצפת זמן-ריצה (מרווח כונס נבדק אופליין). חציית h_d נועלת קבוע את cruise_latched.', exEn: 'v3.2 drops ΔM_flare (0) and anchors M_ref directly on M_d with no runtime floor (inlet margin verified offline). Crossing h_d permanently latches cruise_latched.' },
       { he: '2. בקר PI מתוזמן-הגבר (ללא גזירת מאך)', en: '2. Gain-Scheduled PI Climb Law', lines: ['V = max(in.M * a_snd, 1.0);  G_sens = (g0 / a_snd) + s_climb * V;', 'K_p = omega_c / (G_sens * max(cos(in.gamma), 0.2));', 'gamma_climb = clamp(gamma_trim + K_p * e_M, 0°, 30°);'], live: pt => `K_p=${(pt.K_p * RAD2DEG).toFixed(1)}°/M, γ_cl=${(pt.gam_climb * RAD2DEG).toFixed(1)}°`, exHe: 'קלט in.a_snd ישיר מבטל חילוק ב-in.M רועש; האיבר s_climb·V מגדיל רגישות פי 2.47× (G_sens=0.0822) ושומר PM גבוה.', exEn: 'Direct in.a_snd removes division by noisy in.M; s_climb·V boosts G_sens 2.47× (0.0822) for high Phase Margin and tropospheric stability.' },
       { he: '3. פלר חלק C¹ (Linear-Parabolic)', en: '3. C¹-Smooth Linear-Parabolic Flare', lines: ['dh_lin = a_flare / (V^2 * K_h^2);', 'if dh > dh_lin: gamma_flare = 2*asin(sqrt(a_flare*(dh - 0.5*dh_lin)/(2*V^2)));', 'else: gamma_flare = max(K_h * dh, -2°);'], live: pt => `dh=${pt.dh.toFixed(0)}m, dh_lin=${pt.dh_lin.toFixed(1)}m, γ_fl=${(pt.gam_flare * RAD2DEG).toFixed(1)}°`, exHe: 'תפר חלק (C¹) ב-dh_lin ≈ 39.6m שומר ריסון קבוע ζ=0.612 גם כ-altitude hold סימטרי לאחר cruise_latched.', exEn: 'Smooth C¹ splice at dh_lin ≈ 39.6 m holds damping steady at ζ = 0.612 and serves as the latched cruise altitude hold.' },
-      { he: '4. בוררות ER וגיבוי היסטרזיס (v3.1 + תיקון)', en: '4. ER Arbitration & Hysteresis Backstop (v3.1 + Fix)', lines: ['gam_cap_hi = min(gam_max, gamma_flare);', 'engage: (M >= M_d + dM_guard) || (M >= M_d && gamma_climb_raw >= gam_cap_hi)', 'release: (M <= M_d - dM_clear) && (gamma_climb_raw < gam_cap_hi - 2°)', 'max_thrust = ~(cruise_latched || er_backstop);  % Fix: pin gamma_cmd = gam_cap_hi'], live: pt => `max_T=${pt.max_thrust}, bs=${pt.er_backstop}, φ=${(pt.phi || 0.9).toFixed(2)}`, exHe: 'בוררות בעלים יחיד: תיקון הביקורת מצמיד γ_cmd = gam_cap_hi בזמן er_backstop ומגדיל dM_clear = 0.025 (מונע זחילה ורעידות!).', exEn: 'Strict single-owner arbitration: review fix pins γ_cmd = gam_cap_hi during er_backstop and raises dM_clear = 0.025 (eliminates crawl & chatter!).' },
+      { he: '4. בוררות ER וגיבוי היסטרזיס (v3.2 — סדר הערכה מתוקן)', en: '4. ER Arbitration & Hysteresis Backstop (v3.2)', lines: ['gam_cap_hi = min(gam_max, gamma_flare);', 'engage:  (M >= M_d + dM_guard) || (M >= M_d && gamma_climb_raw >= gam_cap_hi)', 'release: (M <= M_d - 0.025) && (gamma_climb_raw < gam_cap_hi - 2°)', 'if cruise_latched || er_backstop: gamma_cmd = gam_cap_hi; else: min(gamma_climb, gamma_flare);', 'max_thrust = ~(cruise_latched || er_backstop);'], live: pt => `max_T=${pt.max_thrust}, bs=${pt.er_backstop}, φ=${(pt.phi || 0.9).toFixed(2)}`, exHe: 'בוררות בעלים יחיד (v3.2): er_backstop מוערך לפני γ_cmd ומצמיד γ_cmd = gam_cap_hi (יחד עם dM_clear = 0.025 ≥ 5σ_M) — אפס זחילה ואפס רעידות!', exEn: 'Strict single-owner arbitration (v3.2): er_backstop is evaluated before γ_cmd and pins γ_cmd = gam_cap_hi (with dM_clear = 0.025 ≥ 5σ_M) — zero crawl & zero chatter!' },
       { he: '5. אינטגרטור מבוקר-שערים (+ שער max_thrust)', en: '5. Gated Integral Trim (+ ER Ownership Lock)', lines: ['if (~in_pushover) && (~in_flare) && (~is_sat) && max_thrust:', '    gamma_trim = clamp(gamma_trim + omega_i * K_p * e_M * dt, 0°, 30°);'], live: pt => `trim=${(pt.gam_trim * RAD2DEG).toFixed(2)}°, mt=${pt.max_thrust}`, exHe: 'נעצר אוטומטית ב-Pushover, Flare, רוויה או כש-ER שולט במהירות (max_thrust = false) למניעת Windup.', exEn: 'Automatically frozen during pushover, flare, saturation, or whenever ER owns Mach (max_thrust = false) to prevent windup.' },
-      { he: '6. תנאי סיום (Terminal Box)', en: '6. Terminal Acceptance Box', lines: ['end_flag = (|dh| <= 150) && (|M_d - M| <= 0.03) && (|gamma| <= 1°);'], live: pt => pt.end_flag ? 'TRUE ✓' : 'false', exHe: 'מאמת הגעה בטוחה לגובה, מאך וטיסה ישרה. בביקורת צוין שבדחף חלש הוא עשוי להידלק לפני h_d (max_thrust=true).', exEn: 'Verifies altitude, Mach, and level flight simultaneously. Review notes it can fire just before h_d on cold-thrust arrivals.' }
+      { he: '6. תנאי סיום ומסירת ER לשיוט (Terminal Box)', en: '6. Terminal Acceptance Box & Cruise Handoff', lines: ['end_flag = (|dh| <= 150) && (|M_d - M| <= 0.03) && (|gamma| <= 1°);'], live: pt => pt.end_flag ? 'TRUE ✓' : 'false', exHe: 'מאמת הגעה בטוחה לגובה, מאך וטיסה ישרה. לפי סעיף 2 ב-v3.2, שיוט לוקח בעלות ER מיידית ב-end_flag ללא תלות ב-max_thrust.', exEn: 'Verifies altitude, Mach, and level flight simultaneously. Per v3.2 Section 2, downstream cruise takes ER ownership unconditionally on end_flag regardless of max_thrust.' }
     ];
 
     function renderMatlabCode() {
@@ -4089,7 +4089,7 @@
     function renderChallengesList() {
       const he = state.lang === 'he';
       const items = [
-        { id: 1, ttl: he ? '1. מבחן מפרט v3.1: דחף חם 1.35× + רעש σ_M=0.005' : '1. v3.1 Benchmark: 1.35× Hot Thrust + σ_M=0.005', desc: he ? 'טען דחף 1.35× עם רעש מאך 0.005 ואמת נעילה נקייה עם מיתוג יחיד של max_thrust (0 רעידות) ו-M_max ≤ 2.97.' : 'Load 1.35× thrust with σ_M = 0.005 and verify clean lock with ≤1 max_thrust switch (0 chatter) and M_max ≤ 2.97.', btn: he ? 'טען לסימולטור 3-DOF →' : 'Load in 3-DOF →' },
+        { id: 1, ttl: he ? '1. מבחן מפרט v3.2: דחף חם 1.35× + רעש σ_M=0.005' : '1. v3.2 Benchmark: 1.35× Hot Thrust + σ_M=0.005', desc: he ? 'טען דחף 1.35× עם רעש מאך 0.005 ואמת נעילה נקייה עם מיתוג יחיד של max_thrust (0 רעידות) ו-M_max ≤ 2.97.' : 'Load 1.35× thrust with σ_M = 0.005 and verify clean lock with ≤1 max_thrust switch (0 chatter) and M_max ≤ 2.97.', btn: he ? 'טען לסימולטור 3-DOF →' : 'Load in 3-DOF →' },
         { id: 2, ttl: he ? '2. הצל 95%+ במונטה קרלו (±15% T, ER איטי τ_φ=1.5s)' : '2. Hit ≥95% Pass & 0 Chatter (±15% T, τ_φ=1.5s)', desc: he ? 'טען מבחן קיצון עם פיגור דלק איטי ורעש מאך, וכוון a_flare / τ_φ עד ≥95% הצלחה ו-0 רעידות ER!' : 'Load Hot ±15% T + Slow ER (τ_φ=1.5s), then tune a_flare or τ_φ until Pass ≥ 95% with 0 chatter!', btn: he ? 'טען למונטה קרלו →' : 'Load in Monte Carlo →' },
         { id: 3, ttl: he ? '3. יציבות פאזה ב-14 km עם τ_ext = 0.5 s' : '3. Stabilize Phase Margin at 14 km (τ_ext=0.5s)', desc: he ? 'תחת צניחת צפיפות 1.0e-3 ופיגור 0.5 s, שולי הפאזה יורדים ל-48.9°. כוון ω_c מעל 55°.' : 'Under 1.0e-3 density rolloff & 0.5 s extra lag, PM drops to 48.9°. Tune ω_c until PM ≥ 55°.', btn: he ? 'טען ללשונית בודה →' : 'Load in Bode →' }
       ];
