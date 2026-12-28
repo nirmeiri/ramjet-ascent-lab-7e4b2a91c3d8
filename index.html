@@ -591,6 +591,7 @@
       .vslot.vslot-active .cw { height: clamp(190px, 27vh, 275px); }
       .diag-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
       .diag-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .diag-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
       .chart-legend { margin-top: 4px; padding-top: 4px; gap: 2px 8px; font-size: 10.5px; }
       .d-player { margin-top: 5px; padding-top: 5px; }
       [data-deck] { display: block !important; }
@@ -600,6 +601,12 @@
       .kfs { height: 20px; padding: 0 8px; }
       .kfs-inner { height: 5px; }
       .kfs-thumb { width: 15px; height: 15px; border-width: 2px; }
+    }
+    @media (min-width: 1220px) {
+      .diag-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 430px) {
+      #btnNewSeed { display: none !important; }
     }
   </style>
 </head>
@@ -619,6 +626,7 @@
         </nav>
       </div>
       <div class="act-row">
+        <button type="button" id="btnGuide" class="btn btn-icon font-bold" title="Guide / הסבר למסך זה">💡<span class="xl-inline" data-i18n="act_guide"> הסבר</span></button>
         <button type="button" id="btnGlossary" class="btn btn-icon font-bold" title="Glossary / מילון מונחים">📖<span class="xl-inline" data-i18n="act_glos"> מילון</span></button>
         <button type="button" id="btnLang" class="btn btn-icon font-bold" title="Switch language / החלף שפה">EN</button>
         <button type="button" id="btnPinGhost" class="btn btn-icon pill active" title="Pin / hide ghost curve">📌<span class="xl-inline" data-i18n="act_ghost"> רפאים</span></button>
@@ -655,6 +663,19 @@
     </div>
   </div>
 
+  <!-- Tab Guide Modal (replaces bulky triangle accordions!) -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 620px;">
+      <div class="modal-hdr">
+        <div>
+          <div id="guideModalTitle" class="modal-ttl">💡 הסבר פשוט למסך הנוכחי</div>
+        </div>
+        <button type="button" id="guideCloseBtn" class="modal-close">✕</button>
+      </div>
+      <div id="guideModalBody" class="guide-body" style="border-top:0;padding:6px 0 2px;"></div>
+    </div>
+  </div>
+
   <!-- Interactive Glossary Modal (accessible 1-tap from any tab!) -->
   <div id="glossaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-sheet" style="max-width: 680px;">
@@ -678,14 +699,6 @@
     <!-- TAB 1: 3-DOF SIMULATOR                                              -->
     <!-- =================================================================== -->
     <section id="tab-sim" class="panel">
-      <!-- Friendly Plain-Language Guide -->
-      <details class="guide-box">
-        <summary class="guide-sum">
-          <span data-i18n="g_sim_sum">💡 מה אני רואה כאן? (הסבר פשוט על פיזיקת מגח-סילון — לחץ לפתיחה)</span>
-          <span class="guide-chev">▼</span>
-        </summary>
-        <div class="guide-body" id="guideSimBody"></div>
-      </details>
 
       <!-- Desktop Scenario Bar -->
       <div class="card sbar d-block">
@@ -720,8 +733,19 @@
             </div>
           </div>
 
-          <!-- 3 Diagnostic Charts -->
-          <div class="diag-grid-3">
+          <!-- 4 Diagnostic Charts (including live Thrust & Drag vs Time!) -->
+          <div class="diag-grid-4">
+            <div class="card card-tight vslot" data-vslot="sim:thrust" style="--ch: 215px; --ch-m: 265px;">
+              <div class="chart-hdr">
+                <div class="chart-ttl-row">
+                  <div class="chart-ttl" data-i18n="ch_thrust_ttl">דחף וגרר T(t) / D(t)</div>
+                  <button type="button" class="info-btn" data-help="thrust_chart">?</button>
+                </div>
+                <span id="thrustBadge" class="ltr mono text-xs font-bold u-t-ok">100%</span>
+              </div>
+              <div class="cw"><canvas id="thrustChart"></canvas></div>
+              <div class="chart-legend" data-legend="thrust"></div>
+            </div>
             <div class="card card-tight vslot" data-vslot="sim:veh" style="--ch: 215px; --ch-m: 265px;">
               <div class="chart-hdr">
                 <div class="chart-ttl-row">
@@ -761,6 +785,7 @@
           <div class="m-footer m-flex">
             <div class="m-views no-sb" data-mviews="sim">
               <button type="button" class="btn btn-sm pill active" data-mv="phase" data-i18n="mv_phase">פאזה (h,M)</button>
+              <button type="button" class="btn btn-sm pill" data-mv="thrust" data-i18n="mv_thrust">דחף T(t)</button>
               <button type="button" class="btn btn-sm pill" data-mv="veh" data-i18n="mv_veh">טיל וכוחות</button>
               <button type="button" class="btn btn-sm pill" data-mv="gam" data-i18n="mv_gam">זוויות γ</button>
               <button type="button" class="btn btn-sm pill" data-mv="mach" data-i18n="mv_mach">מאך M(t)</button>
@@ -830,13 +855,6 @@
     <!-- TAB 2: MONTE CARLO DISPERSION LAB                                   -->
     <!-- =================================================================== -->
     <section id="tab-mc" class="panel hidden">
-      <details class="guide-box">
-        <summary class="guide-sum">
-          <span data-i18n="g_mc_sum">💡 מה זה מונטה קרלו ואיך קוראים את 4 הגרפים? (לחץ להסבר)</span>
-          <span class="guide-chev">▼</span>
-        </summary>
-        <div class="guide-body" id="guideMcBody"></div>
-      </details>
 
       <div class="card sbar d-block">
         <div class="sbar-row">
@@ -960,13 +978,6 @@
     <!-- TAB 3: C1 FLARE MICROSCOPE                                          -->
     <!-- =================================================================== -->
     <section id="tab-flare" class="panel hidden">
-      <details class="guide-box">
-        <summary class="guide-sum">
-          <span data-i18n="g_flare_sum">💡 מה זה Flare (יישור גובה) ולמה v2.1 רעד ליד היעד? (לחץ להסבר)</span>
-          <span class="guide-chev">▼</span>
-        </summary>
-        <div class="guide-body" id="guideFlareBody"></div>
-      </details>
 
       <div class="wb">
         <main class="sim-stage">
@@ -1064,13 +1075,6 @@
     <!-- TAB 4: BODE STABILITY & TROPOSPHERE (A4)                            -->
     <!-- =================================================================== -->
     <section id="tab-ctrl" class="panel hidden">
-      <details class="guide-box">
-        <summary class="guide-sum">
-          <span data-i18n="g_ctrl_sum">💡 מה זה שולי פאזה (Phase Margin) ומה קורה מתחת ל-11 km? (לחץ להסבר)</span>
-          <span class="guide-chev">▼</span>
-        </summary>
-        <div class="guide-body" id="guideCtrlBody"></div>
-      </details>
 
       <div class="wb">
         <main class="sim-stage">
@@ -1163,31 +1167,26 @@
           </div>
 
           <!-- ONE Centralized Place for Legacy v2.1 & Review Bug Comparisons -->
-          <details class="guide-box">
-            <summary class="guide-sum">
-              <span data-i18n="audit_sum">🔬 השוואת גרסאות ובאגים (v3.0 מול v2.1) — מרוכז כאן</span>
-              <span class="guide-chev">▼</span>
-            </summary>
-            <div class="guide-body space-y-2 pt-2">
-              <p class="m-0" data-i18n="audit_desc">כאן מרוכזים כל השינויים והבאגים שתוקנו בביקורת המפרט. הפעל כדי להשוות מול v3.0 בסימולטור ובמונטה קרלו:</p>
-              <div class="chk-row">
-                <label class="chk-lbl"><input id="chkBuggyCap" type="checkbox" /><span data-i18n="chk_dhlin">באג dh ≤ dh_lin (קפיצה בדחף חלש)</span></label>
-                <button type="button" class="info-btn" data-help="bug_dhlin">?</button>
-              </div>
-              <div class="chk-row">
-                <label class="chk-lbl"><input id="chkV21Flare" type="checkbox" /><span data-i18n="chk_v21">פלר פרבולי ישן v2.1 (סינגולריות √dh)</span></label>
-                <button type="button" class="info-btn" data-help="bug_v21">?</button>
-              </div>
-              <div class="chk-row">
-                <label class="chk-lbl"><input id="chkReseedBug" type="checkbox" /><span data-i18n="chk_reseed">באג איפוס s_climb ל-M₀ מפוזר</span></label>
-                <button type="button" class="info-btn" data-help="bug_reseed">?</button>
-              </div>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" id="btnDemoDhLin" class="btn btn-sm" data-i18n="btn_demo_dhlin">הדגם קפיצת dh_lin ב-3-DOF →</button>
-                <button type="button" id="btnResetCleanV3" class="btn btn-sm btn-pri" data-i18n="btn_clean_v3">חזור ל-v3.0 נקי</button>
-              </div>
+          <div class="card space-y-2">
+            <h3 class="text-xs font-bold m-0" data-i18n="audit_sum">🔬 השוואת גרסאות ובאגים (v3.0 מול v2.1) — מרוכז כאן</h3>
+            <p class="text-xs u-t-muted m-0" data-i18n="audit_desc">כאן מרוכזים כל השינויים והבאגים שתוקנו בביקורת המפרט. הפעל כדי להשוות מול v3.0 בסימולטור ובמונטה קרלו:</p>
+            <div class="chk-row">
+              <label class="chk-lbl"><input id="chkBuggyCap" type="checkbox" /><span data-i18n="chk_dhlin">באג dh ≤ dh_lin (קפיצה בדחף חלש)</span></label>
+              <button type="button" class="info-btn" data-help="bug_dhlin">?</button>
             </div>
-          </details>
+            <div class="chk-row">
+              <label class="chk-lbl"><input id="chkV21Flare" type="checkbox" /><span data-i18n="chk_v21">פלר פרבולי ישן v2.1 (סינגולריות √dh)</span></label>
+              <button type="button" class="info-btn" data-help="bug_v21">?</button>
+            </div>
+            <div class="chk-row">
+              <label class="chk-lbl"><input id="chkReseedBug" type="checkbox" /><span data-i18n="chk_reseed">באג איפוס s_climb ל-M₀ מפוזר</span></label>
+              <button type="button" class="info-btn" data-help="bug_reseed">?</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" id="btnDemoDhLin" class="btn btn-sm" data-i18n="btn_demo_dhlin">הדגם קפיצת dh_lin ב-3-DOF →</button>
+              <button type="button" id="btnResetCleanV3" class="btn btn-sm btn-pri" data-i18n="btn_clean_v3">חזור ל-v3.0 נקי</button>
+            </div>
+          </div>
         </div>
 
         <!-- Right column: Live MATLAB Code -->
@@ -1267,14 +1266,15 @@
         tab_flare_m: 'Flare', tab_flare_d: '3 · C¹ Flare',
         tab_ctrl_m: 'Bode', tab_ctrl_d: '4 · בודה ו-A4',
         tab_code_m: 'קוד', tab_code_d: '5 · MATLAB ומדריך',
-        act_glos: ' מילון', act_ghost: ' רפאים', act_seed: ' זרע', act_reset: ' איפוס',
+        act_guide: ' הסבר', act_glos: ' מילון', act_ghost: ' רפאים', act_seed: ' זרע', act_reset: ' איפוס',
         glos_sub: 'סנן לפי נושא כדי להבין מהר כל מונח וגרף באפליקציה',
         mod_what: 'מה זה בפיזיקה?', mod_effect: 'מה קורה כשמזיזים?', mod_tip: '💡 נסה בעצמך:',
-        g_sim_sum: '💡 מה אני רואה כאן? (הסבר פשוט על פיזיקת מגח-סילון — לחץ לפתיחה)',
-        g_mc_sum: '💡 מה זה מונטה קרלו ואיך קוראים את 4 הגרפים? (לחץ להסבר)',
-        g_flare_sum: '💡 מה זה Flare (קשת יישור גובה)? הסבר מאויר ופשוט — לחץ לפתיחה',
-        g_ctrl_sum: '💡 מה זה שולי פאזה (Phase Margin) ומה קורה מתחת ל-11 km? (לחץ להסבר)',
+        g_sim_sum: '💡 מה אני רואה כאן? — פיזיקת מגח-סילון 3-DOF',
+        g_mc_sum: '💡 מה זה מונטה קרלו ואיך קוראים את 4 הגרפים?',
+        g_flare_sum: '💡 מה זה Flare (קשת יישור גובה)? הסבר מאויר',
+        g_ctrl_sum: '💡 מה זה שולי פאזה (Phase Margin) ומה קורה מתחת ל-11 km?',
         ch_phase_ttl: 'מישור פאזה (h, M) — גרור פתיחה או יעד!',
+        ch_thrust_ttl: 'דחף וגרר T(t) / D(t)',
         ch_veh_ttl: 'מגח-סילון חי — כוחות ו-γ',
         ch_gam_ttl: 'זוויות γ / γ_cmd / trim',
         ch_mach_ttl: 'מאך M(t) מול M_ref',
@@ -1289,7 +1289,7 @@
         ch_bode_mag: 'בודה עוצמה |L(jω)| [dB]',
         ch_tropo: 'טרופוספירה (<11 km) — ביטול A4',
         lg_climb: 'נסיקה', lg_pass: 'עבר', lg_inc: 'לא הגיע', tap_dot: 'הקש לבחירה',
-        mv_phase: 'פאזה (h,M)', mv_veh: 'טיל וכוחות', mv_gam: 'זוויות γ', mv_mach: 'מאך M(t)',
+        mv_phase: 'פאזה (h,M)', mv_thrust: 'דחף T(t)', mv_veh: 'טיל וכוחות', mv_gam: 'זוויות γ', mv_mach: 'מאך M(t)',
         mv_spag: 'ספגטי', mv_bull: 'מטרת יעד', mv_env: 'מפת ΔT/M₀', mv_hist: 'Overshoot',
         mv_fcurve: 'עקומת Flare', mv_frace: 'מירוץ ODE', mv_fsurge: 'זינוק ΔM',
         mv_bph: 'פאזה (PM)', mv_bmag: 'עוצמה (dB)', mv_tropo: 'טרופוספירה A4',
@@ -1343,14 +1343,15 @@
         tab_flare_m: 'Flare', tab_flare_d: '3 · C¹ Flare',
         tab_ctrl_m: 'Bode', tab_ctrl_d: '4 · Bode & A4',
         tab_code_m: 'Code', tab_code_d: '5 · MATLAB & Guide',
-        act_glos: ' Glossary', act_ghost: ' Ghost', act_seed: ' Seed', act_reset: ' Reset',
+        act_guide: ' Guide', act_glos: ' Glossary', act_ghost: ' Ghost', act_seed: ' Seed', act_reset: ' Reset',
         glos_sub: 'Filter by topic to quickly understand every physics & control term',
         mod_what: 'What is this physically?', mod_effect: 'What happens when you change it?', mod_tip: '💡 Try this:',
-        g_sim_sum: '💡 What am I looking at? (Plain-language guide to ramjet physics — tap to expand)',
-        g_mc_sum: '💡 What is Monte Carlo & how to read the 4 plots? (Tap to expand)',
-        g_flare_sum: '💡 What is a Flare (level-off curve)? Illustrated plain guide — tap to expand',
-        g_ctrl_sum: '💡 What is Phase Margin & what happens below 11 km? (Tap to expand)',
+        g_sim_sum: '💡 Plain-Language Guide — 3-DOF Ramjet Physics',
+        g_mc_sum: '💡 What is Monte Carlo & How to Read the 4 Plots',
+        g_flare_sum: '💡 What is a Flare (Level-Off Curve)? Illustrated Guide',
+        g_ctrl_sum: '💡 Phase Margin & Troposphere Below 11 km',
         ch_phase_ttl: '(h, M) Phase Plane — drag start or target!',
+        ch_thrust_ttl: 'Thrust & Drag T(t) / D(t)',
         ch_veh_ttl: 'Live Ramjet — Forces & γ',
         ch_gam_ttl: 'Flight Path γ / γ_cmd / trim',
         ch_mach_ttl: 'Mach M(t) vs M_ref',
@@ -1365,7 +1366,7 @@
         ch_bode_mag: 'Bode Magnitude |L(jω)| [dB]',
         ch_tropo: 'Troposphere (<11 km) — No A4 Singularity',
         lg_climb: 'Climb', lg_pass: 'Pass', lg_inc: 'Incomplete', tap_dot: 'Tap dot to inspect',
-        mv_phase: 'Phase (h,M)', mv_veh: 'Forces', mv_gam: 'Angles γ', mv_mach: 'Mach M(t)',
+        mv_phase: 'Phase (h,M)', mv_thrust: 'Thrust T(t)', mv_veh: 'Forces', mv_gam: 'Angles γ', mv_mach: 'Mach M(t)',
         mv_spag: 'Spaghetti', mv_bull: 'Bullseye', mv_env: 'ΔT/M₀ Map', mv_hist: 'Overshoot',
         mv_fcurve: 'Flare Curve', mv_frace: 'ODE Race', mv_fsurge: 'ΔM Surge',
         mv_bph: 'Phase (PM)', mv_bmag: 'Mag (dB)', mv_tropo: 'Tropo A4',
@@ -1454,6 +1455,11 @@
         sym: '(h, M) Phase Plane',
         he: { title: 'מישור הפאזה (גובה מול מאך)', what: 'מפה שמציגה את כל סיפור הטיסה: ציר אופקי = גובה h, ציר אנכי = מהירות במאך M. הקו הכתום המקווקו (M_ref) הוא "שביל הטיפוס האידיאלי" שמוביל אל התיבה הירוקה.', effect: 'גרור את הנקודה הכחולה כדי לשנות מאיפה הטיל מתחיל, או את הירוקה כדי להזיז את היעד. קטע כחול = טיפוס PI, קטע אדום = Flare (יישור גובה).', tip: 'גרור את הנקודה הכחולה גבוה (M₀=2.4) וראה איך הטיל מרים אף בחדות כדי להיפטר מעודף מהירות ולחזור אל הקו הכתום!' },
         en: { title: '(h, M) Phase Plane', what: 'A map of the entire climb: horizontal axis = altitude h, vertical axis = Mach number M. The dashed orange line M_ref(h) is the ideal climb schedule leading into the green target box.', effect: 'Drag the blue dot to move the start handoff, or the green dot to move the cruise target. Blue path = PI climb, red path = level-off Flare.', tip: 'Drag the blue start dot high (M₀=2.4) and watch the missile pitch steeply up to bleed excess speed back onto the orange schedule!' }
+      },
+      thrust_chart: {
+        sym: 'T(t)/m vs D(t)/m [m/s²]',
+        he: { title: 'גרף הדחף והגרר בזמן', what: 'מציג את תאוצת הדחף האפקטיבית של המנוע T/m (ירוק מלא) לעומת הגרר האווירודינמי D/m (כתום) לאורך כל הטיסה, וגם את קו הדחף המלא ללא הפחתה (ירוק מקווקו).', effect: 'ככל שעולים בגובה האוויר דליל יותר ולכן גם T וגם D יורדים. ברגע שמגיעים למהירות היעד M_d, רואים את הקו הירוק צונח מטה ביחס לקו המקווקו (הפחתת דחף −ΔT@M_d) — ואם הוא יורד מתחת לכתום (אזור כחול), הטיל בולם בעדינות!', tip: 'טען "מלכודת Overspeed", העלה את "הפחתת דחף ביעד" ל-15%–20% וראה את הקו הירוק חוצה מתחת לכתום בסוף הטיסה!' },
+        en: { title: 'Thrust & Drag vs Time', what: 'Plots effective engine thrust acceleration T/m (solid green) vs aerodynamic drag D/m (orange) over time, plus the unthrottled 100% thrust curve (dashed green).', effect: 'As altitude rises, thinner air lowers both T and D. Once target speed M_d is reached, solid green drops below dashed green (target throttle-back −ΔT@M_d)—crossing below orange (blue fill) means gentle braking!', tip: 'Load "Overspeed Trap", raise Target Throttle-Back to 15%–20%, and watch green dip below orange at the end of the climb!' }
       },
       veh_chart: {
         sym: 'T, D, -g₀sinγ',
@@ -1649,6 +1655,14 @@
         { t: 'dot', c: 'var(--primary,#2563eb)', he: 'פתיחה (גרור)', en: 'Start (drag)' },
         { t: 'dot', c: 'var(--success,#16a34a)', he: 'יעד (גרור)', en: 'Target (drag)' }
       ],
+      thrust: [
+        { t: 'line', c: 'var(--success,#16a34a)', he: 'דחף אפקטיבי T(t)/m', en: 'Effective thrust T(t)/m' },
+        { t: 'dash', c: 'var(--success,#16a34a)', he: 'דחף מלא (100% T)', en: 'Full unthrottled 100% T' },
+        { t: 'line', c: 'var(--warning,#d97706)', he: 'גרר אוויר D(t)/m', en: 'Air drag D(t)/m' },
+        { t: 'zone', c: 'var(--success,#16a34a)', bg: 'rgba(16,185,129,0.16)', he: 'מילוי ירוק: T > D (מאיץ)', en: 'Green fill: T > D (accel)' },
+        { t: 'zone', c: 'var(--primary,#2563eb)', bg: 'rgba(59,130,246,0.18)', he: 'מילוי כחול: T < D (בולם ביעד)', en: 'Blue fill: T < D (braking)' },
+        { t: 'vline', c: 'var(--foreground,#0f172a)', he: 'קו אנכי: זמן נוכחי t', en: 'V-line: current time t' }
+      ],
       veh: [
         { t: 'line', c: 'var(--success,#16a34a)', he: 'חץ T (דחף אפקטיבי)', en: 'Arrow T (effective thrust)' },
         { t: 'line', c: 'var(--warning,#d97706)', he: 'חץ D (גרר אוויר)', en: 'Arrow D (air drag)' },
@@ -1797,47 +1811,51 @@
       }
     });
 
-    function cssVar(name, fb) {
-      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-      return v || fb;
-    }
-
+    let _cachedPalette = null;
+    function invalidatePalette() { _cachedPalette = null; }
     function getPalette() {
+      if (_cachedPalette) return _cachedPalette;
       const isLight = document.documentElement.classList.contains('light');
-      return {
+      const cs = getComputedStyle(document.documentElement);
+      const gv = (name, fb) => (cs.getPropertyValue(name).trim() || fb);
+      _cachedPalette = {
         isLight,
-        bg: cssVar('--background', isLight ? '#f8fafc' : '#0f172a'),
-        content: cssVar('--content', isLight ? '#f1f5f9' : '#111827'),
-        card: cssVar('--card', isLight ? '#ffffff' : '#1e293b'),
-        border: cssVar('--border', isLight ? '#cbd5e1' : '#334155'),
-        grid: cssVar('--card-border', isLight ? '#e2e8f0' : '#293548'),
-        fg: cssVar('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
-        muted: cssVar('--muted-foreground', isLight ? '#475569' : '#94a3b8'),
-        primary: cssVar('--primary', '#2563eb'),
-        success: cssVar('--success', '#16a34a'),
-        warning: cssVar('--warning', '#d97706'),
-        error: cssVar('--error', '#dc2626'),
-        c1: cssVar('--chart-1', '#2563eb'),
-        c2: cssVar('--chart-2', '#059669'),
-        c3: cssVar('--chart-3', '#d97706'),
-        c4: cssVar('--chart-4', '#7c3aed'),
-        c5: cssVar('--chart-5', '#dc2626'),
-        c6: cssVar('--chart-6', '#0891b2'),
+        bg: gv('--background', isLight ? '#f8fafc' : '#0f172a'),
+        content: gv('--content', isLight ? '#f1f5f9' : '#111827'),
+        card: gv('--card', isLight ? '#ffffff' : '#1e293b'),
+        border: gv('--border', isLight ? '#cbd5e1' : '#334155'),
+        grid: gv('--card-border', isLight ? '#e2e8f0' : '#293548'),
+        fg: gv('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
+        muted: gv('--muted-foreground', isLight ? '#475569' : '#94a3b8'),
+        primary: gv('--primary', '#2563eb'),
+        success: gv('--success', '#16a34a'),
+        warning: gv('--warning', '#d97706'),
+        error: gv('--error', '#dc2626'),
+        c1: gv('--chart-1', '#2563eb'),
+        c2: gv('--chart-2', '#059669'),
+        c3: gv('--chart-3', '#d97706'),
+        c4: gv('--chart-4', '#7c3aed'),
+        c5: gv('--chart-5', '#dc2626'),
+        c6: gv('--chart-6', '#0891b2'),
       };
+      return _cachedPalette;
     }
 
     function prepCanvas(canvas) {
+      if (!canvas || canvas.offsetParent === null) return { ctx: null, w: 0, h: 0, hidden: true };
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
-      const w = Math.max(10, Math.round(rect.width));
-      const h = Math.max(10, Math.round(rect.height));
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
+      if (rect.width < 2 || rect.height < 2) return { ctx: null, w: 0, h: 0, hidden: true };
+      const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
       }
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { ctx, w, h };
+      return { ctx, w, h, hidden: false };
     }
 
     function getCanvasPos(canvas, ev) {
@@ -2169,7 +2187,7 @@
           hist.push({
             t, h, V, M: M_true, M_meas, M_ref, e_M, dh, dh_lin,
             gam, gam_cmd, gam_climb, gam_flare, gam_trim, throttle,
-            G_sens, K_p, a_snd, T_m: prop.T_m, D_m: prop.D_m, A: prop.A,
+            G_sens, K_p, a_snd, T_m: prop.T_m, T_full: prop.T_m / Math.max(throttle, 0.1), D_m: prop.D_m, A: prop.A,
             gravDrag, a_norm, in_flare, in_pushover, is_sat, end_flag
           });
         }
@@ -2290,10 +2308,43 @@
       lastPMv21: 42.0,
 
       selectedCodeBlock: 2,
-      glosCat: 'all'
+      glosCat: 'all',
+      mcDirty: true
     };
 
+    let _mcTimer = null;
+    function markMcDirty() {
+      state.mcDirty = true;
+      if (state.activeTab === 'mc') scheduleMonteCarlo();
+    }
+    function scheduleMonteCarlo() {
+      clearTimeout(_mcTimer);
+      _mcTimer = setTimeout(() => { _mcTimer = null; runMonteCarlo(); }, 55);
+    }
+
     function T(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.he[key] || key; }
+
+    function openGuideModal() {
+      const tab = state.activeTab;
+      const map = {
+        sim: ['g_sim_sum', 'guide_sim'],
+        mc: ['g_mc_sum', 'guide_mc'],
+        flare: ['g_flare_sum', 'guide_flare'],
+        ctrl: ['g_ctrl_sum', 'guide_ctrl'],
+        code: ['g_sim_sum', 'guide_sim']
+      };
+      const [ttlKey, bodyKey] = map[tab] || map.sim;
+      document.getElementById('guideModalTitle').textContent = T(ttlKey);
+      document.getElementById('guideModalBody').innerHTML = T(bodyKey)
+        .replace('__FLARE_SVG_HE__', buildFlareSvg('he'))
+        .replace('__FLARE_SVG_EN__', buildFlareSvg('en'));
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+    document.getElementById('btnGuide').addEventListener('click', openGuideModal);
+    document.getElementById('guideCloseBtn').addEventListener('click', () => document.getElementById('guideModal').classList.add('hidden'));
+    document.getElementById('guideModal').addEventListener('click', e => {
+      if (e.target.id === 'guideModal') document.getElementById('guideModal').classList.add('hidden');
+    });
 
     function applyLanguage(lang) {
       state.lang = lang;
@@ -2305,12 +2356,6 @@
         const k = el.dataset.i18n;
         if (I18N[lang][k] !== undefined) el.textContent = I18N[lang][k];
       });
-      document.getElementById('guideSimBody').innerHTML = T('guide_sim');
-      document.getElementById('guideMcBody').innerHTML = T('guide_mc');
-      document.getElementById('guideFlareBody').innerHTML = T('guide_flare')
-        .replace('__FLARE_SVG_HE__', buildFlareSvg('he'))
-        .replace('__FLARE_SVG_EN__', buildFlareSvg('en'));
-      document.getElementById('guideCtrlBody').innerHTML = T('guide_ctrl');
 
       ALL_RANGE_LABELS.forEach(item => { item.el.innerHTML = lang === 'he' ? item.he : item.en; });
       rebuildPresetsUI();
@@ -2336,7 +2381,10 @@
       state.activeTab = tabId;
       document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
-      requestAnimationFrame(() => renderActiveTab());
+      requestAnimationFrame(() => {
+        if (tabId === 'mc' && state.mcDirty) runMonteCarlo();
+        else renderActiveTab();
+      });
     }
     document.querySelectorAll('.tabbtn').forEach(b => b.addEventListener('click', () => setActiveTab(b.dataset.tab)));
 
@@ -2383,7 +2431,7 @@
       state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
       state.noiseLut = makeGaussianLUT(5000, state.seed);
       recomputeSim(false);
-      runMonteCarlo();
+      markMcDirty();
       showToast(state.lang === 'he' ? '🎲 הוגרל זרע חדש' : '🎲 Drew fresh random seed');
     });
 
@@ -2480,7 +2528,7 @@
       syncSimUIFromCfg();
       updateLegacyBanner();
       recomputeSim(false);
-      runMonteCarlo();
+      markMcDirty();
       showToast(state.lang === 'he' ? 'חזרנו ל-v3.0 נקי' : 'Restored clean v3.0');
     }
 
@@ -2493,12 +2541,12 @@
       simCtrl.dragScale = createRangeControl(op, {
         labelHe: 'גרר אווירודינמי <span class="ltr mono">D</span>', labelEn: 'Aerodynamic Drag <span class="ltr mono">D</span>',
         help: 'sl_drag', min: 0.70, max: 1.30, step: 0.01, value: state.cfg.dragScale,
-        fmt: v => `${v.toFixed(2)}×`, onChange: v => { state.cfg.dragScale = v; recomputeSim(false); runMonteCarlo(); }
+        fmt: v => `${v.toFixed(2)}×`, onChange: v => { state.cfg.dragScale = v; recomputeSim(false); markMcDirty(); }
       });
       simCtrl.thrustScale = createRangeControl(op, {
         labelHe: 'דחף מנוע <span class="ltr mono">T</span>', labelEn: 'Engine Thrust <span class="ltr mono">T</span>',
         help: 'sl_thrust', min: 0.80, max: 1.25, step: 0.01, value: state.cfg.thrustScale,
-        fmt: v => `${v.toFixed(2)}×`, onChange: v => { state.cfg.thrustScale = v; recomputeSim(false); }
+        fmt: v => `${v.toFixed(2)}×`, onChange: v => { state.cfg.thrustScale = v; recomputeSim(false); markMcDirty(); }
       });
       simCtrl.throttleBackPct = createRangeControl(op, {
         labelHe: 'הפחתת דחף ביעד <span class="ltr mono">−ΔT@M_d</span>', labelEn: 'Target Throttle-Back <span class="ltr mono">−ΔT@M_d</span>',
@@ -2507,13 +2555,13 @@
           state.cfg.throttleBackPct = v;
           state.mc.throttleBackPct = v;
           if (mcCtrl.throttleBackPct) mcCtrl.throttleBackPct.setValue(v);
-          recomputeSim(false); runMonteCarlo();
+          recomputeSim(false); markMcDirty();
         }
       });
       simCtrl.M_min = createRangeControl(op, {
         labelHe: 'מהירות מינימום <span class="ltr mono">M_min</span>', labelEn: 'Min Allowed Speed <span class="ltr mono">M_min</span>',
         help: 'sl_M_min', min: 1.40, max: 2.40, step: 0.05, value: state.cfg.M_min,
-        fmt: v => `M ${v.toFixed(2)}`, onChange: v => { state.cfg.M_min = v; recomputeSim(false); runMonteCarlo(); }
+        fmt: v => `M ${v.toFixed(2)}`, onChange: v => { state.cfg.M_min = v; recomputeSim(false); markMcDirty(); }
       });
       simCtrl.h0 = createRangeControl(op, {
         labelHe: 'גובה פתיחה <span class="ltr mono">h₀</span>', labelEn: 'Start Altitude <span class="ltr mono">h₀</span>',
@@ -2521,7 +2569,7 @@
         fmt: v => `${(v / 1000).toFixed(1)} km`, onChange: v => {
           state.cfg.h0 = Math.min(v, state.cfg.hd - 2500);
           state.cfg.h0_nom = state.cfg.h0;
-          recomputeSim(false); runMonteCarlo();
+          recomputeSim(false); markMcDirty();
         }
       });
       simCtrl.M0 = createRangeControl(op, {
@@ -2529,26 +2577,26 @@
         help: 'sl_M0', min: 1.80, max: 2.80, step: 0.02, value: state.cfg.M0,
         fmt: v => `M ${v.toFixed(2)}`, onChange: v => {
           state.cfg.M0 = v; state.cfg.M0_nom = v;
-          recomputeSim(false); runMonteCarlo();
+          recomputeSim(false); markMcDirty();
         }
       });
       simCtrl.gam0_deg = createRangeControl(op, {
         labelHe: 'זווית פתיחה <span class="ltr mono">γ₀</span>', labelEn: 'Initial Angle <span class="ltr mono">γ₀</span>',
         help: 'sl_gam0', min: 2, max: 50, step: 1, value: state.cfg.gam0_deg,
-        fmt: v => `${v.toFixed(0)}°`, onChange: v => { state.cfg.gam0_deg = v; recomputeSim(false); runMonteCarlo(); }
+        fmt: v => `${v.toFixed(0)}°`, onChange: v => { state.cfg.gam0_deg = v; recomputeSim(false); markMcDirty(); }
       });
       simCtrl.hd = createRangeControl(op, {
         labelHe: 'גובה יעד <span class="ltr mono">h_d</span>', labelEn: 'Target Altitude <span class="ltr mono">h_d</span>',
         help: 'sl_hd', min: 10000, max: 22000, step: 200, value: state.cfg.hd,
         fmt: v => `${(v / 1000).toFixed(1)} km`, onChange: v => {
           state.cfg.hd = Math.max(v, state.cfg.h0 + 3000);
-          recomputeSim(false); runMonteCarlo();
+          recomputeSim(false); markMcDirty();
         }
       });
       simCtrl.Md = createRangeControl(op, {
         labelHe: 'מאך יעד <span class="ltr mono">M_d</span>', labelEn: 'Target Mach <span class="ltr mono">M_d</span>',
         help: 'sl_Md', min: 2.30, max: 3.50, step: 0.02, value: state.cfg.Md,
-        fmt: v => `M ${v.toFixed(2)}`, onChange: v => { state.cfg.Md = v; recomputeSim(false); runMonteCarlo(); }
+        fmt: v => `M ${v.toFixed(2)}`, onChange: v => { state.cfg.Md = v; recomputeSim(false); markMcDirty(); }
       });
 
       // Controller Knobs & Environment (clean v3.0!)
@@ -2563,7 +2611,7 @@
         state.cfg.h0_nom = state.cfg.h0;
         state.cfg.M0_nom = state.cfg.M0;
         recomputeSim(false);
-        runMonteCarlo();
+        markMcDirty();
         showToast(state.lang === 'he' ? 's_climb עוגן לנקודת הפתיחה הנוכחית' : 's_climb anchored to current start');
       });
 
@@ -2574,7 +2622,7 @@
           state.mc[key] = e.target.checked;
           updateLegacyBanner();
           recomputeSim(false);
-          runMonteCarlo();
+          markMcDirty();
         });
       });
 
@@ -2584,6 +2632,7 @@
         syncSimUIFromCfg();
         updateLegacyBanner();
         recomputeSim(true);
+        markMcDirty();
         setActiveTab('sim');
         showToast(state.lang === 'he' ? 'הופעלה הדגמת באג dh ≤ dh_lin בדחף חלש' : 'Loaded low-thrust dh ≤ dh_lin demo');
       });
@@ -2610,7 +2659,7 @@
       rebuildPresetsUI();
       syncSimUIFromCfg();
       recomputeSim(true);
-      runMonteCarlo();
+      markMcDirty();
       if (!silent) showToast(p[state.lang][0]);
     }
 
@@ -2659,7 +2708,7 @@
       if (mScrub) mScrub.setValue(state.scrubFrac);
       if (cScrub) cScrub.setValue(state.scrubFrac);
       if (state.activeTab === 'sim') {
-        drawPhasePlane(); drawVehicleCanvas(); drawGammaChart(); drawMachChart(); updateSimKPIs();
+        drawPhasePlane(); drawThrustChart(); drawVehicleCanvas(); drawGammaChart(); drawMachChart(); updateSimKPIs();
       } else if (state.activeTab === 'code') {
         renderMatlabCode();
       }
@@ -2739,6 +2788,11 @@
       const modeText = pt.end_flag ? 'LOCKED' : (pt.in_flare ? (pt.dh <= pt.dh_lin ? 'C¹ LIN' : 'FLARE') : (pt.in_pushover ? 'PUSHOVER' : (pt.is_sat ? 'SAT' : 'CLIMB PI')));
       document.getElementById('dModeBadge').textContent = thrPct < 99 ? `${modeText} · ${thrPct}%T` : modeText;
       document.getElementById('vehModeBadge').textContent = thrPct < 99 ? `${modeText} · ${thrPct}%T` : modeText;
+      const tb = document.getElementById('thrustBadge');
+      if (tb) {
+        tb.textContent = `${pt.T_m.toFixed(1)} m/s² (${thrPct}%)`;
+        tb.style.color = thrPct < 99 ? 'var(--primary)' : 'var(--success)';
+      }
 
       document.getElementById('simKpiBar').innerHTML = `
         <span class="kpi"><span class="kpi-v" style="color:${verdictColor}">${verdictText}</span></span>
@@ -2792,8 +2846,9 @@
 
     function drawPhasePlane() {
       const { ctx, w, h } = prepCanvas(phaseCanvas);
-      const P = getPalette(), s = state.sim, cur = getCurrentSample();
-      if (!s) return;
+      const s = state.sim, cur = getCurrentSample();
+      if (!ctx || !s) return;
+      const P = getPalette();
 
       const pad = { l: 46, r: 16, t: 18, b: 34 };
       const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -2872,12 +2927,28 @@
         ctx.stroke(); ctx.restore();
       }
 
-      // Active path
+      // Active path (batched contiguous runs for 60fps smoothness!)
       ctx.lineWidth = 2.8;
-      for (let i = 1; i < s.hist.length; i++) {
-        const a = s.hist[i - 1], b = s.hist[i];
-        ctx.strokeStyle = b.in_flare ? P.c5 : P.c1;
-        ctx.beginPath(); ctx.moveTo(xOf(a.h), yOf(clamp(a.M, mMin, mMax))); ctx.lineTo(xOf(b.h), yOf(clamp(b.M, mMin, mMax))); ctx.stroke();
+      if (s.hist.length > 1) {
+        let curFlare = !!s.hist[1].in_flare;
+        ctx.strokeStyle = curFlare ? P.c5 : P.c1;
+        ctx.beginPath();
+        ctx.moveTo(xOf(s.hist[0].h), yOf(clamp(s.hist[0].M, mMin, mMax)));
+        for (let i = 1; i < s.hist.length; i++) {
+          const b = s.hist[i];
+          const isFl = !!b.in_flare;
+          const bx = xOf(b.h), by = yOf(clamp(b.M, mMin, mMax));
+          if (isFl !== curFlare) {
+            ctx.stroke();
+            curFlare = isFl;
+            ctx.strokeStyle = curFlare ? P.c5 : P.c1;
+            ctx.beginPath();
+            const a = s.hist[i - 1];
+            ctx.moveTo(xOf(a.h), yOf(clamp(a.M, mMin, mMax)));
+          }
+          ctx.lineTo(bx, by);
+        }
+        ctx.stroke();
       }
 
       if (cur) {
@@ -2960,9 +3031,93 @@
       ctx.restore();
     }
 
+    function drawThrustChart() {
+      const { ctx, w, h } = prepCanvas(document.getElementById('thrustChart'));
+      const hist = state.sim ? state.sim.hist : [], cur = getCurrentSample();
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      if (hist.length < 2) return;
+      const P = getPalette();
+      const pad = { l: 42, r: 10, t: 12, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const tMax = Math.max(10, hist[hist.length - 1].t);
+      let yMax = 24;
+      for (let i = 0; i < hist.length; i++) {
+        const p = hist[i];
+        if (p.T_full > yMax) yMax = p.T_full;
+        if (p.D_m > yMax) yMax = p.D_m;
+      }
+      yMax = Math.ceil((yMax + 2) / 5) * 5;
+      const yMin = 0;
+      const xOf = t => pad.l + (t / tMax) * pw;
+      const yOf = val => pad.t + (1 - (val - yMin) / (yMax - yMin)) * ph;
+
+      // Grid lines
+      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '11px monospace';
+      const stepY = yMax > 45 ? 15 : (yMax > 25 ? 10 : 5);
+      for (let v = 0; v <= yMax; v += stepY) {
+        const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${v}`, pad.l - 4, y + 4);
+      }
+      const stepT = tMax > 100 ? 40 : 20;
+      for (let tt = 0; tt <= tMax; tt += stepT) {
+        ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${tt}s`, xOf(tt), h - 6);
+      }
+
+      // Shaded gap between T_m and D_m (green when T > D accelerating, blue when T < D braking!)
+      let segStart = 0, segAccel = hist[0].T_m >= hist[0].D_m;
+      const flushFill = (a, b, isAccel) => {
+        if (b <= a) return;
+        ctx.fillStyle = isAccel
+          ? (P.isLight ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.18)')
+          : (P.isLight ? 'rgba(37,99,235,0.16)' : 'rgba(59,130,246,0.22)');
+        ctx.beginPath();
+        ctx.moveTo(xOf(hist[a].t), yOf(hist[a].T_m));
+        for (let k = a + 1; k <= b; k++) ctx.lineTo(xOf(hist[k].t), yOf(hist[k].T_m));
+        for (let k = b; k >= a; k--) ctx.lineTo(xOf(hist[k].t), yOf(hist[k].D_m));
+        ctx.closePath(); ctx.fill();
+      };
+      for (let i = 1; i < hist.length; i++) {
+        const acc = hist[i].T_m >= hist[i].D_m;
+        if (acc !== segAccel) { flushFill(segStart, i, segAccel); segStart = i; segAccel = acc; }
+      }
+      flushFill(segStart, hist.length - 1, segAccel);
+
+      // Dashed green: unthrottled 100% thrust T_full(t)/m
+      ctx.save(); ctx.strokeStyle = P.success; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = xOf(hist[i].t), y = yOf(clamp(hist[i].T_full, yMin, yMax));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+
+      // Solid orange: air drag D(t)/m
+      ctx.strokeStyle = P.warning; ctx.lineWidth = 2.0; ctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = xOf(hist[i].t), y = yOf(clamp(hist[i].D_m, yMin, yMax));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Solid green: actual effective thrust T(t)/m (shows throttle-back drop at M_d!)
+      ctx.strokeStyle = P.success; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = xOf(hist[i].t), y = yOf(clamp(hist[i].T_m, yMin, yMax));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      if (cur) {
+        ctx.strokeStyle = P.fg; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xOf(cur.pt.t), pad.t); ctx.lineTo(xOf(cur.pt.t), pad.t + ph); ctx.stroke();
+      }
+    }
+
     function drawVehicleCanvas() {
       const { ctx, w, h } = prepCanvas(document.getElementById('vehicleCanvas'));
-      const P = getPalette(), cur = getCurrentSample();
+      const cur = getCurrentSample();
+      if (!ctx) return;
+      const P = getPalette();
       ctx.clearRect(0, 0, w, h);
       if (!cur) return;
       const pt = cur.pt;
@@ -3014,7 +3169,9 @@
 
     function drawGammaChart() {
       const { ctx, w, h } = prepCanvas(document.getElementById('gammaChart'));
-      const P = getPalette(), hist = state.sim ? state.sim.hist : [], cur = getCurrentSample();
+      const hist = state.sim ? state.sim.hist : [], cur = getCurrentSample();
+      if (!ctx) return;
+      const P = getPalette();
       ctx.clearRect(0, 0, w, h);
       if (hist.length < 2) return;
       const pad = { l: 38, r: 10, t: 12, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3022,15 +3179,22 @@
       const yMax = Math.max(32, Math.ceil((Math.max(state.cfg.gam0_deg, 30) + 4) / 10) * 10);
       const xOf = t => pad.l + (t / tMax) * pw, yOf = deg => pad.t + (1 - (deg - yMin) / (yMax - yMin)) * ph;
 
-      for (let i = 1; i < hist.length; i++) {
-        if (hist[i].in_flare) {
-          ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)';
-          ctx.fillRect(xOf(hist[i - 1].t), pad.t, Math.max(1, xOf(hist[i].t) - xOf(hist[i - 1].t)), ph);
-        } else if (hist[i].in_pushover) {
-          ctx.fillStyle = P.isLight ? 'rgba(245,158,11,0.11)' : 'rgba(245,158,11,0.15)';
-          ctx.fillRect(xOf(hist[i - 1].t), pad.t, Math.max(1, xOf(hist[i].t) - xOf(hist[i - 1].t)), ph);
-        }
+      // Batched contiguous Pushover / Flare shading (only ~2-4 fillRect calls total!)
+      let bandKind = 0, bandStart = 0;
+      const flushBand = (kind, a, b) => {
+        if (!kind || b <= a) return;
+        ctx.fillStyle = kind === 1
+          ? (P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)')
+          : (P.isLight ? 'rgba(245,158,11,0.11)' : 'rgba(245,158,11,0.15)');
+        const x1 = xOf(hist[a].t), x2 = xOf(hist[b].t);
+        ctx.fillRect(x1, pad.t, Math.max(1, x2 - x1), ph);
+      };
+      for (let i = 0; i < hist.length; i++) {
+        const k = hist[i].in_flare ? 1 : (hist[i].in_pushover ? 2 : 0);
+        if (k !== bandKind) { flushBand(bandKind, bandStart, i); bandKind = k; bandStart = i; }
       }
+      flushBand(bandKind, bandStart, hist.length - 1);
+
       ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
       for (let d = 0; d <= yMax; d += 10) {
         const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
@@ -3049,7 +3213,9 @@
 
     function drawMachChart() {
       const { ctx, w, h } = prepCanvas(document.getElementById('machChart'));
-      const P = getPalette(), hist = state.sim ? state.sim.hist : [], cur = getCurrentSample();
+      const hist = state.sim ? state.sim.hist : [], cur = getCurrentSample();
+      if (!ctx) return;
+      const P = getPalette();
       ctx.clearRect(0, 0, w, h);
       if (hist.length < 2) return;
       const pad = { l: 40, r: 10, t: 12, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3090,18 +3256,18 @@
       const disp = document.getElementById('mcDispHost');
       const tune = document.getElementById('mcTuneHost');
 
-      mcCtrl.dT_pct = createRangeControl(disp, { labelHe: 'פיזור דחף <span class="ltr mono">±ΔT</span>', labelEn: 'Thrust Disp <span class="ltr mono">±ΔT</span>', help: 'mc_disp', min: 0, max: 12, step: 0.5, value: state.mc.dT_pct, fmt: v => `±${v.toFixed(1)}%`, onChange: v => { state.mc.dT_pct = v; runMonteCarlo(); } });
-      mcCtrl.dD_pct = createRangeControl(disp, { labelHe: 'פיזור גרר <span class="ltr mono">±ΔD</span>', labelEn: 'Drag Disp <span class="ltr mono">±ΔD</span>', help: 'sl_drag', min: 0, max: 10, step: 0.5, value: state.mc.dD_pct, fmt: v => `±${v.toFixed(1)}%`, onChange: v => { state.mc.dD_pct = v; runMonteCarlo(); } });
-      mcCtrl.dM0 = createRangeControl(disp, { labelHe: 'פיזור מאך <span class="ltr mono">±ΔM₀</span>', labelEn: 'Start Mach <span class="ltr mono">±ΔM₀</span>', help: 'sl_M0', min: 0, max: 0.25, step: 0.01, value: state.mc.dM0, fmt: v => `±${v.toFixed(2)}`, onChange: v => { state.mc.dM0 = v; runMonteCarlo(); } });
-      mcCtrl.dh0 = createRangeControl(disp, { labelHe: 'פיזור גובה <span class="ltr mono">±Δh₀</span>', labelEn: 'Start Alt <span class="ltr mono">±Δh₀</span>', help: 'sl_h0', min: 0, max: 1500, step: 100, value: state.mc.dh0, fmt: v => `±${v.toFixed(0)}m`, onChange: v => { state.mc.dh0 = v; runMonteCarlo(); } });
-      mcCtrl.dgam0 = createRangeControl(disp, { labelHe: 'פיזור זווית <span class="ltr mono">±Δγ₀</span>', labelEn: 'Start Angle <span class="ltr mono">±Δγ₀</span>', help: 'sl_gam0', min: 0, max: 12, step: 1, value: state.mc.dgam0, fmt: v => `±${v.toFixed(0)}°`, onChange: v => { state.mc.dgam0 = v; runMonteCarlo(); } });
-      mcCtrl.sigma_M = createRangeControl(disp, { labelHe: 'רעש חיישן <span class="ltr mono">σ_M</span>', labelEn: 'Sensor Noise <span class="ltr mono">σ_M</span>', help: 'sl_sigma_M', min: 0, max: 0.008, step: 0.001, value: state.mc.sigma_M, fmt: v => v.toFixed(3), onChange: v => { state.mc.sigma_M = v; runMonteCarlo(); } });
+      mcCtrl.dT_pct = createRangeControl(disp, { labelHe: 'פיזור דחף <span class="ltr mono">±ΔT</span>', labelEn: 'Thrust Disp <span class="ltr mono">±ΔT</span>', help: 'mc_disp', min: 0, max: 12, step: 0.5, value: state.mc.dT_pct, fmt: v => `±${v.toFixed(1)}%`, onChange: v => { state.mc.dT_pct = v; scheduleMonteCarlo(); } });
+      mcCtrl.dD_pct = createRangeControl(disp, { labelHe: 'פיזור גרר <span class="ltr mono">±ΔD</span>', labelEn: 'Drag Disp <span class="ltr mono">±ΔD</span>', help: 'sl_drag', min: 0, max: 10, step: 0.5, value: state.mc.dD_pct, fmt: v => `±${v.toFixed(1)}%`, onChange: v => { state.mc.dD_pct = v; scheduleMonteCarlo(); } });
+      mcCtrl.dM0 = createRangeControl(disp, { labelHe: 'פיזור מאך <span class="ltr mono">±ΔM₀</span>', labelEn: 'Start Mach <span class="ltr mono">±ΔM₀</span>', help: 'sl_M0', min: 0, max: 0.25, step: 0.01, value: state.mc.dM0, fmt: v => `±${v.toFixed(2)}`, onChange: v => { state.mc.dM0 = v; scheduleMonteCarlo(); } });
+      mcCtrl.dh0 = createRangeControl(disp, { labelHe: 'פיזור גובה <span class="ltr mono">±Δh₀</span>', labelEn: 'Start Alt <span class="ltr mono">±Δh₀</span>', help: 'sl_h0', min: 0, max: 1500, step: 100, value: state.mc.dh0, fmt: v => `±${v.toFixed(0)}m`, onChange: v => { state.mc.dh0 = v; scheduleMonteCarlo(); } });
+      mcCtrl.dgam0 = createRangeControl(disp, { labelHe: 'פיזור זווית <span class="ltr mono">±Δγ₀</span>', labelEn: 'Start Angle <span class="ltr mono">±Δγ₀</span>', help: 'sl_gam0', min: 0, max: 12, step: 1, value: state.mc.dgam0, fmt: v => `±${v.toFixed(0)}°`, onChange: v => { state.mc.dgam0 = v; scheduleMonteCarlo(); } });
+      mcCtrl.sigma_M = createRangeControl(disp, { labelHe: 'רעש חיישן <span class="ltr mono">σ_M</span>', labelEn: 'Sensor Noise <span class="ltr mono">σ_M</span>', help: 'sl_sigma_M', min: 0, max: 0.008, step: 0.001, value: state.mc.sigma_M, fmt: v => v.toFixed(3), onChange: v => { state.mc.sigma_M = v; scheduleMonteCarlo(); } });
 
-      mcCtrl.a_flare_g = createRangeControl(tune, { labelHe: 'תאוצת פלר <span class="ltr mono">a_flare</span>', labelEn: 'Flare Accel <span class="ltr mono">a_flare</span>', help: 'sl_a_flare', min: 0.5, max: 1.4, step: 0.05, value: state.mc.a_flare_g, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.mc.a_flare_g = v; runMonteCarlo(); } });
-      mcCtrl.dM_flare = createRangeControl(tune, { labelHe: 'מרווח פלר <span class="ltr mono">ΔM_flare</span>', labelEn: 'Flare Bias <span class="ltr mono">ΔM_flare</span>', help: 'sl_dM_flare', min: 0, max: 0.12, step: 0.005, value: state.mc.dM_flare, fmt: v => v.toFixed(3), onChange: v => { state.mc.dM_flare = v; runMonteCarlo(); } });
-      mcCtrl.throttleBackPct = createRangeControl(tune, { labelHe: 'הפחתת דחף ביעד <span class="ltr mono">−ΔT@M_d</span>', labelEn: 'Target Throttle-Back <span class="ltr mono">−ΔT@M_d</span>', help: 'sl_throttle_back', min: 0, max: 25, step: 1, value: state.mc.throttleBackPct, fmt: v => `−${v.toFixed(0)}%`, onChange: v => { state.mc.throttleBackPct = v; runMonteCarlo(); } });
-      mcCtrl.omega_c = createRangeControl(tune, { labelHe: 'רוחב פס <span class="ltr mono">ω_c</span>', labelEn: 'Bandwidth <span class="ltr mono">ω_c</span>', help: 'sl_omega_c', min: 0.04, max: 0.20, step: 0.01, value: state.mc.omega_c, fmt: v => `${v.toFixed(2)} r/s`, onChange: v => { state.mc.omega_c = v; runMonteCarlo(); } });
-      mcCtrl.tau_gam = createRangeControl(tune, { labelHe: 'פיגור טייס <span class="ltr mono">τ_γ</span>', labelEn: 'Autopilot Lag <span class="ltr mono">τ_γ</span>', help: 'sl_tau_gam', min: 0.5, max: 2.5, step: 0.1, value: state.mc.tau_gam, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.mc.tau_gam = v; runMonteCarlo(); } });
+      mcCtrl.a_flare_g = createRangeControl(tune, { labelHe: 'תאוצת פלר <span class="ltr mono">a_flare</span>', labelEn: 'Flare Accel <span class="ltr mono">a_flare</span>', help: 'sl_a_flare', min: 0.5, max: 1.4, step: 0.05, value: state.mc.a_flare_g, fmt: v => `${v.toFixed(2)} g₀`, onChange: v => { state.mc.a_flare_g = v; scheduleMonteCarlo(); } });
+      mcCtrl.dM_flare = createRangeControl(tune, { labelHe: 'מרווח פלר <span class="ltr mono">ΔM_flare</span>', labelEn: 'Flare Bias <span class="ltr mono">ΔM_flare</span>', help: 'sl_dM_flare', min: 0, max: 0.12, step: 0.005, value: state.mc.dM_flare, fmt: v => v.toFixed(3), onChange: v => { state.mc.dM_flare = v; scheduleMonteCarlo(); } });
+      mcCtrl.throttleBackPct = createRangeControl(tune, { labelHe: 'הפחתת דחף ביעד <span class="ltr mono">−ΔT@M_d</span>', labelEn: 'Target Throttle-Back <span class="ltr mono">−ΔT@M_d</span>', help: 'sl_throttle_back', min: 0, max: 25, step: 1, value: state.mc.throttleBackPct, fmt: v => `−${v.toFixed(0)}%`, onChange: v => { state.mc.throttleBackPct = v; scheduleMonteCarlo(); } });
+      mcCtrl.omega_c = createRangeControl(tune, { labelHe: 'רוחב פס <span class="ltr mono">ω_c</span>', labelEn: 'Bandwidth <span class="ltr mono">ω_c</span>', help: 'sl_omega_c', min: 0.04, max: 0.20, step: 0.01, value: state.mc.omega_c, fmt: v => `${v.toFixed(2)} r/s`, onChange: v => { state.mc.omega_c = v; scheduleMonteCarlo(); } });
+      mcCtrl.tau_gam = createRangeControl(tune, { labelHe: 'פיגור טייס <span class="ltr mono">τ_γ</span>', labelEn: 'Autopilot Lag <span class="ltr mono">τ_γ</span>', help: 'sl_tau_gam', min: 0.5, max: 2.5, step: 0.1, value: state.mc.tau_gam, fmt: v => `${v.toFixed(1)} s`, onChange: v => { state.mc.tau_gam = v; scheduleMonteCarlo(); } });
 
       document.querySelectorAll('#mcNButtons .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3153,6 +3319,7 @@
     }
 
     function runMonteCarlo() {
+      state.mcDirty = false;
       const t0 = performance.now(), mc = state.mc;
       const rand = mulberry32(state.seed ^ 0x9E3779B9);
       const runs = [];
@@ -3237,6 +3404,7 @@
 
     function drawMcSpaghetti() {
       const { ctx, w, h } = prepCanvas(document.getElementById('mcSpaghettiCanvas'));
+      if (!ctx) return;
       const P = getPalette(), mc = state.mc;
       ctx.clearRect(0, 0, w, h);
       const pad = { l: 44, r: 16, t: 16, b: 30 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3295,6 +3463,7 @@
 
     function drawMcBullseye() {
       const { ctx, w, h } = prepCanvas(document.getElementById('mcBullseyeCanvas'));
+      if (!ctx) return;
       const P = getPalette(), mc = state.mc, Md = state.cfg.Md;
       ctx.clearRect(0, 0, w, h);
       const pad = { l: 42, r: 12, t: 14, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3328,6 +3497,7 @@
 
     function drawMcEnv() {
       const { ctx, w, h } = prepCanvas(document.getElementById('mcEnvCanvas'));
+      if (!ctx) return;
       const P = getPalette(), mc = state.mc, baseM0 = state.cfg.M0_nom;
       ctx.clearRect(0, 0, w, h);
       const pad = { l: 42, r: 12, t: 14, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3357,6 +3527,7 @@
 
     function drawMcHist() {
       const { ctx, w, h } = prepCanvas(document.getElementById('mcHistCanvas'));
+      if (!ctx) return;
       const P = getPalette(), mc = state.mc;
       ctx.clearRect(0, 0, w, h);
       const pad = { l: 34, r: 12, t: 16, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3459,46 +3630,49 @@
     function drawFlareMicroscope() {
       const { ctx, w, h } = prepCanvas(document.getElementById('flareCurveCanvas'));
       const P = getPalette(), he = state.lang === 'he';
-      ctx.clearRect(0, 0, w, h);
       const V = 850, tauG = 1.5, aFlare = state.flareA2 * G0;
-      const dhMin = -30, dhMax = 260, gMin = -2.2, gMax = 6.2;
-      const pad = { l: 42, r: 16, t: 20, b: 30 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const xOf = dh => pad.l + ((dh - dhMin) / (dhMax - dhMin)) * pw;
-      const yOf = deg => pad.t + (1 - (deg - gMin) / (gMax - gMin)) * ph;
-      flareGeom = { dhOf: x => dhMin + ((x - pad.l) / pw) * (dhMax - dhMin) };
-
       const fInfo = flareFunctions(state.probeDh, aFlare, V), dh_lin = fInfo.dh_lin;
-      ctx.fillStyle = P.isLight ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.13)';
-      ctx.fillRect(xOf(0), pad.t, xOf(dh_lin) - xOf(0), ph);
-
-      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
-      for (let d = 0; d <= 250; d += 50) { const x = xOf(d); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${d}m`, x, h - 12); }
-      for (let g = -2; g <= 6; g += 2) { const y = yOf(g); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${g}°`, pad.l - 5, y + 4); }
-      ctx.strokeStyle = P.muted; ctx.beginPath(); ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), pad.t + ph); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
-
-      ctx.save(); ctx.strokeStyle = P.primary; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xOf(dh_lin), pad.t); ctx.lineTo(xOf(dh_lin), pad.t + ph); ctx.stroke(); ctx.restore();
       const gc = state.gamClimbIn;
-      ctx.save(); ctx.strokeStyle = P.c2; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(xOf(0), yOf(gc)); ctx.lineTo(pad.l + pw, yOf(gc)); ctx.stroke(); ctx.restore();
-
-      ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]); ctx.beginPath();
-      for (let i = 0; i <= 260; i++) { const d = dhMin + (i / 260) * (dhMax - dhMin); const x = xOf(d), y = yOf(flareFunctions(d, aFlare, V).g21 * RAD2DEG); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-      ctx.stroke(); ctx.restore();
-      ctx.strokeStyle = P.primary; ctx.lineWidth = 2.8; ctx.beginPath();
-      for (let i = 0; i <= 260; i++) { const d = dhMin + (i / 260) * (dhMax - dhMin); const x = xOf(d), y = yOf(flareFunctions(d, aFlare, V).g30 * RAD2DEG); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-      ctx.stroke();
-
       const gAtLin = fInfo.K_h * dh_lin * RAD2DEG;
-      if (gc < gAtLin) {
-        const jx = xOf(dh_lin); ctx.strokeStyle = P.error; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.moveTo(jx, yOf(gc)); ctx.lineTo(jx, yOf(gAtLin)); ctx.stroke();
-        ctx.fillStyle = P.error; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
-        ctx.fillText(`↑ +${(gAtLin - gc).toFixed(2)}°!`, jx + 6, yOf((gc + gAtLin) / 2) + 4);
-      }
 
-      const px = xOf(state.probeDh);
-      ctx.strokeStyle = P.fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
-      ctx.fillStyle = P.fg; ctx.beginPath(); ctx.arc(px, pad.t + 2, 6, 0, Math.PI * 2); ctx.fill();
+      if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        const dhMin = -30, dhMax = 260, gMin = -2.2, gMax = 6.2;
+        const pad = { l: 42, r: 16, t: 20, b: 30 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = dh => pad.l + ((dh - dhMin) / (dhMax - dhMin)) * pw;
+        const yOf = deg => pad.t + (1 - (deg - gMin) / (gMax - gMin)) * ph;
+        flareGeom = { dhOf: x => dhMin + ((x - pad.l) / pw) * (dhMax - dhMin) };
+
+        ctx.fillStyle = P.isLight ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.13)';
+        ctx.fillRect(xOf(0), pad.t, xOf(dh_lin) - xOf(0), ph);
+
+        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+        for (let d = 0; d <= 250; d += 50) { const x = xOf(d); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${d}m`, x, h - 12); }
+        for (let g = -2; g <= 6; g += 2) { const y = yOf(g); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${g}°`, pad.l - 5, y + 4); }
+        ctx.strokeStyle = P.muted; ctx.beginPath(); ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), pad.t + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+
+        ctx.save(); ctx.strokeStyle = P.primary; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xOf(dh_lin), pad.t); ctx.lineTo(xOf(dh_lin), pad.t + ph); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.strokeStyle = P.c2; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(xOf(0), yOf(gc)); ctx.lineTo(pad.l + pw, yOf(gc)); ctx.stroke(); ctx.restore();
+
+        ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]); ctx.beginPath();
+        for (let i = 0; i <= 260; i++) { const d = dhMin + (i / 260) * (dhMax - dhMin); const x = xOf(d), y = yOf(flareFunctions(d, aFlare, V).g21 * RAD2DEG); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = P.primary; ctx.lineWidth = 2.8; ctx.beginPath();
+        for (let i = 0; i <= 260; i++) { const d = dhMin + (i / 260) * (dhMax - dhMin); const x = xOf(d), y = yOf(flareFunctions(d, aFlare, V).g30 * RAD2DEG); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+
+        if (gc < gAtLin) {
+          const jx = xOf(dh_lin); ctx.strokeStyle = P.error; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(jx, yOf(gc)); ctx.lineTo(jx, yOf(gAtLin)); ctx.stroke();
+          ctx.fillStyle = P.error; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+          ctx.fillText(`↑ +${(gAtLin - gc).toFixed(2)}°!`, jx + 6, yOf((gc + gAtLin) / 2) + 4);
+        }
+
+        const px = xOf(state.probeDh);
+        ctx.strokeStyle = P.fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = P.fg; ctx.beginPath(); ctx.arc(px, pad.t + 2, 6, 0, Math.PI * 2); ctx.fill();
+      }
 
       const zeta21 = state.probeDh > 0.02 ? (1 / (2 * Math.sqrt(V * Math.max(1e-6, fInfo.slope21) * tauG))) : 0.61;
       const zeta30 = 1 / (2 * Math.sqrt(V * Math.max(1e-6, fInfo.slope30) * tauG));
@@ -3526,6 +3700,7 @@
     function drawFlareRace() {
       if (!state.raceData) computeFlareRace();
       const { ctx, w, h } = prepCanvas(document.getElementById('flareRaceCanvas'));
+      if (!ctx) return;
       const P = getPalette(), { v21, v30, coasting } = state.raceData;
       ctx.clearRect(0, 0, w, h);
       const pad = { l: 44, r: 12, t: 14, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -3607,65 +3782,77 @@
 
       {
         const { ctx, w, h } = prepCanvas(document.getElementById('bodePhaseCanvas'));
-        ctx.clearRect(0, 0, w, h);
-        const pad = { l: 44, r: 12, t: 14, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-        const pMin = -205, pMax = -85;
-        const xOf = om => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
-        const yOf = deg => pad.t + (1 - (deg - pMin) / (pMax - pMin)) * ph;
-        ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)'; ctx.fillRect(pad.l, yOf(-180), pw, pad.t + ph - yOf(-180));
-        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
-        [-90, -120, -150, -180].forEach(d => { const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}°`, pad.l - 4, y + 4); });
-        [0.01, 0.03, 0.1, 0.3, 1.0].forEach(om => { const x = xOf(om); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${om}`, x, h - 6); });
-        ctx.strokeStyle = P.error; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l, yOf(-180)); ctx.lineTo(pad.l + pw, yOf(-180)); ctx.stroke();
-        const plot = (pts, col, dash = []) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => { const x = xOf(p.w), y = yOf(clamp(p.phase, pMin, pMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); ctx.restore(); };
-        plot(pts21, P.warning, [5, 4]); plot(pts30, P.primary);
-        if (wc30 && pm30) { ctx.strokeStyle = P.primary; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xOf(wc30), yOf(-180)); ctx.lineTo(xOf(wc30), yOf(-180 + pm30)); ctx.stroke(); }
-        if (wc21 && pm21) { ctx.strokeStyle = P.warning; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xOf(wc21), yOf(-180)); ctx.lineTo(xOf(wc21), yOf(-180 + pm21)); ctx.stroke(); }
+        if (ctx) {
+          ctx.clearRect(0, 0, w, h);
+          const pad = { l: 44, r: 12, t: 14, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          const pMin = -205, pMax = -85;
+          const xOf = om => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
+          const yOf = deg => pad.t + (1 - (deg - pMin) / (pMax - pMin)) * ph;
+          ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)'; ctx.fillRect(pad.l, yOf(-180), pw, pad.t + ph - yOf(-180));
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+          [-90, -120, -150, -180].forEach(d => { const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}°`, pad.l - 4, y + 4); });
+          [0.01, 0.03, 0.1, 0.3, 1.0].forEach(om => { const x = xOf(om); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(`${om}`, x, h - 6); });
+          ctx.strokeStyle = P.error; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l, yOf(-180)); ctx.lineTo(pad.l + pw, yOf(-180)); ctx.stroke();
+          const plot = (pts, col, dash = []) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => { const x = xOf(p.w), y = yOf(clamp(p.phase, pMin, pMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); ctx.restore(); };
+          plot(pts21, P.warning, [5, 4]); plot(pts30, P.primary);
+          if (wc30 && pm30) { ctx.strokeStyle = P.primary; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xOf(wc30), yOf(-180)); ctx.lineTo(xOf(wc30), yOf(-180 + pm30)); ctx.stroke(); }
+          if (wc21 && pm21) { ctx.strokeStyle = P.warning; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xOf(wc21), yOf(-180)); ctx.lineTo(xOf(wc21), yOf(-180 + pm21)); ctx.stroke(); }
+        }
       }
       {
         const { ctx, w, h } = prepCanvas(document.getElementById('bodeMagCanvas'));
-        ctx.clearRect(0, 0, w, h);
-        const pad = { l: 44, r: 12, t: 14, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-        const dbMin = -35, dbMax = 35;
-        const xOf = om => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
-        const yOf = db => pad.t + (1 - (db - dbMin) / (dbMax - dbMin)) * ph;
-        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
-        [-20, 0, 20].forEach(d => { const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}dB`, pad.l - 4, y + 4); });
-        ctx.strokeStyle = P.muted; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
-        const plot = (pts, col, dash = []) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.3; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => { const x = xOf(p.w), y = yOf(clamp(p.db, dbMin, dbMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); ctx.restore(); };
-        plot(pts21, P.warning, [5, 4]); plot(pts30, P.primary);
+        if (ctx) {
+          ctx.clearRect(0, 0, w, h);
+          const pad = { l: 44, r: 12, t: 14, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          const dbMin = -35, dbMax = 35;
+          const xOf = om => pad.l + ((Math.log10(om) - logMin) / (logMax - logMin)) * pw;
+          const yOf = db => pad.t + (1 - (db - dbMin) / (dbMax - dbMin)) * ph;
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+          [-20, 0, 20].forEach(d => { const y = yOf(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(`${d}dB`, pad.l - 4, y + 4); });
+          ctx.strokeStyle = P.muted; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+          const plot = (pts, col, dash = []) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.3; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => { const x = xOf(p.w), y = yOf(clamp(p.db, dbMin, dbMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); ctx.restore(); };
+          plot(pts21, P.warning, [5, 4]); plot(pts30, P.primary);
+        }
       }
     }
 
     function drawTroposphere() {
       const { ctx, w, h } = prepCanvas(document.getElementById('tropoCanvas'));
       const P = getPalette(), he = state.lang === 'he';
-      ctx.clearRect(0, 0, w, h);
       const L = state.tropoL, sClimb = state.tropoS / 1000, a_snd = 316, M_sing = Math.sqrt(G0 / (0.5 * GAM_AIR * R_AIR * L));
-      const pad = { l: 40, r: 12, t: 16, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
       const mMin = 1.6, mMax = 3.3, rMin = -0.5, rMax = 1.1;
-      const xOf = m => pad.l + ((m - mMin) / (mMax - mMin)) * pw, yOf = r => pad.t + (1 - (r - rMin) / (rMax - rMin)) * ph;
-
-      ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)'; ctx.fillRect(pad.l, yOf(0), pw, pad.t + ph - yOf(0));
-      ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
-      [-0.5, 0, 0.5, 1.0].forEach(r => { const y = yOf(r); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(r.toFixed(1), pad.l - 4, y + 4); });
-      [1.8, 2.2, 2.6, 3.0].forEach(m => { ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(m.toFixed(1), xOf(m), h - 6); });
-      ctx.strokeStyle = P.error; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
-      if (M_sing >= mMin && M_sing <= mMax) { ctx.save(); ctx.strokeStyle = P.error; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xOf(M_sing), pad.t); ctx.lineTo(xOf(M_sing), pad.t + ph); ctx.stroke(); ctx.restore(); }
-
-      ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath();
-      for (let i = 0; i <= 160; i++) { const m = mMin + (i / 160) * (mMax - mMin); const r21 = (G0 - 0.5 * GAM_AIR * R_AIR * L * m * m) / G0; const x = xOf(m), y = yOf(clamp(r21, rMin, rMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-      ctx.stroke(); ctx.restore();
 
       let min30 = 9, max30 = -9;
-      ctx.strokeStyle = P.primary; ctx.lineWidth = 2.6; ctx.beginPath();
       for (let i = 0; i <= 160; i++) {
         const m = mMin + (i / 160) * (mMax - mMin), V = m * a_snd;
         const r30 = ((G0 - 0.5 * GAM_AIR * R_AIR * L * m * m) / a_snd + sClimb * V) / (G0 / a_snd + sClimb * V);
         if (m >= 2.1 && m <= 2.9) { min30 = Math.min(min30, r30); max30 = Math.max(max30, r30); }
-        const x = xOf(m), y = yOf(clamp(r30, rMin, rMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.stroke();
+
+      if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 40, r: 12, t: 16, b: 24 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = m => pad.l + ((m - mMin) / (mMax - mMin)) * pw, yOf = r => pad.t + (1 - (r - rMin) / (rMax - rMin)) * ph;
+
+        ctx.fillStyle = P.isLight ? 'rgba(239,68,68,0.09)' : 'rgba(239,68,68,0.14)'; ctx.fillRect(pad.l, yOf(0), pw, pad.t + ph - yOf(0));
+        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.font = '12px monospace';
+        [-0.5, 0, 0.5, 1.0].forEach(r => { const y = yOf(r); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.fillText(r.toFixed(1), pad.l - 4, y + 4); });
+        [1.8, 2.2, 2.6, 3.0].forEach(m => { ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.fillText(m.toFixed(1), xOf(m), h - 6); });
+        ctx.strokeStyle = P.error; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+        if (M_sing >= mMin && M_sing <= mMax) { ctx.save(); ctx.strokeStyle = P.error; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xOf(M_sing), pad.t); ctx.lineTo(xOf(M_sing), pad.t + ph); ctx.stroke(); ctx.restore(); }
+
+        ctx.save(); ctx.strokeStyle = P.warning; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath();
+        for (let i = 0; i <= 160; i++) { const m = mMin + (i / 160) * (mMax - mMin); const r21 = (G0 - 0.5 * GAM_AIR * R_AIR * L * m * m) / G0; const x = xOf(m), y = yOf(clamp(r21, rMin, rMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke(); ctx.restore();
+
+        ctx.strokeStyle = P.primary; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const m = mMin + (i / 160) * (mMax - mMin), V = m * a_snd;
+          const r30 = ((G0 - 0.5 * GAM_AIR * R_AIR * L * m * m) / a_snd + sClimb * V) / (G0 / a_snd + sClimb * V);
+          const x = xOf(m), y = yOf(clamp(r30, rMin, rMax)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
 
       document.getElementById('ctrlInsight').innerHTML = he
         ? `<strong>יציבות אטמוספרית:</strong> ב-v3.0 האיבר <span class="ltr mono">s_climb·V</span> מגדיל את <span class="ltr mono">G_sens</span> פי <span class="ltr mono">2.41×</span> (משפר שולי פאזה), ובטרופוספירה שומר על הגבר חיובי <span class="ltr mono">${min30.toFixed(2)}–${max30.toFixed(2)}</span> ללא היפוך סימן ב-<span class="ltr mono">M=${M_sing.toFixed(2)}</span>!`
@@ -3840,6 +4027,7 @@
       if (e.key === 'Escape') {
         document.getElementById('infoModal').classList.add('hidden');
         document.getElementById('glossaryModal').classList.add('hidden');
+        document.getElementById('guideModal').classList.add('hidden');
       }
     });
 
@@ -3847,7 +4035,7 @@
     // MASTER RENDERER & BOOT
     // =========================================================================
     function renderActiveTab() {
-      if (state.activeTab === 'sim') { drawPhasePlane(); drawVehicleCanvas(); drawGammaChart(); drawMachChart(); updateSimKPIs(); }
+      if (state.activeTab === 'sim') { drawPhasePlane(); drawThrustChart(); drawVehicleCanvas(); drawGammaChart(); drawMachChart(); updateSimKPIs(); }
       else if (state.activeTab === 'mc') { drawAllMcCharts(); updateMcKPIs(); }
       else if (state.activeTab === 'flare') { drawFlareMicroscope(); drawFlareRace(); updateFlareSurge(); }
       else if (state.activeTab === 'ctrl') { drawBode(); drawTroposphere(); }
@@ -3855,7 +4043,7 @@
     }
 
     window.addEventListener('resize', () => renderActiveTab());
-    window.addEventListener('themechange', () => renderActiveTab());
+    window.addEventListener('themechange', () => { invalidatePalette(); renderActiveTab(); });
 
     buildSimUI();
     buildMcUI();
